@@ -75,7 +75,7 @@ endif()
 
 #--- General MSVC-like SDL options
 if(MSVC)
-    list(APPEND COMPILER_SWITCHES /Gd /GS /Zc:forScope /Zc:inline /Zc:wchar_t $<$<NOT:$<CONFIG:DEBUG>>:/guard:cf>)
+    list(APPEND COMPILER_SWITCHES /Gd /GS /Zc:forScope /Zc:inline /Zc:throwingNew /Zc:wchar_t $<$<NOT:$<CONFIG:DEBUG>>:/guard:cf>)
     list(APPEND LINKER_SWITCHES /DYNAMICBASE /NXCOMPAT /INCREMENTAL:NO $<$<CONFIG:RELWITHDEBINFO>:/OPT:REF,ICF>)
 
     if(WINDOWS_STORE)
@@ -224,6 +224,10 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "MSVC")
 
     if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.50)
       list(APPEND COMPILER_SWITCHES /Zc:u8EscapeEncoding)
+    endif()
+
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.52)
+      list(APPEND COMPILER_SWITCHES /Zc:cmath)
     endif()
 endif()
 
