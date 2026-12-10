@@ -14,6 +14,7 @@
 #include <DirectXPackedVector.h>
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <memory>
@@ -277,16 +278,22 @@ namespace
 
             const auto dw = file.dataWindow();
 
-            const int width     = dw.max.x - dw.min.x + 1;
-            int       height    = dw.max.y - dw.min.y + 1;
-            size_t    arraySize = 1;
+            // Compute the extents in 64-bit so a hostile data window can't overflow
+            const int64_t width64  = int64_t(dw.max.x) - int64_t(dw.min.x) + 1;
+            const int64_t height64 = int64_t(dw.max.y) - int64_t(dw.min.y) + 1;
 
-            if (width < 1 || height < 1)
+            if (width64 < 1 || height64 < 1 || width64 > INT32_MAX || height64 > INT32_MAX)
                 return E_FAIL;
+
+            const int width     = static_cast<int>(width64);
+            int       height    = static_cast<int>(height64);
+            size_t    arraySize = 1;
 
             if (file.header().find("envmap") != file.header().end())
             {
-                if (width == height / 6)
+                // Only treat as a cubemap if the data window is exactly six square faces,
+                // otherwise readPixels would write more rows than we allocate below.
+                if ((height % 6) == 0 && width == height / 6)
                 {
                     height    = width;
                     arraySize = 6;
@@ -308,7 +315,16 @@ namespace
             if (FAILED(hr))
                 return hr;
 
-            file.setFrameBuffer(reinterpret_cast<Imf::Rgba*>(image.GetPixels()) - dw.min.x - dw.min.y * width,
+            // The frame buffer base is offset by the data window origin. This must be computed
+            // in 64-bit as 'dw.min.y * width' overflows int for data windows with a large offset.
+            const int64_t baseOffset = int64_t(dw.min.x) + int64_t(dw.min.y) * int64_t(width);
+            if (static_cast<int64_t>(static_cast<ptrdiff_t>(baseOffset)) != baseOffset)
+            {
+                image.Release();
+                return HRESULT_E_ARITHMETIC_OVERFLOW;
+            }
+
+            file.setFrameBuffer(reinterpret_cast<Imf::Rgba*>(image.GetPixels()) - static_cast<ptrdiff_t>(baseOffset),
                 1,
                 static_cast<size_t>(width));
             file.readPixels(dw.min.y, dw.max.y);
@@ -397,16 +413,19 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(const wchar_t* sz
 
         const auto dw = file.dataWindow();
 
-        const int width     = dw.max.x - dw.min.x + 1;
-        int       height    = dw.max.y - dw.min.y + 1;
-        size_t    arraySize = 1;
+        const int64_t width64  = int64_t(dw.max.x) - int64_t(dw.min.x) + 1;
+        const int64_t height64 = int64_t(dw.max.y) - int64_t(dw.min.y) + 1;
 
-        if (width < 1 || height < 1)
+        if (width64 < 1 || height64 < 1 || width64 > INT32_MAX || height64 > INT32_MAX)
             return E_FAIL;
+
+        const int width     = static_cast<int>(width64);
+        int       height    = static_cast<int>(height64);
+        size_t    arraySize = 1;
 
         if (file.header().find("envmap") != file.header().end())
         {
-            if (width == height / 6)
+            if ((height % 6) == 0 && width == height / 6)
             {
                 height    = width;
                 arraySize = 6;
