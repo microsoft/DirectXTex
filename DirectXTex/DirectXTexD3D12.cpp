@@ -17,6 +17,11 @@
 #pragma clang diagnostic ignored "-Wunused-macros"
 #endif
 
+// Workaround for issue with D3DX12 headers and some compiler toolsets
+#ifndef E_ILLEGAL_STATE_CHANGE
+#define E_ILLEGAL_STATE_CHANGE _HRESULT_TYPEDEF_(0x8000000D)
+#endif
+
 #define D3DX12_NO_STATE_OBJECT_HELPERS
 #define D3DX12_NO_CHECK_FEATURE_SUPPORT_CLASS
 #ifdef _GAMING_XBOX_SCARLETT
@@ -44,6 +49,12 @@ using Microsoft::WRL::ComPtr;
 static_assert(static_cast<int>(TEX_DIMENSION_TEXTURE1D) == static_cast<int>(D3D12_RESOURCE_DIMENSION_TEXTURE1D), "header enum mismatch");
 static_assert(static_cast<int>(TEX_DIMENSION_TEXTURE2D) == static_cast<int>(D3D12_RESOURCE_DIMENSION_TEXTURE2D), "header enum mismatch");
 static_assert(static_cast<int>(TEX_DIMENSION_TEXTURE3D) == static_cast<int>(D3D12_RESOURCE_DIMENSION_TEXTURE3D), "header enum mismatch");
+
+#if defined(USING_DIRECTX_HEADERS) && defined(__MINGW32__) && defined(DIRECTX_TEX_EXPORT)
+// Workaround for issue with libdxguid.a
+extern "C" const GUID __declspec(selectany) IID_ID3D12Device16
+    = { 0xb34a50dd, 0xe102, 0x428f, { 0x82, 0xa0, 0x82, 0x29, 0x4a, 0x27, 0xbb, 0xe6 } };
+#endif
 
 namespace
 {
