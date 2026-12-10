@@ -171,6 +171,13 @@ jobs:
         with:
           arch: ${{ matrix.arch }}
 
+      - if: (matrix.build_type == 'x64-Debug-Clang-VCPKG')
+        name: 'Use Visual Studio clang-cl'
+        run: |
+          $clang = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -find 'VC\Tools\Llvm\x64\bin\clang-cl.exe'
+          & $clang --version
+          Split-Path $clang >> $env:GITHUB_PATH
+
       - name: 'Set triplet'
         shell: pwsh
         run: |
