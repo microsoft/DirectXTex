@@ -132,6 +132,16 @@ powershell -File build/Format.ps1 -LLVM
 
 * The ``CompileShaders.cmd`` script must have Windows-style (CRLF) line-endings. If it is changed to Linux-style (LF) line-endings, it can fail to build all the required shaders.
 
+* When using the most recent Direct3D headers for MinGW, you can get a link error due to a missing symbol ``IID_ID3D12Device16``. This is because MinGW's copy of `libdxguid.a` is missing that symbol. You have to define it locally until this is fixed in the toolset:
+
+```cpp
+#ifdef __MINGW32__
+// Workaround for issue with libdxguid.a
+extern "C" const GUID __declspec(selectany) IID_ID3D12Device16
+    = { 0xb34a50dd, 0xe102, 0x428f, { 0x82, 0xa0, 0x82, 0x29, 0x4a, 0x27, 0xbb, 0xe6 } };
+#endif
+```
+
 * As of the October 2024 release, the command-line tools also support GNU-style long options using ``--``. All existing switches continue to function, but some of the `-` options are now deprecated per this table:
 
 |texassemble||texconv||texdiag||
