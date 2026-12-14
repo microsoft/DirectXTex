@@ -77,15 +77,15 @@ namespace
         if (!srcImage.pixels || !normalMap.pixels)
             return E_INVALIDARG;
 
-        const uint32_t convFlags = GetConvertFlags(format);
+        uint32_t const convFlags = GetConvertFlags(format);
         if (!convFlags)
             return E_FAIL;
 
         if (!(convFlags & (CONVF_UNORM | CONVF_SNORM | CONVF_FLOAT)))
             return HRESULT_E_NOT_SUPPORTED;
 
-        const size_t width  = srcImage.width;
-        const size_t height = srcImage.height;
+        size_t const width  = srcImage.width;
+        size_t const height = srcImage.height;
         if (width != normalMap.width || height != normalMap.height)
             return E_FAIL;
 
@@ -111,8 +111,8 @@ namespace
         float* val1 = val0 + width + 2;
         float* val2 = val1 + width + 2;
 
-        const size_t   rowPitch = srcImage.rowPitch;
-        const uint8_t* pSrc     = srcImage.pixels;
+        size_t const   rowPitch = srcImage.rowPitch;
+        uint8_t const* pSrc     = srcImage.pixels;
 
         // Read first scanline row into 'row1'
         if (!LoadScanline(row1, width, pSrc, rowPitch, srcImage.format))
@@ -170,10 +170,10 @@ namespace
             {
                 // Compute normal via central differencing
                 float       totDelta = (val0[x] - val0[x + 2]) + (val1[x] - val1[x + 2]) + (val2[x] - val2[x + 2]);
-                const float deltaZX  = totDelta * amplitude / 6.f;
+                float const deltaZX  = totDelta * amplitude / 6.f;
 
                 totDelta            = (val0[x] - val2[x]) + (val0[x + 1] - val2[x + 1]) + (val0[x + 2] - val2[x + 2]);
-                const float deltaZY = totDelta * amplitude / 6.f;
+                float const deltaZY = totDelta * amplitude / 6.f;
 
                 const XMVECTOR vx = XMVectorSetZ(g_XMNegIdentityR0, deltaZX); // (-1.0f, 0.0f, deltaZX)
                 const XMVECTOR vy = XMVectorSetZ(g_XMNegIdentityR1, deltaZY); // (0.0f, -1.0f, deltaZY)
@@ -186,7 +186,7 @@ namespace
                 if (flags & CNMAP_COMPUTE_OCCLUSION)
                 {
                     float       delta = 0.f;
-                    const float c     = val1[x + 1];
+                    float const c     = val1[x + 1];
 
                     float t = val0[x] - c;
                     if (t > 0.f)
@@ -219,7 +219,7 @@ namespace
                     if (delta > 0.f)
                     {
                         // If < 0, then no occlusion
-                        const float r = sqrtf(1.f + delta * delta);
+                        float const r = sqrtf(1.f + delta * delta);
                         alpha         = (r - delta) / r;
                     }
                 }
@@ -267,7 +267,7 @@ namespace
 // Generates a normal map from a height-map
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::ComputeNormalMap(const Image& srcImage, CNMAP_FLAGS flags, float amplitude, DXGI_FORMAT format, ScratchImage& normalMap) noexcept
+DirectX::ComputeNormalMap(Image const& srcImage, CNMAP_FLAGS flags, float amplitude, DXGI_FORMAT format, ScratchImage& normalMap) noexcept
 {
     if (!srcImage.pixels)
         return E_POINTER;
@@ -299,7 +299,7 @@ DirectX::ComputeNormalMap(const Image& srcImage, CNMAP_FLAGS flags, float amplit
     if (FAILED(hr))
         return hr;
 
-    const Image* img = normalMap.GetImage(0, 0, 0);
+    Image const* img = normalMap.GetImage(0, 0, 0);
     if (!img)
     {
         normalMap.Release();
@@ -316,9 +316,9 @@ DirectX::ComputeNormalMap(const Image& srcImage, CNMAP_FLAGS flags, float amplit
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::ComputeNormalMap(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::ComputeNormalMap(Image const* srcImages,
     size_t                                                            nimages,
-    const TexMetadata&                                                metadata,
+    TexMetadata const&                                                metadata,
     CNMAP_FLAGS                                                       flags,
     float                                                             amplitude,
     DXGI_FORMAT                                                       format,
@@ -358,7 +358,7 @@ _Use_decl_annotations_ HRESULT DirectX::ComputeNormalMap(const Image* srcImages,
         return E_FAIL;
     }
 
-    const Image* dest = normalMaps.GetImages();
+    Image const* dest = normalMaps.GetImages();
     if (!dest)
     {
         normalMaps.Release();
@@ -369,7 +369,7 @@ _Use_decl_annotations_ HRESULT DirectX::ComputeNormalMap(const Image* srcImages,
     {
         assert(dest[index].format == format);
 
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
         if (IsCompressed(src.format) || IsTypeless(src.format))
         {
             normalMaps.Release();

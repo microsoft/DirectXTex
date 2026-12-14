@@ -871,8 +871,8 @@ namespace
         }
         return result;
 #elif defined(_MSC_VER) && (defined(_M_ARM64) || defined(_M_ARM64EC))
-        const uint64_t high   = __umulh(a, b);
-        const uint64_t result = a * b;
+        uint64_t const high   = __umulh(a, b);
+        uint64_t const result = a * b;
         if (high != 0)
         {
             overflow = true;
@@ -881,7 +881,7 @@ namespace
         return result;
 #elif defined(_MSC_VER) && defined(_M_X64)
         uint64_t       high   = 0;
-        const uint64_t result = _umul128(a, b, &high);
+        uint64_t const result = _umul128(a, b, &high);
         if (high != 0)
         {
             overflow = true;
@@ -889,7 +889,7 @@ namespace
         }
         return result;
 #else
-        const uint64_t result = a * b;
+        uint64_t const result = a * b;
         if ((a != 0) && ((result / a) != b))
         {
             overflow = true;
@@ -925,15 +925,15 @@ DirectX::ComputePitch(DXGI_FORMAT fmt, size_t width, size_t height, size_t& rowP
         {
             if (flags & CP_FLAGS_BAD_DXTN_TAILS)
             {
-                const size_t nbw = width >> 2;
-                const size_t nbh = height >> 2;
+                size_t const nbw = width >> 2;
+                size_t const nbh = height >> 2;
                 pitch            = std::max<uint64_t>(1u, MulOverflow(nbw, 8u, overflow));
                 slice            = std::max<uint64_t>(1u, MulOverflow(pitch, nbh, overflow));
             }
             else
             {
-                const uint64_t nbw = std::max<uint64_t>(1u, (uint64_t(width) >> 2) + ((width & 3u) ? 1u : 0u));
-                const uint64_t nbh = std::max<uint64_t>(1u, (uint64_t(height) >> 2) + ((height & 3u) ? 1u : 0u));
+                uint64_t const nbw = std::max<uint64_t>(1u, (uint64_t(width) >> 2) + ((width & 3u) ? 1u : 0u));
+                uint64_t const nbh = std::max<uint64_t>(1u, (uint64_t(height) >> 2) + ((height & 3u) ? 1u : 0u));
                 pitch              = MulOverflow(nbw, 8u, overflow);
                 slice              = MulOverflow(pitch, nbh, overflow);
             }
@@ -959,15 +959,15 @@ DirectX::ComputePitch(DXGI_FORMAT fmt, size_t width, size_t height, size_t& rowP
         {
             if (flags & CP_FLAGS_BAD_DXTN_TAILS)
             {
-                const size_t nbw = width >> 2;
-                const size_t nbh = height >> 2;
+                size_t const nbw = width >> 2;
+                size_t const nbh = height >> 2;
                 pitch            = std::max<uint64_t>(1u, MulOverflow(nbw, 16u, overflow));
                 slice            = std::max<uint64_t>(1u, MulOverflow(pitch, nbh, overflow));
             }
             else
             {
-                const uint64_t nbw = std::max<uint64_t>(1u, (uint64_t(width) >> 2) + ((width & 3u) ? 1u : 0u));
-                const uint64_t nbh = std::max<uint64_t>(1u, (uint64_t(height) >> 2) + ((height & 3u) ? 1u : 0u));
+                uint64_t const nbw = std::max<uint64_t>(1u, (uint64_t(width) >> 2) + ((width & 3u) ? 1u : 0u));
+                uint64_t const nbh = std::max<uint64_t>(1u, (uint64_t(height) >> 2) + ((height & 3u) ? 1u : 0u));
                 pitch              = MulOverflow(nbw, 16u, overflow);
                 slice              = MulOverflow(pitch, nbh, overflow);
             }
@@ -1203,11 +1203,11 @@ _Use_decl_annotations_ HRESULT DirectX::ComputeTileShape(DXGI_FORMAT fmt, TEX_DI
     if (IsVideo(fmt) || IsPacked(fmt))
         return E_INVALIDARG;
 
-    const size_t bpp = BitsPerPixel(fmt);
+    size_t const bpp = BitsPerPixel(fmt);
     if (!bpp || bpp == 1 || bpp == 24 || bpp == 96)
         return E_INVALIDARG;
 
-    const bool iscompressed = IsCompressed(fmt);
+    bool const iscompressed = IsCompressed(fmt);
 
     switch (dimension)
     {

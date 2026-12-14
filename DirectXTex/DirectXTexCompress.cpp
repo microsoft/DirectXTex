@@ -124,12 +124,12 @@ namespace
     }
 
     //-------------------------------------------------------------------------------------
-    HRESULT CompressBC(const Image&                        image,
-        const Image&                                       result,
+    HRESULT CompressBC(Image const&                        image,
+        Image const&                                       result,
         uint32_t                                           bcflags,
         TEX_FILTER_FLAGS                                   srgb,
         float                                              threshold,
-        const std::function<bool __cdecl(size_t, size_t)>& statusCallback) noexcept
+        std::function<bool __cdecl(size_t, size_t)> const& statusCallback) noexcept
     {
         if (!image.pixels || !result.pixels)
             return E_POINTER;
@@ -161,9 +161,9 @@ namespace
             return HRESULT_E_NOT_SUPPORTED;
 
         XM_ALIGNED_DATA(16) XMVECTOR temp[16];
-        const uint8_t*               pSrc     = image.pixels;
-        const uint8_t*               pEnd     = image.pixels + image.slicePitch;
-        const size_t                 rowPitch = image.rowPitch;
+        uint8_t const*               pSrc     = image.pixels;
+        uint8_t const*               pEnd     = image.pixels + image.slicePitch;
+        size_t const                 rowPitch = image.rowPitch;
         for (size_t h = 0; h < image.height; h += 4)
         {
             if (statusCallback)
@@ -174,16 +174,16 @@ namespace
                 }
             }
 
-            const uint8_t* sptr = pSrc;
+            uint8_t const* sptr = pSrc;
             uint8_t*       dptr = pDest;
-            const size_t   ph   = std::min<size_t>(4, image.height - h);
+            size_t const   ph   = std::min<size_t>(4, image.height - h);
             size_t         w    = 0;
             for (size_t count = 0; (count < result.rowPitch) && (w < image.width); count += blocksize, w += 4)
             {
-                const size_t pw = std::min<size_t>(4, image.width - w);
+                size_t const pw = std::min<size_t>(4, image.width - w);
                 assert(pw > 0 && ph > 0);
 
-                const ptrdiff_t bytesLeft = pEnd - sptr;
+                ptrdiff_t const bytesLeft = pEnd - sptr;
                 assert(bytesLeft > 0);
                 size_t bytesToRead = std::min<size_t>(rowPitch, static_cast<size_t>(bytesLeft));
                 if (!LoadScanline(&temp[0], pw, sptr, bytesToRead, format))
@@ -213,7 +213,7 @@ namespace
                 if (pw != 4 || ph != 4)
                 {
                     // Replicate pixels for partial block
-                    static const size_t uSrc[] = { 0, 0, 0, 1 };
+                    static size_t const uSrc[] = { 0, 0, 0, 1 };
 
                     if (pw < 4)
                     {
@@ -260,12 +260,12 @@ namespace
 
     //-------------------------------------------------------------------------------------
 #ifdef _OPENMP
-    HRESULT CompressBC_Parallel(const Image&               image,
-        const Image&                                       result,
+    HRESULT CompressBC_Parallel(Image const&               image,
+        Image const&                                       result,
         uint32_t                                           bcflags,
         TEX_FILTER_FLAGS                                   srgb,
         float                                              threshold,
-        const std::function<bool __cdecl(size_t, size_t)>& statusCallback) noexcept
+        std::function<bool __cdecl(size_t, size_t)> const& statusCallback) noexcept
     {
         if (!image.pixels || !result.pixels)
             return E_POINTER;
@@ -287,7 +287,7 @@ namespace
         // Round to bytes
         sbpp = (sbpp + 7) / 8;
 
-        const uint8_t* pEnd = image.pixels + image.slicePitch;
+        uint8_t const* pEnd = image.pixels + image.slicePitch;
 
         // Determine BC format encoder
         BC_ENCODE        pfEncode;
@@ -306,22 +306,22 @@ namespace
         }
 
         // The dimension check keeps the rounded counts and their product within uint64_t.
-        const uint64_t nbWidthBlocks  = std::max<uint64_t>(1, (uint64_t(image.width) + 3) / 4);
-        const uint64_t nbHeightBlocks = std::max<uint64_t>(1, (uint64_t(image.height) + 3) / 4);
-        const uint64_t blockCount     = nbWidthBlocks * nbHeightBlocks;
+        uint64_t const nbWidthBlocks  = std::max<uint64_t>(1, (uint64_t(image.width) + 3) / 4);
+        uint64_t const nbHeightBlocks = std::max<uint64_t>(1, (uint64_t(image.height) + 3) / 4);
+        uint64_t const blockCount     = nbWidthBlocks * nbHeightBlocks;
         if (blockCount > INT32_MAX)
         {
             return HRESULT_E_ARITHMETIC_OVERFLOW;
         }
 
-        const auto nBlocks = static_cast<size_t>(blockCount);
+        auto const nBlocks = static_cast<size_t>(blockCount);
 
         bool fail = false;
 
         size_t progress = 0;
         bool   abort    = false;
 
-        const size_t progressTotal = std::max<size_t>(1, (image.height + 3) / 4);
+        size_t const progressTotal = std::max<size_t>(1, (image.height + 3) / 4);
 
 #pragma omp parallel for shared(progress)
         for (int nb = 0; nb < static_cast<int>(nBlocks); ++nb)
@@ -334,25 +334,25 @@ namespace
                 continue;
             }
 
-            const int nbWidth = static_cast<int>(nbWidthBlocks);
+            int const nbWidth = static_cast<int>(nbWidthBlocks);
 
             int       y = nb / nbWidth;
-            const int x = (nb - (y * nbWidth)) * 4;
+            int const x = (nb - (y * nbWidth)) * 4;
             y *= 4;
 
             assert((x >= 0) && (x < int(image.width)));
             assert((y >= 0) && (y < int(image.height)));
 
-            const size_t   rowPitch = image.rowPitch;
-            const uint8_t* pSrc     = image.pixels + (size_t(y) * rowPitch) + (size_t(x) * sbpp);
+            size_t const   rowPitch = image.rowPitch;
+            uint8_t const* pSrc     = image.pixels + (size_t(y) * rowPitch) + (size_t(x) * sbpp);
 
             uint8_t* pDest = result.pixels + (size_t(nb) * blocksize);
 
-            const size_t ph = std::min<size_t>(4, image.height - size_t(y));
-            const size_t pw = std::min<size_t>(4, image.width - size_t(x));
+            size_t const ph = std::min<size_t>(4, image.height - size_t(y));
+            size_t const pw = std::min<size_t>(4, image.width - size_t(x));
             assert(pw > 0 && ph > 0);
 
-            const ptrdiff_t bytesLeft = pEnd - pSrc;
+            ptrdiff_t const bytesLeft = pEnd - pSrc;
             assert(bytesLeft > 0);
             size_t bytesToRead = std::min<size_t>(rowPitch, size_t(bytesLeft));
 
@@ -384,7 +384,7 @@ namespace
             if (pw != 4 || ph != 4)
             {
                 // Replicate pixels for partial block
-                static const size_t uSrc[] = { 0, 0, 0, 1 };
+                static size_t const uSrc[] = { 0, 0, 0, 1 };
 
                 if (pw < 4)
                 {
@@ -575,20 +575,20 @@ namespace
         }
 
         XM_ALIGNED_DATA(16) XMVECTOR temp[16];
-        const uint8_t*               pSrc     = cImage.pixels;
-        const size_t                 rowPitch = result.rowPitch;
+        uint8_t const*               pSrc     = cImage.pixels;
+        size_t const                 rowPitch = result.rowPitch;
         for (size_t h = 0; h < cImage.height; h += 4)
         {
-            const uint8_t* sptr = pSrc;
+            uint8_t const* sptr = pSrc;
             uint8_t*       dptr = pDest;
-            const size_t   ph   = std::min<size_t>(4, cImage.height - h);
+            size_t const   ph   = std::min<size_t>(4, cImage.height - h);
             size_t         w    = 0;
             for (size_t count = 0; (count < cImage.rowPitch) && (w < cImage.width); count += sbpp, w += 4)
             {
                 pfDecode(temp, sptr);
                 ConvertScanline(temp, 16, format, cformat, TEX_FILTER_DEFAULT);
 
-                const size_t pw = std::min<size_t>(4, cImage.width - w);
+                size_t const pw = std::min<size_t>(4, cImage.width - w);
                 assert(pw > 0 && ph > 0);
 
                 if (!StoreScanline(dptr, rowPitch, format, &temp[0], pw))
@@ -675,17 +675,17 @@ bool DirectX::Internal::IsAlphaAllOpaqueBC(_In_ const Image& cImage) noexcept
     static const XMVECTORF32 threshold = { { { 0.99f, 0.99f, 0.99f, 0.99f } } };
 
     XM_ALIGNED_DATA(16) XMVECTOR temp[16];
-    const uint8_t*               pPixels = cImage.pixels;
+    uint8_t const*               pPixels = cImage.pixels;
     for (size_t h = 0; h < cImage.height; h += 4)
     {
-        const uint8_t* ptr = pPixels;
-        const size_t   ph  = std::min<size_t>(4, cImage.height - h);
+        uint8_t const* ptr = pPixels;
+        size_t const   ph  = std::min<size_t>(4, cImage.height - h);
         size_t         w   = 0;
         for (size_t count = 0; (count < cImage.rowPitch) && (w < cImage.width); count += sbpp, w += 4)
         {
             pfDecode(temp, ptr);
 
-            const size_t pw = std::min<size_t>(4, cImage.width - w);
+            size_t const pw = std::min<size_t>(4, cImage.width - w);
             assert(pw > 0 && ph > 0);
 
             if (pw == 4 && ph == 4)
@@ -729,7 +729,7 @@ bool DirectX::Internal::IsAlphaAllOpaqueBC(_In_ const Image& cImage) noexcept
 // Compression
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::Compress(const Image& srcImage, DXGI_FORMAT format, TEX_COMPRESS_FLAGS compress, float threshold, ScratchImage& image) noexcept
+DirectX::Compress(Image const& srcImage, DXGI_FORMAT format, TEX_COMPRESS_FLAGS compress, float threshold, ScratchImage& image) noexcept
 {
     CompressOptions options = {};
     options.flags           = compress;
@@ -738,9 +738,9 @@ DirectX::Compress(const Image& srcImage, DXGI_FORMAT format, TEX_COMPRESS_FLAGS 
     return CompressEx(srcImage, format, options, image, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::Compress(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::Compress(Image const* srcImages,
     size_t                                                    nimages,
-    const TexMetadata&                                        metadata,
+    TexMetadata const&                                        metadata,
     DXGI_FORMAT                                               format,
     TEX_COMPRESS_FLAGS                                        compress,
     float                                                     threshold,
@@ -753,9 +753,9 @@ _Use_decl_annotations_ HRESULT DirectX::Compress(const Image* srcImages,
     return CompressEx(srcImages, nimages, metadata, format, options, cImages, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image& srcImage,
+_Use_decl_annotations_ HRESULT DirectX::CompressEx(Image const& srcImage,
     DXGI_FORMAT                                                 format,
-    const CompressOptions&                                      options,
+    CompressOptions const&                                      options,
     ScratchImage&                                               image,
     std::function<bool __cdecl(size_t, size_t)>                 statusCallback)
 {
@@ -770,7 +770,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image& srcImage,
     if (FAILED(hr))
         return hr;
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -818,11 +818,11 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image& srcImage,
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::CompressEx(Image const* srcImages,
     size_t                                                      nimages,
-    const TexMetadata&                                          metadata,
+    TexMetadata const&                                          metadata,
     DXGI_FORMAT                                                 format,
-    const CompressOptions&                                      options,
+    CompressOptions const&                                      options,
     ScratchImage&                                               cImages,
     std::function<bool __cdecl(size_t, size_t)>                 statusCallback)
 {
@@ -858,7 +858,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image* srcImages,
         return E_FAIL;
     }
 
-    const Image* dest = cImages.GetImages();
+    Image const* dest = cImages.GetImages();
     if (!dest)
     {
         cImages.Release();
@@ -878,7 +878,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image* srcImages,
     {
         assert(dest[index].format == format);
 
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
 
         if (src.width != dest[index].width || src.height != dest[index].height)
         {
@@ -930,7 +930,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(const Image* srcImages,
 //-------------------------------------------------------------------------------------
 // Decompression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::Decompress(const Image& cImage, DXGI_FORMAT format, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::Decompress(Image const& cImage, DXGI_FORMAT format, ScratchImage& image) noexcept
 {
     if (!IsCompressed(cImage.format) || IsCompressed(format))
         return E_INVALIDARG;
@@ -959,7 +959,7 @@ _Use_decl_annotations_ HRESULT DirectX::Decompress(const Image& cImage, DXGI_FOR
     if (FAILED(hr))
         return hr;
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -975,7 +975,7 @@ _Use_decl_annotations_ HRESULT DirectX::Decompress(const Image& cImage, DXGI_FOR
 }
 
 _Use_decl_annotations_ HRESULT
-DirectX::Decompress(const Image* cImages, size_t nimages, const TexMetadata& metadata, DXGI_FORMAT format, ScratchImage& images) noexcept
+DirectX::Decompress(Image const* cImages, size_t nimages, TexMetadata const& metadata, DXGI_FORMAT format, ScratchImage& images) noexcept
 {
     if (!cImages || !nimages)
         return E_INVALIDARG;
@@ -1016,7 +1016,7 @@ DirectX::Decompress(const Image* cImages, size_t nimages, const TexMetadata& met
         return E_FAIL;
     }
 
-    const Image* dest = images.GetImages();
+    Image const* dest = images.GetImages();
     if (!dest)
     {
         images.Release();
@@ -1027,7 +1027,7 @@ DirectX::Decompress(const Image* cImages, size_t nimages, const TexMetadata& met
     {
         assert(dest[index].format == format);
 
-        const Image& src = cImages[index];
+        Image const& src = cImages[index];
         if (!IsCompressed(src.format))
         {
             images.Release();

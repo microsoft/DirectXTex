@@ -62,8 +62,8 @@ namespace
             : m_handle(hFile)
         {}
 
-        auto_delete_file(const auto_delete_file&)            = delete;
-        auto_delete_file& operator=(const auto_delete_file&) = delete;
+        auto_delete_file(auto_delete_file const&)            = delete;
+        auto_delete_file& operator=(auto_delete_file const&) = delete;
 
         ~auto_delete_file()
         {
@@ -171,7 +171,7 @@ HRESULT __cdecl LoadFromPortablePixMap(_In_z_ const wchar_t* szFile, _Out_opt_ T
     if (ppmData[0] != 'P' || (ppmData[1] != '3' && ppmData[1] != '6') || !isspace(ppmData[2]))
         return E_FAIL;
 
-    const bool ascii = ppmData[1] == '3';
+    bool const ascii = ppmData[1] == '3';
 
     enum
     {
@@ -385,7 +385,7 @@ HRESULT __cdecl SaveToPortablePixMap(_In_ const Image& image, _In_z_ const wchar
     }
 
     char      header[256] = {};
-    const int len         = sprintf_s(header, "P6\n%zu %zu\n255\n", image.width, image.height);
+    int const len         = sprintf_s(header, "P6\n%zu %zu\n255\n", image.width, image.height);
     if (len == -1)
         return E_UNEXPECTED;
 
@@ -408,7 +408,7 @@ HRESULT __cdecl SaveToPortablePixMap(_In_ const Image& image, _In_z_ const wchar
     ScratchImage data;
     data.Initialize2D(DXGI_FORMAT_R8G8B8A8_UNORM, image.width, image.height, 1, 1, CP_FLAGS_24BPP);
 
-    const auto& img  = tmpImage.GetImage(0, 0, 0);
+    auto const& img  = tmpImage.GetImage(0, 0, 0);
     auto        dptr = data.GetPixels();
     for (size_t y = 0; y < image.height; ++y)
     {
@@ -490,7 +490,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
     default: return E_FAIL;
     }
 
-    auto pData = reinterpret_cast<const char*>(pfmData.get()) + 3;
+    auto pData = reinterpret_cast<char const*>(pfmData.get()) + 3;
     pfmSize -= 3;
     if (!pfmSize)
         return E_FAIL;
@@ -571,7 +571,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
     if (sscanf_s(dataStr, "%f%s", &aspectRatio, junkStr, 256) != 1)
         return E_FAIL;
 
-    const bool bigendian = (aspectRatio >= 0);
+    bool const bigendian = (aspectRatio >= 0);
 
     pData += len + 1;
     if (pfmSize < (len + 1))
@@ -582,7 +582,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
     if (!pfmSize)
         return E_FAIL;
 
-    const uint64_t scanline = uint64_t(width) * (half16 ? sizeof(uint16_t) : sizeof(float)) * (monochrome ? 1 : 3);
+    uint64_t const scanline = uint64_t(width) * (half16 ? sizeof(uint16_t) : sizeof(float)) * (monochrome ? 1 : 3);
     if (uint64_t(pfmSize) < (scanline * uint64_t(height)))
         return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
@@ -604,7 +604,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
 
     if (half16)
     {
-        auto sptr = reinterpret_cast<const uint16_t*>(pData);
+        auto sptr = reinterpret_cast<uint16_t const*>(pData);
         if (monochrome)
         {
             for (size_t y = 0; y < height; ++y)
@@ -647,7 +647,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
     }
     else
     {
-        auto sptr = reinterpret_cast<const uint32_t*>(pData);
+        auto sptr = reinterpret_cast<uint32_t const*>(pData);
 
         if (monochrome)
         {
@@ -715,7 +715,7 @@ HRESULT __cdecl SaveToPortablePixMapHDR(_In_ const Image& image, _In_z_ const wc
     }
 
     char      header[256] = {};
-    const int len
+    int const len
         = sprintf_s(header, "P%c\n%zu %zu\n-1.000000\n", (image.format == DXGI_FORMAT_R32_FLOAT) ? 'f' : 'F', image.width, image.height);
 
     if (len == -1)

@@ -137,7 +137,7 @@ _Use_decl_annotations_ inline bool __cdecl IsSRGB(DXGI_FORMAT fmt) noexcept
 //=====================================================================================
 // Image I/O
 //=====================================================================================
-_Use_decl_annotations_ inline HRESULT __cdecl SaveToDDSMemory(const Image& image, DDS_FLAGS flags, Blob& blob) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl SaveToDDSMemory(Image const& image, DDS_FLAGS flags, Blob& blob) noexcept
 {
     TexMetadata mdata = {};
     mdata.width       = image.width;
@@ -151,7 +151,7 @@ _Use_decl_annotations_ inline HRESULT __cdecl SaveToDDSMemory(const Image& image
     return SaveToDDSMemory(&image, 1, mdata, flags, blob);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl SaveToDDSFile(const Image& image, DDS_FLAGS flags, const wchar_t* szFile) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl SaveToDDSFile(Image const& image, DDS_FLAGS flags, wchar_t const* szFile) noexcept
 {
     TexMetadata mdata = {};
     mdata.width       = image.width;
@@ -168,33 +168,33 @@ _Use_decl_annotations_ inline HRESULT __cdecl SaveToDDSFile(const Image& image, 
 //=====================================================================================
 // Compatability helpers
 //=====================================================================================
-_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromTGAMemory(const uint8_t* pSource, size_t size, TexMetadata& metadata) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromTGAMemory(uint8_t const* pSource, size_t size, TexMetadata& metadata) noexcept
 {
     return GetMetadataFromTGAMemory(pSource, size, TGA_FLAGS_NONE, metadata);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromTGAFile(const wchar_t* szFile, TexMetadata& metadata) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromTGAFile(wchar_t const* szFile, TexMetadata& metadata) noexcept
 {
     return GetMetadataFromTGAFile(szFile, TGA_FLAGS_NONE, metadata);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-LoadFromTGAMemory(const uint8_t* pSource, size_t size, TexMetadata* metadata, ScratchImage& image) noexcept
+LoadFromTGAMemory(uint8_t const* pSource, size_t size, TexMetadata* metadata, ScratchImage& image) noexcept
 {
     return LoadFromTGAMemory(pSource, size, TGA_FLAGS_NONE, metadata, image);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl LoadFromTGAFile(const wchar_t* szFile, TexMetadata* metadata, ScratchImage& image) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl LoadFromTGAFile(wchar_t const* szFile, TexMetadata* metadata, ScratchImage& image) noexcept
 {
     return LoadFromTGAFile(szFile, TGA_FLAGS_NONE, metadata, image);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl SaveToTGAMemory(const Image& image, Blob& blob, const TexMetadata* metadata) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl SaveToTGAMemory(Image const& image, Blob& blob, TexMetadata const* metadata) noexcept
 {
     return SaveToTGAMemory(image, TGA_FLAGS_NONE, blob, metadata);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl SaveToTGAFile(const Image& image, const wchar_t* szFile, const TexMetadata* metadata) noexcept
+_Use_decl_annotations_ inline HRESULT __cdecl SaveToTGAFile(Image const& image, wchar_t const* szFile, TexMetadata const* metadata) noexcept
 {
     return SaveToTGAFile(image, TGA_FLAGS_NONE, szFile, metadata);
 }
@@ -205,90 +205,90 @@ _Use_decl_annotations_ inline HRESULT __cdecl SaveToTGAFile(const Image& image, 
 #ifdef __cpp_lib_byte
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-GetMetadataFromDDSMemory(const std::byte* pSource, size_t size, DDS_FLAGS flags, TexMetadata& metadata) noexcept
+GetMetadataFromDDSMemory(std::byte const* pSource, size_t size, DDS_FLAGS flags, TexMetadata& metadata) noexcept
 {
-    return GetMetadataFromDDSMemory(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata);
+    return GetMetadataFromDDSMemory(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-LoadFromDDSMemory(const std::byte* pSource, size_t size, DDS_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
+LoadFromDDSMemory(std::byte const* pSource, size_t size, DDS_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
 {
-    return LoadFromDDSMemory(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata, image);
+    return LoadFromDDSMemory(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata, image);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromDDSMemoryEx(const std::byte* pSource,
+_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromDDSMemoryEx(std::byte const* pSource,
     size_t                                                                                size,
     DDS_FLAGS                                                                             flags,
     TexMetadata&                                                                          metadata,
     DDSMetaData*                                                                          ddPixelFormat) noexcept
 {
-    return GetMetadataFromDDSMemoryEx(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata, ddPixelFormat);
+    return GetMetadataFromDDSMemoryEx(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata, ddPixelFormat);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl LoadFromDDSMemoryEx(const std::byte* pSource,
+_Use_decl_annotations_ inline HRESULT __cdecl LoadFromDDSMemoryEx(std::byte const* pSource,
     size_t                                                                         size,
     DDS_FLAGS                                                                      flags,
     TexMetadata*                                                                   metadata,
     DDSMetaData*                                                                   ddPixelFormat,
     ScratchImage&                                                                  image) noexcept
 {
-    return LoadFromDDSMemoryEx(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata, ddPixelFormat, image);
+    return LoadFromDDSMemoryEx(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata, ddPixelFormat, image);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-GetMetadataFromHDRMemory(const std::byte* pSource, size_t size, TexMetadata& metadata) noexcept
+GetMetadataFromHDRMemory(std::byte const* pSource, size_t size, TexMetadata& metadata) noexcept
 {
-    return GetMetadataFromHDRMemory(reinterpret_cast<const uint8_t*>(pSource), size, metadata);
+    return GetMetadataFromHDRMemory(reinterpret_cast<uint8_t const*>(pSource), size, metadata);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-LoadFromHDRMemory(const std::byte* pSource, size_t size, TexMetadata* metadata, ScratchImage& image) noexcept
+LoadFromHDRMemory(std::byte const* pSource, size_t size, TexMetadata* metadata, ScratchImage& image) noexcept
 {
-    return LoadFromHDRMemory(reinterpret_cast<const uint8_t*>(pSource), size, metadata, image);
+    return LoadFromHDRMemory(reinterpret_cast<uint8_t const*>(pSource), size, metadata, image);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-GetMetadataFromTGAMemory(const std::byte* pSource, size_t size, TGA_FLAGS flags, TexMetadata& metadata) noexcept
+GetMetadataFromTGAMemory(std::byte const* pSource, size_t size, TGA_FLAGS flags, TexMetadata& metadata) noexcept
 {
-    return GetMetadataFromTGAMemory(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata);
+    return GetMetadataFromTGAMemory(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-LoadFromTGAMemory(const std::byte* pSource, size_t size, TGA_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
+LoadFromTGAMemory(std::byte const* pSource, size_t size, TGA_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
 {
-    return LoadFromTGAMemory(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata, image);
+    return LoadFromTGAMemory(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata, image);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-EncodeDDSHeader(const TexMetadata& metadata, DDS_FLAGS flags, std::byte* pDestination, size_t maxsize, size_t& required) noexcept
+EncodeDDSHeader(TexMetadata const& metadata, DDS_FLAGS flags, std::byte* pDestination, size_t maxsize, size_t& required) noexcept
 {
     return EncodeDDSHeader(metadata, flags, reinterpret_cast<uint8_t*>(pDestination), maxsize, required);
 }
 
 _Use_decl_annotations_ inline HRESULT __cdecl
-EncodeDDSHeader(const TexMetadata& metadata, DDS_FLAGS flags, std::nullptr_t, size_t maxsize, size_t& required) noexcept
+EncodeDDSHeader(TexMetadata const& metadata, DDS_FLAGS flags, std::nullptr_t, size_t maxsize, size_t& required) noexcept
 {
     return EncodeDDSHeader(metadata, flags, static_cast<uint8_t*>(nullptr), maxsize, required);
 }
 
 #ifdef _WIN32
-_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromWICMemory(const std::byte* pSource,
+_Use_decl_annotations_ inline HRESULT __cdecl GetMetadataFromWICMemory(std::byte const* pSource,
     size_t                                                                              size,
     WIC_FLAGS                                                                           flags,
     TexMetadata&                                                                        metadata,
     std::function<void __cdecl(IWICMetadataQueryReader*)>                               getMQR)
 {
-    return GetMetadataFromWICMemory(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata, getMQR);
+    return GetMetadataFromWICMemory(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata, getMQR);
 }
 
-_Use_decl_annotations_ inline HRESULT __cdecl LoadFromWICMemory(const std::byte* pSource,
+_Use_decl_annotations_ inline HRESULT __cdecl LoadFromWICMemory(std::byte const* pSource,
     size_t                                                                       size,
     WIC_FLAGS                                                                    flags,
     TexMetadata*                                                                 metadata,
     ScratchImage&                                                                image,
     std::function<void __cdecl(IWICMetadataQueryReader*)>                        getMQR)
 {
-    return LoadFromWICMemory(reinterpret_cast<const uint8_t*>(pSource), size, flags, metadata, image, getMQR);
+    return LoadFromWICMemory(reinterpret_cast<uint8_t const*>(pSource), size, flags, metadata, image, getMQR);
 }
 #endif // _WIN32
 

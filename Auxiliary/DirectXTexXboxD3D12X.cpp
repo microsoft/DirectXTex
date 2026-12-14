@@ -27,7 +27,7 @@ namespace
     //--------------------------------------------------------------------------------------
     // Default XMemAlloc attributes for texture loading
     //--------------------------------------------------------------------------------------
-    const uint64_t c_XMemAllocAttributes = MAKE_XALLOC_ATTRIBUTES(eXALLOCAllocatorId_MiddlewareReservedMin,
+    uint64_t const c_XMemAllocAttributes = MAKE_XALLOC_ATTRIBUTES(eXALLOCAllocatorId_MiddlewareReservedMin,
         0,
         XALLOC_MEMTYPE_GRAPHICS_WRITECOMBINE_GPU_READONLY,
         XALLOC_PAGESIZE_64KB,
@@ -47,7 +47,7 @@ namespace
 // Create a texture resource
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT Xbox::CreateTexture(ID3D12Device* d3dDevice,
-    const XboxImage&                                             xbox,
+    XboxImage const&                                             xbox,
     ID3D12Resource**                                             ppResource,
     void**                                                       grfxMemory)
 {

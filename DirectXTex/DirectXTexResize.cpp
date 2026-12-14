@@ -22,7 +22,7 @@ namespace
 #ifdef _WIN32
     //--- Do image resize using WIC ---
     HRESULT
-    PerformResizeUsingWIC(const Image& srcImage, TEX_FILTER_FLAGS filter, const WICPixelFormatGUID& pfGUID, const Image& destImage) noexcept
+    PerformResizeUsingWIC(Image const& srcImage, TEX_FILTER_FLAGS filter, WICPixelFormatGUID const& pfGUID, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
@@ -131,7 +131,7 @@ namespace
     }
 
     //--- Do conversion, resize using WIC, conversion cycle ---
-    HRESULT PerformResizeViaF32(const Image& srcImage, TEX_FILTER_FLAGS filter, const Image& destImage) noexcept
+    HRESULT PerformResizeViaF32(Image const& srcImage, TEX_FILTER_FLAGS filter, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
@@ -144,7 +144,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* tsrc = temp.GetImage(0, 0, 0);
+        Image const* tsrc = temp.GetImage(0, 0, 0);
         if (!tsrc)
             return E_POINTER;
 
@@ -153,7 +153,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* tdest = rtemp.GetImage(0, 0, 0);
+        Image const* tdest = rtemp.GetImage(0, 0, 0);
         if (!tdest)
             return E_POINTER;
 
@@ -253,7 +253,7 @@ namespace
     //-------------------------------------------------------------------------------------
 
     //--- Point Filter ---
-    HRESULT ResizePointFilter(const Image& srcImage, const Image& destImage) noexcept
+    HRESULT ResizePointFilter(Image const& srcImage, Image const& destImage) noexcept
     {
         assert(srcImage.pixels && destImage.pixels);
         assert(srcImage.format == destImage.format);
@@ -271,13 +271,13 @@ namespace
         memset(row, 0xCD, sizeof(XMVECTOR) * srcImage.width);
 #endif
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
 
-        const size_t rowPitch = srcImage.rowPitch;
+        size_t const rowPitch = srcImage.rowPitch;
 
-        const size_t xinc = (srcImage.width << 16) / destImage.width;
-        const size_t yinc = (srcImage.height << 16) / destImage.height;
+        size_t const xinc = (srcImage.width << 16) / destImage.width;
+        size_t const yinc = (srcImage.height << 16) / destImage.height;
 
         size_t lasty = size_t(-1);
 
@@ -309,7 +309,7 @@ namespace
     }
 
     //--- Box Filter ---
-    HRESULT ResizeBoxFilter(const Image& srcImage, TEX_FILTER_FLAGS filter, const Image& destImage) noexcept
+    HRESULT ResizeBoxFilter(Image const& srcImage, TEX_FILTER_FLAGS filter, Image const& destImage) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -337,10 +337,10 @@ namespace
         const XMVECTOR* urow2 = urow0 + 1;
         const XMVECTOR* urow3 = urow1 + 1;
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
 
-        const size_t rowPitch = srcImage.rowPitch;
+        size_t const rowPitch = srcImage.rowPitch;
 
         for (size_t y = 0; y < destImage.height; ++y)
         {
@@ -357,7 +357,7 @@ namespace
 
             for (size_t x = 0; x < destImage.width; ++x)
             {
-                const size_t x2 = x << 1;
+                size_t const x2 = x << 1;
 
                 AVERAGE4(target[x], urow0[x2], urow1[x2], urow2[x2], urow3[x2])
             }
@@ -371,7 +371,7 @@ namespace
     }
 
     //--- Linear Filter ---
-    HRESULT ResizeLinearFilter(const Image& srcImage, TEX_FILTER_FLAGS filter, const Image& destImage) noexcept
+    HRESULT ResizeLinearFilter(Image const& srcImage, TEX_FILTER_FLAGS filter, Image const& destImage) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -403,17 +403,17 @@ namespace
         memset(row1, 0xDD, sizeof(XMVECTOR) * srcImage.width);
 #endif
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
 
-        const size_t rowPitch = srcImage.rowPitch;
+        size_t const rowPitch = srcImage.rowPitch;
 
         size_t u0 = size_t(-1);
         size_t u1 = size_t(-1);
 
         for (size_t y = 0; y < destImage.height; ++y)
         {
-            const auto& toY = lfY[y];
+            auto const& toY = lfY[y];
 
             if (toY.u0 != u0)
             {
@@ -443,7 +443,7 @@ namespace
 
             for (size_t x = 0; x < destImage.width; ++x)
             {
-                const auto& toX = lfX[x];
+                auto const& toX = lfX[x];
 
                 BILINEAR_INTERPOLATE(target[x], toX, toY, row0, row1)
             }
@@ -461,7 +461,7 @@ namespace
 #pragma clang diagnostic ignored "-Wextra-semi-stmt"
 #endif
 
-    HRESULT ResizeCubicFilter(const Image& srcImage, TEX_FILTER_FLAGS filter, const Image& destImage) noexcept
+    HRESULT ResizeCubicFilter(Image const& srcImage, TEX_FILTER_FLAGS filter, Image const& destImage) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -497,10 +497,10 @@ namespace
         memset(row3, 0xFD, sizeof(XMVECTOR) * srcImage.width);
 #endif
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
 
-        const size_t rowPitch = srcImage.rowPitch;
+        size_t const rowPitch = srcImage.rowPitch;
 
         size_t u0 = size_t(-1);
         size_t u1 = size_t(-1);
@@ -509,7 +509,7 @@ namespace
 
         for (size_t y = 0; y < destImage.height; ++y)
         {
-            const auto& toY = cfY[y];
+            auto const& toY = cfY[y];
 
             // Scanline 1
             if (toY.u0 != u0)
@@ -600,7 +600,7 @@ namespace
 
             for (size_t x = 0; x < destImage.width; ++x)
             {
-                const auto& toX = cfX[x];
+                auto const& toX = cfX[x];
 
                 XMVECTOR C0, C1, C2, C3;
 
@@ -621,7 +621,7 @@ namespace
     }
 
     //--- Triangle Filter ---
-    HRESULT ResizeTriangleFilter(const Image& srcImage, TEX_FILTER_FLAGS filter, const Image& destImage) noexcept
+    HRESULT ResizeTriangleFilter(Image const& srcImage, TEX_FILTER_FLAGS filter, Image const& destImage) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -655,15 +655,15 @@ namespace
         memset(row, 0xCD, sizeof(XMVECTOR) * srcImage.width);
 #endif
 
-        auto xFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfX.get()) + tfX->sizeInBytes);
-        auto yFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfY.get()) + tfY->sizeInBytes);
+        auto xFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfX.get()) + tfX->sizeInBytes);
+        auto yFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfY.get()) + tfY->sizeInBytes);
 
         // Count times rows get written
         for (FilterFrom* yFrom = tfY->from; yFrom < yFromEnd;)
         {
             for (size_t j = 0; j < yFrom->count; ++j)
             {
-                const size_t v = yFrom->to[j].u;
+                size_t const v = yFrom->to[j].u;
                 assert(v < destImage.height);
                 ++rowActive[v].remaining;
             }
@@ -672,9 +672,9 @@ namespace
         }
 
         // Filter image
-        const uint8_t* pSrc     = srcImage.pixels;
-        const size_t   rowPitch = srcImage.rowPitch;
-        const uint8_t* pEndSrc  = pSrc + rowPitch * srcImage.height;
+        uint8_t const* pSrc     = srcImage.pixels;
+        size_t const   rowPitch = srcImage.rowPitch;
+        uint8_t const* pEndSrc  = pSrc + rowPitch * srcImage.height;
 
         uint8_t* pDest = destImage.pixels;
 
@@ -683,7 +683,7 @@ namespace
             // Create accumulation rows as needed
             for (size_t j = 0; j < yFrom->count; ++j)
             {
-                const size_t v = yFrom->to[j].u;
+                size_t const v = yFrom->to[j].u;
                 assert(v < destImage.height);
                 TriangleRow* rowAcc = &rowActive[v];
 
@@ -723,9 +723,9 @@ namespace
             {
                 for (size_t j = 0; j < yFrom->count; ++j)
                 {
-                    const size_t v = yFrom->to[j].u;
+                    size_t const v = yFrom->to[j].u;
                     assert(v < destImage.height);
-                    const float yweight = yFrom->to[j].weight;
+                    float const yweight = yFrom->to[j].weight;
 
                     XMVECTOR* accPtr = rowActive[v].scanline.get();
                     if (!accPtr)
@@ -803,7 +803,7 @@ namespace
     }
 
     //--- Custom filter resize ---
-    HRESULT PerformResizeUsingCustomFilters(const Image& srcImage, TEX_FILTER_FLAGS filter, const Image& destImage) noexcept
+    HRESULT PerformResizeUsingCustomFilters(Image const& srcImage, TEX_FILTER_FLAGS filter, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
@@ -844,7 +844,7 @@ namespace
 // Resize image
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::Resize(const Image& srcImage, size_t width, size_t height, TEX_FILTER_FLAGS filter, ScratchImage& image) noexcept
+DirectX::Resize(Image const& srcImage, size_t width, size_t height, TEX_FILTER_FLAGS filter, ScratchImage& image) noexcept
 {
     if (width == 0 || height == 0)
         return E_INVALIDARG;
@@ -868,13 +868,13 @@ DirectX::Resize(const Image& srcImage, size_t width, size_t height, TEX_FILTER_F
     bool usewic = UseWICFiltering(srcImage.format, filter);
 
     WICPixelFormatGUID pfGUID = {};
-    const bool         wicpf  = (usewic) ? DXGIToWIC(srcImage.format, pfGUID, true) : false;
+    bool const         wicpf  = (usewic) ? DXGIToWIC(srcImage.format, pfGUID, true) : false;
 
     if (usewic && !wicpf)
     {
         // Check to see if the source and/or result size is too big for WIC
-        const uint64_t expandedSize  = uint64_t(width) * uint64_t(height) * sizeof(float) * 4;
-        const uint64_t expandedSize2 = uint64_t(srcImage.width) * uint64_t(srcImage.height) * sizeof(float) * 4;
+        uint64_t const expandedSize  = uint64_t(width) * uint64_t(height) * sizeof(float) * 4;
+        uint64_t const expandedSize2 = uint64_t(srcImage.width) * uint64_t(srcImage.height) * sizeof(float) * 4;
         if (expandedSize > UINT32_MAX || expandedSize2 > UINT32_MAX)
         {
             if (filter & TEX_FILTER_FORCE_WIC)
@@ -889,7 +889,7 @@ DirectX::Resize(const Image& srcImage, size_t width, size_t height, TEX_FILTER_F
     if (FAILED(hr))
         return hr;
 
-    const Image* rimage = image.GetImage(0, 0, 0);
+    Image const* rimage = image.GetImage(0, 0, 0);
     if (!rimage)
         return E_POINTER;
 
@@ -926,9 +926,9 @@ DirectX::Resize(const Image& srcImage, size_t width, size_t height, TEX_FILTER_F
 //-------------------------------------------------------------------------------------
 // Resize image (complex)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::Resize(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::Resize(Image const* srcImages,
     size_t                                                  nimages,
-    const TexMetadata&                                      metadata,
+    TexMetadata const&                                      metadata,
     size_t                                                  width,
     size_t                                                  height,
     TEX_FILTER_FLAGS                                        filter,
@@ -952,13 +952,13 @@ _Use_decl_annotations_ HRESULT DirectX::Resize(const Image* srcImages,
     bool usewic = !metadata.IsPMAlpha() && UseWICFiltering(metadata.format, filter);
 
     WICPixelFormatGUID pfGUID = {};
-    const bool         wicpf  = (usewic) ? DXGIToWIC(metadata.format, pfGUID, true) : false;
+    bool const         wicpf  = (usewic) ? DXGIToWIC(metadata.format, pfGUID, true) : false;
 
     if (usewic && !wicpf)
     {
         // Check to see if the source and/or result size is too big for WIC
-        const uint64_t expandedSize  = uint64_t(width) * uint64_t(height) * sizeof(float) * 4;
-        const uint64_t expandedSize2 = uint64_t(metadata.width) * uint64_t(metadata.height) * sizeof(float) * 4;
+        uint64_t const expandedSize  = uint64_t(width) * uint64_t(height) * sizeof(float) * 4;
+        uint64_t const expandedSize2 = uint64_t(metadata.width) * uint64_t(metadata.height) * sizeof(float) * 4;
         if (expandedSize > UINT32_MAX || expandedSize2 > UINT32_MAX)
         {
             if (filter & TEX_FILTER_FORCE_WIC)
@@ -977,15 +977,15 @@ _Use_decl_annotations_ HRESULT DirectX::Resize(const Image* srcImages,
 
         for (size_t item = 0; item < metadata.arraySize; ++item)
         {
-            const size_t srcIndex = metadata.ComputeIndex(0, item, 0);
+            size_t const srcIndex = metadata.ComputeIndex(0, item, 0);
             if (srcIndex >= nimages)
             {
                 result.Release();
                 return E_FAIL;
             }
 
-            const Image* srcimg  = &srcImages[srcIndex];
-            const Image* destimg = result.GetImage(0, item, 0);
+            Image const* srcimg  = &srcImages[srcIndex];
+            Image const* destimg = result.GetImage(0, item, 0);
             if (!srcimg || !destimg)
             {
                 result.Release();
@@ -1038,15 +1038,15 @@ _Use_decl_annotations_ HRESULT DirectX::Resize(const Image* srcImages,
 
         for (size_t slice = 0; slice < metadata.depth; ++slice)
         {
-            const size_t srcIndex = metadata.ComputeIndex(0, 0, slice);
+            size_t const srcIndex = metadata.ComputeIndex(0, 0, slice);
             if (srcIndex >= nimages)
             {
                 result.Release();
                 return E_FAIL;
             }
 
-            const Image* srcimg  = &srcImages[srcIndex];
-            const Image* destimg = result.GetImage(0, 0, slice);
+            Image const* srcimg  = &srcImages[srcIndex];
+            Image const* destimg = result.GetImage(0, 0, slice);
             if (!srcimg || !destimg)
             {
                 result.Release();

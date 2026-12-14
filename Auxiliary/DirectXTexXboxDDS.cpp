@@ -63,13 +63,13 @@ namespace
         }
 
         // DDS files always start with the same magic number ("DDS ")
-        const auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(pSource);
+        auto const dwMagicNumber = *reinterpret_cast<uint32_t const*>(pSource);
         if (dwMagicNumber != DDS_MAGIC)
         {
             return E_FAIL;
         }
 
-        auto pHeader = reinterpret_cast<const DDS_HEADER*>(reinterpret_cast<const uint8_t*>(pSource) + sizeof(uint32_t));
+        auto pHeader = reinterpret_cast<const DDS_HEADER*>(reinterpret_cast<uint8_t const*>(pSource) + sizeof(uint32_t));
 
         // Verify header to validate DDS file
         if (pHeader->size != sizeof(DDS_HEADER) || pHeader->ddspf.size != sizeof(DDS_PIXELFORMAT))
@@ -94,7 +94,7 @@ namespace
             return E_FAIL;
         }
 
-        auto xboxext = reinterpret_cast<const DDS_HEADER_XBOX*>(reinterpret_cast<const uint8_t*>(pSource) + DDS_MIN_HEADER_SIZE);
+        auto xboxext = reinterpret_cast<const DDS_HEADER_XBOX*>(reinterpret_cast<uint8_t const*>(pSource) + DDS_MIN_HEADER_SIZE);
 
         metadata.arraySize = xboxext->arraySize;
         if (metadata.arraySize == 0)
@@ -222,7 +222,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Encodes DDS file header (magic value, header, XBOX extended header)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::EncodeDDSHeader(const XboxImage& xbox, uint8_t* pDestination, size_t maxsize) noexcept
+_Use_decl_annotations_ HRESULT Xbox::EncodeDDSHeader(XboxImage const& xbox, uint8_t* pDestination, size_t maxsize) noexcept
 {
     if (!pDestination)
         return E_INVALIDARG;
@@ -367,13 +367,13 @@ _Use_decl_annotations_ HRESULT Xbox::EncodeDDSHeader(const XboxImage& xbox, uint
 // Obtain metadata from DDS file in memory/on disk
 //-------------------------------------------------------------------------------------
 
-_Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSMemory(const uint8_t* pSource, size_t size, TexMetadata& metadata, bool& isXbox)
+_Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSMemory(uint8_t const* pSource, size_t size, TexMetadata& metadata, bool& isXbox)
 {
     return Xbox::GetMetadataFromDDSMemoryEx(pSource, size, metadata, isXbox, nullptr);
 }
 
 _Use_decl_annotations_ HRESULT
-Xbox::GetMetadataFromDDSMemoryEx(const uint8_t* pSource, size_t size, TexMetadata& metadata, bool& isXbox, DDSMetaData* ddPixelFormat)
+Xbox::GetMetadataFromDDSMemoryEx(uint8_t const* pSource, size_t size, TexMetadata& metadata, bool& isXbox, DDSMetaData* ddPixelFormat)
 {
     if (!pSource || !size)
         return E_INVALIDARG;
@@ -394,12 +394,12 @@ Xbox::GetMetadataFromDDSMemoryEx(const uint8_t* pSource, size_t size, TexMetadat
     return hr;
 }
 
-_Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSFile(const wchar_t* szFile, TexMetadata& metadata, bool& isXbox)
+_Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSFile(wchar_t const* szFile, TexMetadata& metadata, bool& isXbox)
 {
     return Xbox::GetMetadataFromDDSFileEx(szFile, metadata, isXbox, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSFileEx(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSFileEx(wchar_t const* szFile,
     TexMetadata&                                                             metadata,
     bool&                                                                    isXbox,
     DDSMetaData*                                                             ddPixelFormat)
@@ -460,13 +460,13 @@ _Use_decl_annotations_ HRESULT Xbox::GetMetadataFromDDSFileEx(const wchar_t* szF
 //-------------------------------------------------------------------------------------
 // Load a DDS file in memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::LoadFromDDSMemory(const uint8_t* pSource, size_t size, TexMetadata* metadata, XboxImage& xbox)
+_Use_decl_annotations_ HRESULT Xbox::LoadFromDDSMemory(uint8_t const* pSource, size_t size, TexMetadata* metadata, XboxImage& xbox)
 {
     return Xbox::LoadFromDDSMemoryEx(pSource, size, metadata, nullptr, xbox);
 }
 
 _Use_decl_annotations_ HRESULT
-Xbox::LoadFromDDSMemoryEx(const uint8_t* pSource, size_t size, TexMetadata* metadata, DDSMetaData* ddPixelFormat, XboxImage& xbox)
+Xbox::LoadFromDDSMemoryEx(uint8_t const* pSource, size_t size, TexMetadata* metadata, DDSMetaData* ddPixelFormat, XboxImage& xbox)
 {
     if (!pSource || !size)
         return E_INVALIDARG;
@@ -499,7 +499,7 @@ Xbox::LoadFromDDSMemoryEx(const uint8_t* pSource, size_t size, TexMetadata* meta
     }
 
     // Copy tiled data
-    const size_t remaining = size - DDS_XBOX_HEADER_SIZE;
+    size_t const remaining = size - DDS_XBOX_HEADER_SIZE;
 
     if (remaining < dataSize)
     {
@@ -512,7 +512,7 @@ Xbox::LoadFromDDSMemoryEx(const uint8_t* pSource, size_t size, TexMetadata* meta
 
     assert(xbox.GetPointer() != nullptr);
 
-    memcpy(xbox.GetPointer(), reinterpret_cast<const uint8_t*>(pSource) + DDS_XBOX_HEADER_SIZE, dataSize);
+    memcpy(xbox.GetPointer(), reinterpret_cast<uint8_t const*>(pSource) + DDS_XBOX_HEADER_SIZE, dataSize);
 
     if (metadata)
         memcpy(metadata, &mdata, sizeof(TexMetadata));
@@ -523,12 +523,12 @@ Xbox::LoadFromDDSMemoryEx(const uint8_t* pSource, size_t size, TexMetadata* meta
 //-------------------------------------------------------------------------------------
 // Load a DDS file from disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::LoadFromDDSFile(const wchar_t* szFile, TexMetadata* metadata, XboxImage& xbox)
+_Use_decl_annotations_ HRESULT Xbox::LoadFromDDSFile(wchar_t const* szFile, TexMetadata* metadata, XboxImage& xbox)
 {
     return Xbox::LoadFromDDSFileEx(szFile, metadata, nullptr, xbox);
 }
 
-_Use_decl_annotations_ HRESULT Xbox::LoadFromDDSFileEx(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT Xbox::LoadFromDDSFileEx(wchar_t const* szFile,
     TexMetadata*                                                      metadata,
     DDSMetaData*                                                      ddPixelFormat,
     XboxImage&                                                        xbox)
@@ -621,7 +621,7 @@ _Use_decl_annotations_ HRESULT Xbox::LoadFromDDSFileEx(const wchar_t* szFile,
 //-------------------------------------------------------------------------------------
 // Save a DDS file to memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::SaveToDDSMemory(const XboxImage& xbox, Blob& blob)
+_Use_decl_annotations_ HRESULT Xbox::SaveToDDSMemory(XboxImage const& xbox, Blob& blob)
 {
     if (!xbox.GetPointer() || !xbox.GetSize() || !xbox.GetAlignment())
         return E_INVALIDARG;
@@ -644,7 +644,7 @@ _Use_decl_annotations_ HRESULT Xbox::SaveToDDSMemory(const XboxImage& xbox, Blob
     }
 
     // Copy tiled data
-    const size_t remaining = blob.GetBufferSize() - DDS_XBOX_HEADER_SIZE;
+    size_t const remaining = blob.GetBufferSize() - DDS_XBOX_HEADER_SIZE;
     pDestination += DDS_XBOX_HEADER_SIZE;
 
     if (!remaining)
@@ -667,7 +667,7 @@ _Use_decl_annotations_ HRESULT Xbox::SaveToDDSMemory(const XboxImage& xbox, Blob
 //-------------------------------------------------------------------------------------
 // Save a DDS file to disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::SaveToDDSFile(const XboxImage& xbox, const wchar_t* szFile)
+_Use_decl_annotations_ HRESULT Xbox::SaveToDDSFile(XboxImage const& xbox, wchar_t const* szFile)
 {
     if (!szFile || !xbox.GetPointer() || !xbox.GetSize() || !xbox.GetAlignment())
         return E_INVALIDARG;
@@ -719,7 +719,7 @@ namespace Xbox
 {
     HRESULT __cdecl GetMetadataFromDDSFile(_In_z_ const __wchar_t* szFile, _Out_ DirectX::TexMetadata& metadata, _Out_ bool& isXbox)
     {
-        return GetMetadataFromDDSFile(reinterpret_cast<const unsigned short*>(szFile), metadata, isXbox);
+        return GetMetadataFromDDSFile(reinterpret_cast<unsigned short const*>(szFile), metadata, isXbox);
     }
 
     HRESULT __cdecl GetMetadataFromDDSFileEx(_In_z_ const __wchar_t* szFile,
@@ -727,12 +727,12 @@ namespace Xbox
         _Out_ bool&                 isXbox,
         _Out_opt_ DirectX::DDSMetaData* ddPixelFormat)
     {
-        return GetMetadataFromDDSFileEx(reinterpret_cast<const unsigned short*>(szFile), metadata, isXbox, ddPixelFormat);
+        return GetMetadataFromDDSFileEx(reinterpret_cast<unsigned short const*>(szFile), metadata, isXbox, ddPixelFormat);
     }
 
     HRESULT __cdecl LoadFromDDSFile(_In_z_ const __wchar_t* szFile, _Out_opt_ DirectX::TexMetadata* metadata, _Out_ XboxImage& image)
     {
-        return LoadFromDDSFile(reinterpret_cast<const unsigned short*>(szFile), metadata, image);
+        return LoadFromDDSFile(reinterpret_cast<unsigned short const*>(szFile), metadata, image);
     }
 
     HRESULT __cdecl LoadFromDDSFileEx(_In_z_ const __wchar_t* szFile,
@@ -740,12 +740,12 @@ namespace Xbox
         _Out_opt_ DirectX::DDSMetaData* ddPixelFormat,
         _Out_ XboxImage&                image)
     {
-        return LoadFromDDSFileEx(reinterpret_cast<const unsigned short*>(szFile), metadata, ddPixelFormat, image);
+        return LoadFromDDSFileEx(reinterpret_cast<unsigned short const*>(szFile), metadata, ddPixelFormat, image);
     }
 
     HRESULT __cdecl SaveToDDSFile(_In_ const XboxImage& xbox, _In_z_ const __wchar_t* szFile)
     {
-        return SaveToDDSFile(xbox, reinterpret_cast<const unsigned short*>(szFile));
+        return SaveToDDSFile(xbox, reinterpret_cast<unsigned short const*>(szFile));
     }
 } // namespace Xbox
 

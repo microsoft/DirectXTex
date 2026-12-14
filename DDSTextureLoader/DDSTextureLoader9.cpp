@@ -143,7 +143,7 @@ namespace
     HRESULT LoadTextureDataFromMemory(_In_reads_(ddsDataSize) const uint8_t* ddsData,
         size_t                                                               ddsDataSize,
         const DDS_HEADER**                                                   header,
-        const uint8_t**                                                      bitData,
+        uint8_t const**                                                      bitData,
         size_t*                                                              bitSize) noexcept
     {
         if (!header || !bitData || !bitSize)
@@ -164,7 +164,7 @@ namespace
         }
 
         // DDS files always start with the same magic number ("DDS ")
-        const auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(ddsData);
+        auto const dwMagicNumber = *reinterpret_cast<uint32_t const*>(ddsData);
         if (dwMagicNumber != DDS_MAGIC)
         {
             return E_FAIL;
@@ -197,7 +197,7 @@ namespace
     HRESULT LoadTextureDataFromFile(_In_z_ const wchar_t* fileName,
         std::unique_ptr<uint8_t[]>&                       ddsData,
         const DDS_HEADER**                                header,
-        const uint8_t**                                   bitData,
+        uint8_t const**                                   bitData,
         size_t*                                           bitSize) noexcept
     {
         if (!header || !bitData || !bitSize)
@@ -255,7 +255,7 @@ namespace
         }
 
         // DDS files always start with the same magic number ("DDS ")
-        const auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(ddsData.get());
+        auto const dwMagicNumber = *reinterpret_cast<uint32_t const*>(ddsData.get());
         if (dwMagicNumber != DDS_MAGIC)
         {
             ddsData.reset();
@@ -450,7 +450,7 @@ namespace
         }
         else
         {
-            const size_t bpp = BitsPerPixel(fmt);
+            size_t const bpp = BitsPerPixel(fmt);
             if (!bpp)
                 return E_INVALIDARG;
 
@@ -828,8 +828,8 @@ namespace
             size_t         NumBytes  = 0;
             size_t         RowBytes  = 0;
             size_t         NumRows   = 0;
-            const uint8_t* pSrcBits  = bitData;
-            const uint8_t* pEndBits  = bitData + bitSize;
+            uint8_t const* pSrcBits  = bitData;
+            uint8_t const* pEndBits  = bitData + bitSize;
             D3DLOCKED_BOX  LockedBox = {};
 
             for (UINT i = 0; i < iMipCount; ++i)
@@ -851,7 +851,7 @@ namespace
                     for (UINT j = 0; j < iDepth; ++j)
                     {
                         uint8_t*       dptr = pDestBits;
-                        const uint8_t* sptr = pSrcBits;
+                        uint8_t const* sptr = pSrcBits;
 
                         // Copy stride line by line
                         for (size_t h = 0; h < NumRows; h++)
@@ -923,8 +923,8 @@ namespace
             size_t         NumBytes   = 0;
             size_t         RowBytes   = 0;
             size_t         NumRows    = 0;
-            const uint8_t* pSrcBits   = bitData;
-            const uint8_t* pEndBits   = bitData + bitSize;
+            uint8_t const* pSrcBits   = bitData;
+            uint8_t const* pEndBits   = bitData + bitSize;
             D3DLOCKED_RECT LockedRect = {};
 
             UINT mask = DDS_CUBEMAP_POSITIVEX & ~DDS_CUBEMAP;
@@ -1012,8 +1012,8 @@ namespace
             size_t         NumBytes   = 0;
             size_t         RowBytes   = 0;
             size_t         NumRows    = 0;
-            const uint8_t* pSrcBits   = bitData;
-            const uint8_t* pEndBits   = bitData + bitSize;
+            uint8_t const* pSrcBits   = bitData;
+            uint8_t const* pEndBits   = bitData + bitSize;
             D3DLOCKED_RECT LockedRect = {};
 
             for (UINT i = 0; i < iMipCount; ++i)
@@ -1067,7 +1067,7 @@ namespace
 
 //--------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                   ddsData,
+    uint8_t const*                                                                   ddsData,
     size_t                                                                           ddsDataSize,
     LPDIRECT3DBASETEXTURE9*                                                          texture,
     bool                                                                             generateMipsIfMissing) noexcept
@@ -1076,7 +1076,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                     ddsData,
+    uint8_t const*                                                                     ddsData,
     size_t                                                                             ddsDataSize,
     _In_ DWORD                                                                         usage,
     _In_ D3DPOOL                                                                       pool,
@@ -1095,7 +1095,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
 
     // Validate DDS file in memory
     const DDS_HEADER* header  = nullptr;
-    const uint8_t*    bitData = nullptr;
+    uint8_t const*    bitData = nullptr;
     size_t            bitSize = 0;
 
     HRESULT hr = LoadTextureDataFromMemory(ddsData, ddsDataSize, &header, &bitData, &bitSize);
@@ -1107,7 +1107,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
 
 // Type-specific standard versions
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                   ddsData,
+    uint8_t const*                                                                   ddsData,
     size_t                                                                           ddsDataSize,
     LPDIRECT3DTEXTURE9*                                                              texture,
     bool                                                                             generateMipsIfMissing) noexcept
@@ -1137,7 +1137,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                   ddsData,
+    uint8_t const*                                                                   ddsData,
     size_t                                                                           ddsDataSize,
     LPDIRECT3DCUBETEXTURE9*                                                          texture) noexcept
 {
@@ -1165,7 +1165,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                   ddsData,
+    uint8_t const*                                                                   ddsData,
     size_t                                                                           ddsDataSize,
     LPDIRECT3DVOLUMETEXTURE9*                                                        texture) noexcept
 {
@@ -1194,7 +1194,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(LPDIRECT3DDEV
 
 // Type-specific extended versions
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                     ddsData,
+    uint8_t const*                                                                     ddsData,
     size_t                                                                             ddsDataSize,
     DWORD                                                                              usage,
     D3DPOOL                                                                            pool,
@@ -1225,7 +1225,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                     ddsData,
+    uint8_t const*                                                                     ddsData,
     size_t                                                                             ddsDataSize,
     DWORD                                                                              usage,
     D3DPOOL                                                                            pool,
@@ -1255,7 +1255,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const uint8_t*                                                                     ddsData,
+    uint8_t const*                                                                     ddsData,
     size_t                                                                             ddsDataSize,
     DWORD                                                                              usage,
     D3DPOOL                                                                            pool,
@@ -1286,7 +1286,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(LPDIRECT3DD
 
 //--------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                 fileName,
+    wchar_t const*                                                                 fileName,
     LPDIRECT3DBASETEXTURE9*                                                        texture,
     bool                                                                           generateMipsIfMissing) noexcept
 {
@@ -1294,7 +1294,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVIC
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                   fileName,
+    wchar_t const*                                                                   fileName,
     _In_ DWORD                                                                       usage,
     _In_ D3DPOOL                                                                     pool,
     bool                                                                             generateMipsIfMissing,
@@ -1309,7 +1309,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEV
         return E_INVALIDARG;
 
     const DDS_HEADER* header  = nullptr;
-    const uint8_t*    bitData = nullptr;
+    uint8_t const*    bitData = nullptr;
     size_t            bitSize = 0;
 
     std::unique_ptr<uint8_t[]> ddsData;
@@ -1324,7 +1324,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEV
 
 // Type-specific standard versions
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                 fileName,
+    wchar_t const*                                                                 fileName,
     LPDIRECT3DTEXTURE9*                                                            texture,
     bool                                                                           generateMipsIfMissing) noexcept
 {
@@ -1352,7 +1352,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVIC
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                 fileName,
+    wchar_t const*                                                                 fileName,
     LPDIRECT3DCUBETEXTURE9*                                                        texture) noexcept
 {
     if (texture)
@@ -1379,7 +1379,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVIC
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                 szFileName,
+    wchar_t const*                                                                 szFileName,
     LPDIRECT3DVOLUMETEXTURE9*                                                      texture) noexcept
 {
     if (texture)
@@ -1407,7 +1407,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(LPDIRECT3DDEVIC
 
 // Type-specific extended versions
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                   fileName,
+    wchar_t const*                                                                   fileName,
     DWORD                                                                            usage,
     D3DPOOL                                                                          pool,
     bool                                                                             generateMipsIfMissing,
@@ -1437,7 +1437,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEV
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                   fileName,
+    wchar_t const*                                                                   fileName,
     DWORD                                                                            usage,
     D3DPOOL                                                                          pool,
     LPDIRECT3DCUBETEXTURE9*                                                          texture) noexcept
@@ -1466,7 +1466,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEV
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(LPDIRECT3DDEVICE9 d3dDevice,
-    const wchar_t*                                                                   szFileName,
+    wchar_t const*                                                                   szFileName,
     DWORD                                                                            usage,
     D3DPOOL                                                                          pool,
     LPDIRECT3DVOLUMETEXTURE9*                                                        texture) noexcept

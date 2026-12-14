@@ -275,7 +275,7 @@ _Use_decl_annotations_ HRESULT XboxImage::Initialize(const XG_TEXTURE3D_DESC& de
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT XboxImage::Initialize(const DirectX::TexMetadata& mdata, XboxTileMode tm, uint32_t size, uint32_t alignment)
+_Use_decl_annotations_ HRESULT XboxImage::Initialize(DirectX::TexMetadata const& mdata, XboxTileMode tm, uint32_t size, uint32_t alignment)
 {
     if (!size || !alignment || tm == c_XboxTileModeInvalid)
         return E_INVALIDARG;

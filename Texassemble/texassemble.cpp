@@ -86,9 +86,9 @@ using Microsoft::WRL::ComPtr;
 
 namespace
 {
-    const wchar_t* g_ToolName    = L"texassemble";
-    const wchar_t* g_Description = L"Microsoft (R) DirectX Texture Assembler [DirectXTex]";
-    const wchar_t* g_FeedbackURL = L"https://github.com/microsoft/DirectXTex/issues";
+    wchar_t const* g_ToolName    = L"texassemble";
+    wchar_t const* g_Description = L"Microsoft (R) DirectX Texture Assembler [DirectXTex]";
+    wchar_t const* g_FeedbackURL = L"https://github.com/microsoft/DirectXTex/issues";
 
     enum COMMANDS : uint32_t
     {
@@ -466,7 +466,7 @@ namespace
 //////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
 
-HRESULT LoadAnimatedGif(const wchar_t* szFile, std::vector<std::unique_ptr<ScratchImage>>& loadedImages, bool usebgcolor);
+HRESULT LoadAnimatedGif(wchar_t const* szFile, std::vector<std::unique_ptr<ScratchImage>>& loadedImages, bool usebgcolor);
 
 //////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////
@@ -474,7 +474,7 @@ HRESULT LoadAnimatedGif(const wchar_t* szFile, std::vector<std::unique_ptr<Scrat
 
 namespace
 {
-    void PrintInfo(const TexMetadata& info) noexcept
+    void PrintInfo(TexMetadata const& info) noexcept
     {
         wprintf(L" (%zux%zu", info.width, info.height);
 
@@ -524,9 +524,9 @@ namespace
     {
         PrintLogo(false, g_ToolName, g_Description);
 
-        static const wchar_t* const s_usage = L"Usage: texassemble <command> <options> [--] <files>\n\n";
+        static wchar_t const* const s_usage = L"Usage: texassemble <command> <options> [--] <files>\n\n";
 
-        static const wchar_t* const s_fullUsage
+        static wchar_t const* const s_fullUsage
             = L"COMMANDS\n"
               L"   cube                create cubemap\n"
               L"   volume              create volume map\n"
@@ -607,7 +607,7 @@ namespace
         PrintList(13, g_pFeatureLevels);
     }
 
-    HRESULT SaveImageFile(const Image& img, uint32_t fileType, const wchar_t* szOutputFile) noexcept
+    HRESULT SaveImageFile(Image const& img, uint32_t fileType, wchar_t const* szOutputFile) noexcept
     {
         switch (fileType)
         {
@@ -831,7 +831,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         return 0;
     }
 
-    const uint32_t dwCommand = LookupByName(argv[1], g_pCommands);
+    uint32_t const dwCommand = LookupByName(argv[1], g_pCommands);
     switch (dwCommand)
     {
     case CMD_CUBE:
@@ -1170,7 +1170,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         }
         else if (wcspbrk(pArg, L"?*") != nullptr)
         {
-            const size_t          count = conversion.size();
+            size_t const          count = conversion.size();
             std::filesystem::path path(pArg);
             SearchForFiles(path.make_preferred(), conversion, (dwOptions & (UINT32_C(1) << OPT_RECURSIVE)) != 0, nullptr);
             if (conversion.size() <= count)
@@ -1322,7 +1322,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         for (auto pConv = conversion.begin(); pConv != conversion.end(); ++pConv)
         {
             std::filesystem::path curpath(pConv->szSrc);
-            const auto            ext = curpath.extension();
+            auto const            ext = curpath.extension();
 
             // Load source image
             if (pConv != conversion.begin())
@@ -1555,7 +1555,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
             {
                 auto img = image->GetImage(0, 0, 0);
                 assert(img);
-                const size_t nimg = image->GetImageCount();
+                size_t const nimg = image->GetImageCount();
 
                 std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                 if (!timage)
@@ -1589,9 +1589,9 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
             // --- Decompress --------------------------------------------------------------
             if (IsCompressed(info.format))
             {
-                const Image* img = image->GetImage(0, 0, 0);
+                Image const* img = image->GetImage(0, 0, 0);
                 assert(img);
-                const size_t nimg = image->GetImageCount();
+                size_t const nimg = image->GetImageCount();
 
                 std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                 if (!timage)
@@ -1695,7 +1695,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 {
                     auto img = image->GetImage(0, 0, 0);
                     assert(img);
-                    const size_t nimg = image->GetImageCount();
+                    size_t const nimg = image->GetImageCount();
 
                     std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                     if (!timage)
@@ -2084,7 +2084,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 return 1;
             }
 
-            const Rect rect(0, 0, width, height);
+            Rect const rect(0, 0, width, height);
 
             size_t       offsetx    = 0;
             size_t       offsety    = 0;
@@ -2097,8 +2097,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 // -X +Z +X -Z
                 //    -Y
 
-                static const size_t s_offsetx[6] = { 2, 0, 1, 1, 1, 3 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
+                static size_t const s_offsetx[6] = { 2, 0, 1, 1, 1, 3 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
 
                 offsetx = s_offsetx[index] * width;
                 offsety = s_offsety[index] * height;
@@ -2110,8 +2110,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 // -X +Z +X
                 //    -Y
                 //    -Z
-                static const size_t s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
+                static size_t const s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
 
                 offsetx = s_offsetx[index] * width;
                 offsety = s_offsety[index] * height;
@@ -2123,8 +2123,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 // -X +Z +X
                 //    -Y
                 //    -Z (flipped H/V)
-                static const size_t s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
+                static size_t const s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
 
                 offsetx = s_offsetx[index] * width;
                 offsety = s_offsety[index] * height;
@@ -2141,8 +2141,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 // +Z +X -Z -X
                 // -Y
 
-                static const size_t s_offsetx[6] = { 1, 3, 0, 0, 0, 2 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
+                static size_t const s_offsetx[6] = { 1, 3, 0, 0, 0, 2 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
 
                 offsetx = s_offsetx[index] * width;
                 offsety = s_offsety[index] * height;
@@ -2231,10 +2231,10 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
             return 1;
         }
 
-        const Image& img = *tempImage.GetImage(0, 0, 0);
+        Image const& img = *tempImage.GetImage(0, 0, 0);
 
         // Merge with our first source image
-        const Image& rgb = *loadedImages[0]->GetImage(0, 0, 0);
+        Image const& rgb = *loadedImages[0]->GetImage(0, 0, 0);
 
         const XMVECTOR zc = XMVectorSelectControl(zeroElements[0], zeroElements[1], zeroElements[2], zeroElements[3]);
         const XMVECTOR oc = XMVectorSelectControl(oneElements[0], oneElements[1], oneElements[2], oneElements[3]);
@@ -2295,8 +2295,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
     }
 
     case CMD_ARRAY_STRIP: {
-        const size_t twidth  = width;
-        const size_t theight = height * images;
+        size_t const twidth  = width;
+        size_t const theight = height * images;
 
         ScratchImage result;
         hr = result.Initialize2D(format, twidth, theight, 1, 1);
@@ -2318,7 +2318,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 return 1;
             }
 
-            const Rect rect(0, 0, width, height);
+            Rect const rect(0, 0, width, height);
 
             constexpr size_t offsetx = 0;
             size_t           offsety = 0;
@@ -2428,8 +2428,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 // -X +Z +X -Z
                 //    -Y
 
-                static const size_t s_offsetx[6] = { 2, 0, 1, 1, 1, 3 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
+                static size_t const s_offsetx[6] = { 2, 0, 1, 1, 1, 3 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
 
                 offsetx = s_offsetx[index] * twidth;
                 offsety = s_offsety[index] * theight;
@@ -2442,8 +2442,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 //    -Y
                 //    -Z
 
-                static const size_t s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
+                static size_t const s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
 
                 offsetx = s_offsetx[index] * twidth;
                 offsety = s_offsety[index] * theight;
@@ -2456,8 +2456,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 //    -Y
                 //    -Z (flipped H/V)
 
-                static const size_t s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
+                static size_t const s_offsetx[6] = { 2, 0, 1, 1, 1, 1 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 3 };
 
                 offsetx = s_offsetx[index] * twidth;
                 offsety = s_offsety[index] * theight;
@@ -2474,8 +2474,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 // +Z +X -Z -X
                 // -Y
 
-                static const size_t s_offsetx[6] = { 1, 3, 0, 0, 0, 2 };
-                static const size_t s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
+                static size_t const s_offsetx[6] = { 1, 3, 0, 0, 0, 2 };
+                static size_t const s_offsety[6] = { 1, 1, 0, 2, 1, 1 };
 
                 offsetx = s_offsetx[index] * twidth;
                 offsety = s_offsety[index] * theight;
@@ -2500,8 +2500,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
             default: break;
             }
 
-            const Rect   rect(offsetx, offsety, twidth, theight);
-            const Image* dest = result.GetImage(0, index, 0);
+            Rect const   rect(offsetx, offsety, twidth, theight);
+            Image const* dest = result.GetImage(0, index, 0);
             hr                = CopyRectangle(*img, rect, *dest, dwFilter | dwFilterOpts, 0, 0);
 
             if (FAILED(hr))
@@ -2576,9 +2576,9 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         auto   src        = loadedImages.cbegin();
         for (auto it = src; it != loadedImages.cend(); ++it)
         {
-            const ScratchImage* simage = it->get();
+            ScratchImage const* simage = it->get();
             assert(simage != nullptr);
-            const Image* img = simage->GetImage(0, 0, 0);
+            Image const* img = simage->GetImage(0, 0, 0);
             assert(img != nullptr);
 
             auto dest = result.GetImage(mipIndex, arrayIndex, 0);
@@ -2643,11 +2643,11 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 
         for (auto it = loadedImages.cbegin(); it != loadedImages.cend(); ++it)
         {
-            const ScratchImage* simage = it->get();
+            ScratchImage const* simage = it->get();
             assert(simage != nullptr);
             for (size_t j = 0; j < simage->GetMetadata().arraySize; ++j)
             {
-                const Image* img = simage->GetImage(0, j, 0);
+                Image const* img = simage->GetImage(0, j, 0);
                 assert(img != nullptr);
                 imageArray.push_back(*img);
             }

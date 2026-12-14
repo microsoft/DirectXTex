@@ -18,7 +18,7 @@ using namespace Xbox;
 namespace
 {
     //----------------------------------------------------------------------------------
-    inline HRESULT DetileByElement1D(const XboxImage& xbox,
+    inline HRESULT DetileByElement1D(XboxImage const& xbox,
         uint32_t                                      level,
         _In_ XGTextureAddressComputer*                computer,
         const XG_RESOURCE_LAYOUT&                     layout,
@@ -28,14 +28,14 @@ namespace
         size_t                                        w,
         bool                                          packed)
     {
-        const uint8_t* sptr   = xbox.GetPointer();
-        const uint8_t* endPtr = sptr + layout.SizeBytes;
+        uint8_t const* sptr   = xbox.GetPointer();
+        uint8_t const* endPtr = sptr + layout.SizeBytes;
 
         assert((nimages > 0) && (nimages <= UINT32_MAX));
 
         for (size_t item = 0; item < nimages; ++item)
         {
-            const Image* img = result[item];
+            Image const* img = result[item];
             if (!img || !img->pixels)
                 return E_POINTER;
 
@@ -50,7 +50,7 @@ namespace
             {
 #if defined(_GAMING_XBOX_SCARLETT) || defined(_USE_SCARLETT)
                 const UINT64 element = (packed) ? (x >> 1) : x;
-                const size_t offset  = computer->GetTexelElementOffsetBytes(0,
+                size_t const offset  = computer->GetTexelElementOffsetBytes(0,
                     static_cast<uint32_t>(level),
                     element,
                     0,
@@ -58,13 +58,13 @@ namespace
                     0,
                     nullptr);
 #else
-                const size_t offset
+                size_t const offset
                     = computer->GetTexelElementOffsetBytes(0, static_cast<uint32_t>(level), x, 0, static_cast<uint32_t>(item), 0);
 #endif
                 if (offset == size_t(-1))
                     return E_FAIL;
 
-                const uint8_t* src = sptr + offset;
+                uint8_t const* src = sptr + offset;
 
                 if ((src + bpp) > endPtr)
                     return E_FAIL;
@@ -83,7 +83,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // 1D Tiling
     //-------------------------------------------------------------------------------------
-    HRESULT Detile1D(const XboxImage&     xbox,
+    HRESULT Detile1D(XboxImage const&     xbox,
         uint32_t                          level,
         _In_ XGTextureAddressComputer*    computer,
         const XG_RESOURCE_LAYOUT&         layout,
@@ -112,11 +112,11 @@ namespace
 
         if (IsPacked(format))
         {
-            const size_t bpp = (BitsPerPixel(format) + 7) / 8;
+            size_t const bpp = (BitsPerPixel(format) + 7) / 8;
 
             // XG (XboxOne) incorrectly returns 2 instead of 4 here for layout.Plane[0].BytesPerElement
 
-            const size_t w = result[0]->width;
+            size_t const w = result[0]->width;
             assert(((w + 1) / 2) == layout.Plane[0].MipLayout[level].WidthElements);
 
             return DetileByElement1D(xbox, level, computer, layout, result, nimages, bpp, w, true);
@@ -124,10 +124,10 @@ namespace
         else if (byelement)
         {
             //--- Typeless is done with per-element copy ----------------------------------
-            const size_t bpp = (BitsPerPixel(format) + 7) / 8;
+            size_t const bpp = (BitsPerPixel(format) + 7) / 8;
             assert(bpp == layout.Plane[0].BytesPerElement);
 
-            const size_t w = result[0]->width;
+            size_t const w = result[0]->width;
             assert(w == layout.Plane[0].MipLayout[level].WidthElements);
 
             return DetileByElement1D(xbox, level, computer, layout, result, nimages, bpp, w, false);
@@ -159,7 +159,7 @@ namespace
             // Perform detiling
             for (size_t item = 0; item < nimages; ++item)
             {
-                const Image* img = result[item];
+                Image const* img = result[item];
                 if (!img || !img->pixels)
                     return E_POINTER;
 
@@ -198,7 +198,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // 2D Tiling
     //-------------------------------------------------------------------------------------
-    HRESULT Detile2D(const XboxImage&     xbox,
+    HRESULT Detile2D(XboxImage const&     xbox,
         uint32_t                          level,
         _In_ XGTextureAddressComputer*    computer,
         _In_reads_(nimages) const Image** result,
@@ -213,11 +213,11 @@ namespace
         assert(xbox.GetMetadata().format == result[0]->format);
 
         uint8_t*    baseAddr = xbox.GetPointer();
-        const auto& metadata = xbox.GetMetadata();
+        auto const& metadata = xbox.GetMetadata();
 
         for (size_t item = 0; item < nimages; ++item)
         {
-            const Image* img = result[item];
+            Image const* img = result[item];
             if (!img || !img->pixels)
                 return E_POINTER;
 
@@ -247,7 +247,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // 3D Tiling
     //-------------------------------------------------------------------------------------
-    HRESULT Detile3D(const XboxImage& xbox, uint32_t level, _In_ XGTextureAddressComputer* computer, const Image& result)
+    HRESULT Detile3D(XboxImage const& xbox, uint32_t level, _In_ XGTextureAddressComputer* computer, Image const& result)
     {
         if (!computer || !xbox.GetPointer() || !result.pixels)
             return E_POINTER;
@@ -255,7 +255,7 @@ namespace
         assert(xbox.GetMetadata().format == result.format);
 
         uint8_t*    baseAddr = xbox.GetPointer();
-        const auto& metadata = xbox.GetMetadata();
+        auto const& metadata = xbox.GetMetadata();
 
         return computer->CopyFromSubresource(result.pixels,
             0u,
@@ -276,7 +276,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Detile image
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::Detile(const XboxImage& xbox, DirectX::ScratchImage& image)
+_Use_decl_annotations_ HRESULT Xbox::Detile(XboxImage const& xbox, DirectX::ScratchImage& image)
 {
     if (!xbox.GetSize() || !xbox.GetPointer() || xbox.GetTileMode() == c_XboxTileModeInvalid)
         return E_INVALIDARG;
@@ -346,11 +346,11 @@ _Use_decl_annotations_ HRESULT Xbox::Detile(const XboxImage& xbox, DirectX::Scra
         {
             if (metadata.arraySize > 1)
             {
-                std::vector<const Image*> images;
+                std::vector<Image const*> images;
                 images.reserve(metadata.arraySize);
                 for (size_t item = 0; item < metadata.arraySize; ++item)
                 {
-                    const Image* img = image.GetImage(level, item, 0);
+                    Image const* img = image.GetImage(level, item, 0);
                     if (!img)
                     {
                         image.Release();
@@ -364,7 +364,7 @@ _Use_decl_annotations_ HRESULT Xbox::Detile(const XboxImage& xbox, DirectX::Scra
             }
             else
             {
-                const Image* img = image.GetImage(level, 0, 0);
+                Image const* img = image.GetImage(level, 0, 0);
                 if (!img)
                 {
                     image.Release();
@@ -427,11 +427,11 @@ _Use_decl_annotations_ HRESULT Xbox::Detile(const XboxImage& xbox, DirectX::Scra
         {
             if (metadata.arraySize > 1)
             {
-                std::vector<const Image*> images;
+                std::vector<Image const*> images;
                 images.reserve(metadata.arraySize);
                 for (size_t item = 0; item < metadata.arraySize; ++item)
                 {
-                    const Image* img = image.GetImage(level, item, 0);
+                    Image const* img = image.GetImage(level, item, 0);
                     if (!img)
                     {
                         image.Release();
@@ -445,7 +445,7 @@ _Use_decl_annotations_ HRESULT Xbox::Detile(const XboxImage& xbox, DirectX::Scra
             }
             else
             {
-                const Image* img = image.GetImage(level, 0, 0);
+                Image const* img = image.GetImage(level, 0, 0);
                 if (!img)
                 {
                     image.Release();
