@@ -149,8 +149,9 @@ namespace
                 png_set_swap(st);
             }
 
-            // Request libpng the alpha change, but keep RGB untouched.
-            png_set_alpha_mode(st, PNG_ALPHA_STANDARD, PNG_GAMMA_LINEAR);
+            // PNG stores straight (non-premultiplied) alpha, so keep RGB untouched.
+            // PNG_ALPHA_STANDARD would compose on black, which premultiplies the color channels.
+            png_set_alpha_mode(st, PNG_ALPHA_PNG, PNG_GAMMA_LINEAR);
 
             // Deal with custom color profiles
             if (png_get_valid(st, info, PNG_INFO_gAMA))
