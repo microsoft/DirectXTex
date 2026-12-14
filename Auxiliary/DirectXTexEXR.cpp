@@ -72,7 +72,7 @@ namespace
     class InputStream : public Imf::IStream
     {
     public:
-        InputStream(const uint8_t* data, size_t size)
+        InputStream(uint8_t const* data, size_t size)
             : IStream("InputStream"),
               m_DataPtr(data),
               m_DataSize(size),
@@ -109,7 +109,7 @@ namespace
 #endif
 
     private:
-        const uint8_t* m_DataPtr;
+        uint8_t const* m_DataPtr;
         size_t         m_DataSize;
         size_t         m_Position;
     };
@@ -122,7 +122,7 @@ namespace
             : result(hr)
         {}
 
-        const char* what() const noexcept override
+        char const* what() const noexcept override
         {
             static char s_str[64] = {};
             sprintf_s(s_str, "Failure with HRESULT of %08X", static_cast<unsigned int>(result));
@@ -138,7 +138,7 @@ namespace
     class InputFileStream : public Imf::IStream
     {
     public:
-        InputFileStream(HANDLE hFile, const char fileName[])
+        InputFileStream(HANDLE hFile, char const fileName[])
             : IStream(fileName),
               m_hFile(hFile)
         {
@@ -157,8 +157,8 @@ namespace
             }
         }
 
-        InputFileStream(const InputFileStream&)            = delete;
-        InputFileStream& operator=(const InputFileStream&) = delete;
+        InputFileStream(InputFileStream const&)            = delete;
+        InputFileStream& operator=(InputFileStream const&) = delete;
 
         InputFileStream(InputFileStream&&)            = delete;
         InputFileStream& operator=(InputFileStream&&) = delete;
@@ -216,18 +216,18 @@ namespace
     class OutputFileStream : public Imf::OStream
     {
     public:
-        OutputFileStream(HANDLE hFile, const char fileName[])
+        OutputFileStream(HANDLE hFile, char const fileName[])
             : OStream(fileName),
               m_hFile(hFile)
         {}
 
-        OutputFileStream(const OutputFileStream&)            = delete;
-        OutputFileStream& operator=(const OutputFileStream&) = delete;
+        OutputFileStream(OutputFileStream const&)            = delete;
+        OutputFileStream& operator=(OutputFileStream const&) = delete;
 
         OutputFileStream(OutputFileStream&&)            = delete;
         OutputFileStream& operator=(OutputFileStream&&) = delete;
 
-        void write(const char c[], int n) override
+        void write(char const c[], int n) override
         {
             DWORD bytesWritten;
             if (!WriteFile(m_hFile, c, static_cast<DWORD>(n), &bytesWritten, nullptr))
@@ -281,10 +281,10 @@ namespace
     };
 
     // Compute the extents in 64-bit so a hostile window can't overflow
-    bool GetWindowSize(const IMATH_NAMESPACE::Box2i& window, int& width, int& height) noexcept
+    bool GetWindowSize(IMATH_NAMESPACE::Box2i const& window, int& width, int& height) noexcept
     {
-        const int64_t width64  = int64_t(window.max.x) - int64_t(window.min.x) + 1;
-        const int64_t height64 = int64_t(window.max.y) - int64_t(window.min.y) + 1;
+        int64_t const width64  = int64_t(window.max.x) - int64_t(window.min.x) + 1;
+        int64_t const height64 = int64_t(window.max.y) - int64_t(window.min.y) + 1;
 
         if (width64 < 1 || height64 < 1 || width64 > INT32_MAX || height64 > INT32_MAX)
             return false;
@@ -294,12 +294,12 @@ namespace
         return true;
     }
 
-    HRESULT GetImageInfo(const Imf::Header& header, EXR_FLAGS flags, EXRImageInfo& info)
+    HRESULT GetImageInfo(Imf::Header const& header, EXR_FLAGS flags, EXRImageInfo& info)
     {
         // The data window is where the file has pixels, and the display window is the intended
         // image. They differ for overscan renders (data extends past the display window) and
         // for cropped images (data covers only part of the display window).
-        const IMATH_NAMESPACE::Box2i& dw = header.dataWindow();
+        IMATH_NAMESPACE::Box2i const& dw = header.dataWindow();
 
         info.window = (flags & EXR_FLAGS_DATA_WINDOW) ? dw : header.displayWindow();
 
@@ -308,7 +308,7 @@ namespace
         if (!GetWindowSize(info.window, width, height))
             return E_FAIL;
 
-        const bool allowLarge = (flags & EXR_FLAGS_ALLOW_LARGE_FILES) != 0;
+        bool const allowLarge = (flags & EXR_FLAGS_ALLOW_LARGE_FILES) != 0;
 
         if (!allowLarge && (info.window.min != dw.min || info.window.max != dw.max))
         {
@@ -339,14 +339,14 @@ namespace
         {
             // The pixel aspect ratio is the width of a pixel divided by its height. Stretch
             // the shorter axis so no resolution is lost.
-            const double aspect = static_cast<double>(header.pixelAspectRatio());
+            double const aspect = static_cast<double>(header.pixelAspectRatio());
             if (std::isfinite(aspect) && aspect > 0.0 && std::fabs(aspect - 1.0) > 1e-4)
             {
-                const double scaled = (aspect > 1.0) ? (double(width) * aspect) : (double(height) / aspect);
+                double const scaled = (aspect > 1.0) ? (double(width) * aspect) : (double(height) / aspect);
                 if (scaled > double(INT32_MAX))
                     return HRESULT_E_NOT_SUPPORTED;
 
-                const auto extent = static_cast<size_t>(std::max<long long>(1, std::llround(scaled)));
+                auto const extent = static_cast<size_t>(std::max<long long>(1, std::llround(scaled)));
                 if (!allowLarge && extent > static_cast<size_t>(c_maxUncheckedExtent))
                     return HRESULT_E_NOT_SUPPORTED;
 
@@ -360,7 +360,7 @@ namespace
         return S_OK;
     }
 
-    void SetMetadata(const EXRImageInfo& info, TexMetadata& metadata) noexcept
+    void SetMetadata(EXRImageInfo const& info, TexMetadata& metadata) noexcept
     {
         metadata           = {};
         metadata.width     = info.finalWidth;
@@ -375,9 +375,9 @@ namespace
     // Reads 'window' from the currently selected part/layer of the file into a block of
     // 'width' x (height of window) pixels at 'dest'. Any area of the window that is outside
     // the data window is left untouched, so the destination should be zero-filled.
-    HRESULT ReadWindow(Imf::RgbaInputFile& file, const IMATH_NAMESPACE::Box2i& window, int width, _Out_ uint8_t* dest)
+    HRESULT ReadWindow(Imf::RgbaInputFile& file, IMATH_NAMESPACE::Box2i const& window, int width, _Out_ uint8_t* dest)
     {
-        const IMATH_NAMESPACE::Box2i dw = file.dataWindow();
+        IMATH_NAMESPACE::Box2i const dw = file.dataWindow();
 
         int dataWidth  = 0;
         int dataHeight = 0;
@@ -388,7 +388,7 @@ namespace
         {
             // The frame buffer base is offset by the data window origin. This must be computed
             // in 64-bit as 'dw.min.y * width' overflows int for data windows with a large offset.
-            const int64_t baseOffset = int64_t(dw.min.x) + int64_t(dw.min.y) * int64_t(width);
+            int64_t const baseOffset = int64_t(dw.min.x) + int64_t(dw.min.y) * int64_t(width);
             if (static_cast<int64_t>(static_cast<ptrdiff_t>(baseOffset)) != baseOffset)
                 return HRESULT_E_ARITHMETIC_OVERFLOW;
 
@@ -398,19 +398,19 @@ namespace
         }
 
         // Only the part of the data window that is inside the requested window is kept.
-        const int x0 = std::max(dw.min.x, window.min.x);
-        const int x1 = std::min(dw.max.x, window.max.x);
-        const int y0 = std::max(dw.min.y, window.min.y);
-        const int y1 = std::min(dw.max.y, window.max.y);
+        int const x0 = std::max(dw.min.x, window.min.x);
+        int const x1 = std::min(dw.max.x, window.max.x);
+        int const y0 = std::max(dw.min.y, window.min.y);
+        int const y1 = std::min(dw.max.y, window.max.y);
 
         if (x0 > x1 || y0 > y1)
             return S_OK;
 
         // OpenEXR writes the full width of the data window for each scanline, so read the
         // scanlines we need into a temporary buffer and copy the visible part of each.
-        const size_t rows = static_cast<size_t>(int64_t(y1) - int64_t(y0) + 1);
+        size_t const rows = static_cast<size_t>(int64_t(y1) - int64_t(y0) + 1);
 
-        const uint64_t count = uint64_t(dataWidth) * uint64_t(rows);
+        uint64_t const count = uint64_t(dataWidth) * uint64_t(rows);
         if (count > (SIZE_MAX / sizeof(Imf::Rgba)))
             return HRESULT_E_ARITHMETIC_OVERFLOW;
 
@@ -418,20 +418,20 @@ namespace
         if (!temp)
             return E_OUTOFMEMORY;
 
-        const int64_t baseOffset = int64_t(dw.min.x) + int64_t(y0) * int64_t(dataWidth);
+        int64_t const baseOffset = int64_t(dw.min.x) + int64_t(y0) * int64_t(dataWidth);
         if (static_cast<int64_t>(static_cast<ptrdiff_t>(baseOffset)) != baseOffset)
             return HRESULT_E_ARITHMETIC_OVERFLOW;
 
         file.setFrameBuffer(temp.get() - static_cast<ptrdiff_t>(baseOffset), 1, static_cast<size_t>(dataWidth));
         file.readPixels(y0, y1);
 
-        const size_t rowBytes  = static_cast<size_t>(width) * sizeof(Imf::Rgba);
-        const size_t copyBytes = static_cast<size_t>(int64_t(x1) - int64_t(x0) + 1) * sizeof(Imf::Rgba);
-        const size_t srcX      = static_cast<size_t>(int64_t(x0) - int64_t(dw.min.x));
-        const size_t destX     = static_cast<size_t>(int64_t(x0) - int64_t(window.min.x));
-        const size_t destY     = static_cast<size_t>(int64_t(y0) - int64_t(window.min.y));
+        size_t const rowBytes  = static_cast<size_t>(width) * sizeof(Imf::Rgba);
+        size_t const copyBytes = static_cast<size_t>(int64_t(x1) - int64_t(x0) + 1) * sizeof(Imf::Rgba);
+        size_t const srcX      = static_cast<size_t>(int64_t(x0) - int64_t(dw.min.x));
+        size_t const destX     = static_cast<size_t>(int64_t(x0) - int64_t(window.min.x));
+        size_t const destY     = static_cast<size_t>(int64_t(y0) - int64_t(window.min.y));
 
-        const Imf::Rgba* sPtr = temp.get() + srcX;
+        Imf::Rgba const* sPtr = temp.get() + srcX;
         uint8_t*         dPtr = dest + (destY * rowBytes) + (destX * sizeof(Imf::Rgba));
         for (size_t row = 0; row < rows; ++row)
         {
@@ -444,14 +444,19 @@ namespace
     }
 
     // Resizes the image to its final size when it has a non-square pixel aspect ratio.
-    HRESULT ApplyFinalSize(const EXRImageInfo& info, ScratchImage& image)
+    HRESULT ApplyFinalSize(EXRImageInfo const& info, ScratchImage& image)
     {
         if (info.finalWidth == static_cast<size_t>(info.width) && info.finalHeight == static_cast<size_t>(info.height))
             return S_OK;
 
         ScratchImage resized;
-        HRESULT      hr =
-            Resize(image.GetImages(), image.GetImageCount(), image.GetMetadata(), info.finalWidth, info.finalHeight, TEX_FILTER_DEFAULT, resized);
+        HRESULT      hr = Resize(image.GetImages(),
+            image.GetImageCount(),
+            image.GetMetadata(),
+            info.finalWidth,
+            info.finalHeight,
+            TEX_FILTER_DEFAULT,
+            resized);
         if (FAILED(hr))
             return hr;
 
@@ -500,7 +505,7 @@ namespace
 
             // With a single mip level the array items are contiguous, so the image can be
             // read as one block of 'width' x 'height * arraySize' pixels.
-            const size_t rowBytes = static_cast<size_t>(info.width) * sizeof(Imf::Rgba);
+            size_t const rowBytes = static_cast<size_t>(info.width) * sizeof(Imf::Rgba);
             if (image.GetPixelsSize() != (rowBytes * static_cast<size_t>(info.height) * info.arraySize))
             {
                 image.Release();
@@ -515,7 +520,7 @@ namespace
             }
         }
 #ifdef _WIN32
-        catch (const com_exception& exc)
+        catch (com_exception const& exc)
         {
 #ifdef _DEBUG
             OutputDebugStringA(exc.what());
@@ -524,13 +529,13 @@ namespace
         }
 #endif
 #if defined(_WIN32) && defined(_DEBUG)
-        catch (const std::exception& exc)
+        catch (std::exception const& exc)
         {
             OutputDebugStringA(exc.what());
             hr = E_FAIL;
         }
 #else
-        catch (const std::exception&)
+        catch (std::exception const&)
         {
             hr = E_FAIL;
         }
@@ -556,23 +561,23 @@ namespace
 //-------------------------------------------------------------------------------------
 // Obtain metadata from EXR file on disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(const wchar_t* szFile, TexMetadata& metadata)
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(wchar_t const* szFile, TexMetadata& metadata)
 {
     return GetMetadataFromEXRFile(szFile, EXR_FLAGS_NONE, metadata);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(const wchar_t* szFile, EXR_FLAGS flags, TexMetadata& metadata)
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(wchar_t const* szFile, EXR_FLAGS flags, TexMetadata& metadata)
 {
     if (!szFile)
         return E_INVALIDARG;
 
 #ifdef _WIN32
     std::string fileName;
-    const int   nameLength = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, nullptr, 0, nullptr, nullptr);
+    int const   nameLength = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, nullptr, 0, nullptr, nullptr);
     if (nameLength > 0)
     {
         fileName.resize(static_cast<size_t>(nameLength));
-        const int result = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, fileName.data(), nameLength, nullptr, nullptr);
+        int const result = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, fileName.data(), nameLength, nullptr, nullptr);
         if (result <= 0)
         {
             fileName.clear();
@@ -609,7 +614,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(const wchar_t* sz
         }
     }
 #ifdef _WIN32
-    catch (const com_exception& exc)
+    catch (com_exception const& exc)
     {
 #ifdef _DEBUG
         OutputDebugStringA(exc.what());
@@ -618,13 +623,13 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(const wchar_t* sz
     }
 #endif
 #if defined(_WIN32) && defined(_DEBUG)
-    catch (const std::exception& exc)
+    catch (std::exception const& exc)
     {
         OutputDebugStringA(exc.what());
         hr = E_FAIL;
     }
 #else
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         hr = E_FAIL;
     }
@@ -640,13 +645,13 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromEXRFile(const wchar_t* sz
 //-------------------------------------------------------------------------------------
 // Load a EXR file from memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromEXRMemory(const uint8_t* pSource, size_t size, TexMetadata* metadata, ScratchImage& image)
+_Use_decl_annotations_ HRESULT DirectX::LoadFromEXRMemory(uint8_t const* pSource, size_t size, TexMetadata* metadata, ScratchImage& image)
 {
     return LoadFromEXRMemory(pSource, size, EXR_FLAGS_NONE, metadata, image);
 }
 
 _Use_decl_annotations_ HRESULT
-DirectX::LoadFromEXRMemory(const uint8_t* pSource, size_t size, EXR_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
+DirectX::LoadFromEXRMemory(uint8_t const* pSource, size_t size, EXR_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
 {
     if (!pSource || !size)
         return E_INVALIDARG;
@@ -657,23 +662,23 @@ DirectX::LoadFromEXRMemory(const uint8_t* pSource, size_t size, EXR_FLAGS flags,
 //-------------------------------------------------------------------------------------
 // Load a EXR file from disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromEXRFile(const wchar_t* szFile, TexMetadata* metadata, ScratchImage& image)
+_Use_decl_annotations_ HRESULT DirectX::LoadFromEXRFile(wchar_t const* szFile, TexMetadata* metadata, ScratchImage& image)
 {
     return LoadFromEXRFile(szFile, EXR_FLAGS_NONE, metadata, image);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::LoadFromEXRFile(const wchar_t* szFile, EXR_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
+_Use_decl_annotations_ HRESULT DirectX::LoadFromEXRFile(wchar_t const* szFile, EXR_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
 {
     if (!szFile)
         return E_INVALIDARG;
 
 #ifdef _WIN32
     std::string fileName;
-    const int   nameLength = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, nullptr, 0, nullptr, nullptr);
+    int const   nameLength = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, nullptr, 0, nullptr, nullptr);
     if (nameLength > 0)
     {
         fileName.resize(static_cast<size_t>(nameLength));
-        const int result = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, fileName.data(), nameLength, nullptr, nullptr);
+        int const result = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, fileName.data(), nameLength, nullptr, nullptr);
         if (result <= 0)
         {
             fileName.clear();
@@ -697,7 +702,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromEXRFile(const wchar_t* szFile, E
 //-------------------------------------------------------------------------------------
 // Save a EXR file to disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const wchar_t* szFile)
+_Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(Image const& image, wchar_t const* szFile)
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -723,11 +728,11 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const 
 
 #ifdef _WIN32
     std::string fileName;
-    const int   nameLength = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, nullptr, 0, nullptr, nullptr);
+    int const   nameLength = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, nullptr, 0, nullptr, nullptr);
     if (nameLength > 0)
     {
         fileName.resize(static_cast<size_t>(nameLength));
-        const int result = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, fileName.data(), nameLength, nullptr, nullptr);
+        int const result = WideCharToMultiByte(CP_UTF8, 0, szFile, -1, fileName.data(), nameLength, nullptr, nullptr);
         if (result <= 0)
         {
             fileName.clear();
@@ -753,8 +758,8 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const 
 
     try
     {
-        const auto width  = static_cast<int>(image.width);
-        const auto height = static_cast<int>(image.height);
+        auto const width  = static_cast<int>(image.width);
+        auto const height = static_cast<int>(image.height);
 
 #ifdef _WIN32
         Imf::RgbaOutputFile file(stream, Imf::Header(width, height), Imf::WRITE_RGBA);
@@ -764,12 +769,12 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const 
 
         if (image.format == DXGI_FORMAT_R16G16B16A16_FLOAT)
         {
-            file.setFrameBuffer(reinterpret_cast<const Imf::Rgba*>(image.pixels), 1, image.rowPitch / 8);
+            file.setFrameBuffer(reinterpret_cast<Imf::Rgba const*>(image.pixels), 1, image.rowPitch / 8);
             file.writePixels(height);
         }
         else
         {
-            const auto bytes = static_cast<uint64_t>(image.width) * static_cast<uint64_t>(image.height);
+            auto const bytes = static_cast<uint64_t>(image.width) * static_cast<uint64_t>(image.height);
 
             if (bytes > static_cast<uint64_t>(UINT32_MAX))
             {
@@ -780,7 +785,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const 
             if (!temp)
                 return E_OUTOFMEMORY;
 
-            file.setFrameBuffer(reinterpret_cast<const Imf::Rgba*>(temp.get()), 1, image.width);
+            file.setFrameBuffer(reinterpret_cast<Imf::Rgba const*>(temp.get()), 1, image.width);
 
             auto sPtr = image.pixels;
             auto dPtr = temp.get();
@@ -826,7 +831,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const 
         }
     }
 #ifdef _WIN32
-    catch (const com_exception& exc)
+    catch (com_exception const& exc)
     {
 #ifdef _DEBUG
         OutputDebugStringA(exc.what());
@@ -835,13 +840,13 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(const Image& image, const 
     }
 #endif
 #if defined(_WIN32) && defined(_DEBUG)
-    catch (const std::exception& exc)
+    catch (std::exception const& exc)
     {
         OutputDebugStringA(exc.what());
         hr = E_FAIL;
     }
 #else
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         hr = E_FAIL;
     }
