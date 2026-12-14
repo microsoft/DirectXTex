@@ -41,34 +41,34 @@ using ScopedFILE = std::unique_ptr<FILE, int (*)(FILE*)>;
 namespace
 {
 #ifdef _WIN32
-    ScopedFILE OpenFILE(const path& p) noexcept(false)
+    ScopedFILE OpenFILE(path const& p) noexcept(false)
     {
-        const std::wstring fpath = p.generic_wstring();
+        std::wstring const fpath = p.generic_wstring();
         FILE*              fp    = nullptr;
         if (auto ec = _wfopen_s(&fp, fpath.c_str(), L"rb"); ec)
             throw std::system_error{ static_cast<int>(_doserrno), std::system_category(), "_wfopen_s" };
         return { fp, &fclose };
     }
-    ScopedFILE CreateFILE(const path& p) noexcept(false)
+    ScopedFILE CreateFILE(path const& p) noexcept(false)
     {
-        const std::wstring fpath = p.generic_wstring();
+        std::wstring const fpath = p.generic_wstring();
         FILE*              fp    = nullptr;
         if (auto ec = _wfopen_s(&fp, fpath.c_str(), L"w+b"); ec)
             throw std::system_error{ static_cast<int>(_doserrno), std::system_category(), "_wfopen_s" };
         return { fp, &fclose };
     }
 #else
-    ScopedFILE OpenFILE(const path& p) noexcept(false)
+    ScopedFILE OpenFILE(path const& p) noexcept(false)
     {
-        const std::string fpath = p.generic_string();
+        std::string const fpath = p.generic_string();
         FILE*             fp    = fopen(fpath.c_str(), "rb");
         if (!fp)
             throw std::system_error{ errno, std::system_category(), "fopen" };
         return { fp, &fclose };
     }
-    ScopedFILE CreateFILE(const path& p) noexcept(false)
+    ScopedFILE CreateFILE(path const& p) noexcept(false)
     {
-        const std::string fpath = p.generic_string();
+        std::string const fpath = p.generic_string();
         FILE*             fp    = fopen(fpath.c_str(), "w+b");
         if (!fp)
             throw std::system_error{ errno, std::system_category(), "fopen" };
@@ -154,7 +154,7 @@ namespace
 
 #ifndef LIBJPEG_TURBO_VERSION
         // shift pixels with padding in reverse order (to make it work in-memory)
-        void ShiftPixels(const Image& image) noexcept
+        void ShiftPixels(Image const& image) noexcept
         {
             uint8_t* scanline = image.pixels;
             for (size_t y = 0; y < image.height; ++y)
@@ -195,7 +195,7 @@ namespace
             if (jpeg_start_decompress(&dec) == false)
                 return E_FAIL;
 
-            const auto img = *image.GetImage(0, 0, 0);
+            auto const img = *image.GetImage(0, 0, 0);
 
             std::vector<JSAMPROW> rows(dec.output_height);
             for (size_t i = 0u; i < dec.output_height; ++i)
@@ -252,7 +252,7 @@ namespace
 
         void UseOutput(FILE* fout) { jpeg_stdio_dest(&enc, fout); }
 
-        HRESULT WriteImage(const Image& image) noexcept(false)
+        HRESULT WriteImage(Image const& image) noexcept(false)
         {
             switch (image.format)
             {
@@ -300,14 +300,14 @@ namespace
 #ifndef LIBJPEG_TURBO_VERSION
             if (enc.input_components == 3)
             {
-                const size_t stride   = enc.image_width * static_cast<size_t>(enc.input_components);
+                size_t const stride   = enc.image_width * static_cast<size_t>(enc.input_components);
                 auto         scanline = std::make_unique<uint8_t[]>(stride);
                 JSAMPROW     rows[1]{ scanline.get() };
 
                 while (enc.next_scanline < enc.image_height)
                 {
                     // Copy 4 to 3 components
-                    const uint8_t* src = image.pixels + enc.next_scanline * image.rowPitch;
+                    uint8_t const* src = image.pixels + enc.next_scanline * image.rowPitch;
                     uint8_t*       dst = scanline.get();
                     for (size_t i = 0; i < image.width; ++i)
                     {
@@ -335,7 +335,7 @@ namespace
     };
 } // namespace
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromJPEGFile(const wchar_t* file, JPEG_FLAGS flags, TexMetadata& metadata)
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromJPEGFile(wchar_t const* file, JPEG_FLAGS flags, TexMetadata& metadata)
 {
     if (!file)
         return E_INVALIDARG;
@@ -347,11 +347,11 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromJPEGFile(const wchar_t* f
         decoder.UseInput(fin.get());
         return decoder.GetHeader(metadata);
     }
-    catch (const std::bad_alloc&)
+    catch (std::bad_alloc const&)
     {
         return E_OUTOFMEMORY;
     }
-    catch (const std::system_error& ec)
+    catch (std::system_error const& ec)
     {
 #ifdef _WIN32
         return HRESULT_FROM_WIN32(static_cast<unsigned long>(ec.code().value()));
@@ -359,13 +359,13 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromJPEGFile(const wchar_t* f
         return (ec.code().value() == ENOENT) ? HRESULT_ERROR_FILE_NOT_FOUND : E_FAIL;
 #endif
     }
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         return E_FAIL;
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::LoadFromJPEGFile(const wchar_t* file, JPEG_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
+_Use_decl_annotations_ HRESULT DirectX::LoadFromJPEGFile(wchar_t const* file, JPEG_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
 {
     if (!file)
         return E_INVALIDARG;
@@ -381,12 +381,12 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromJPEGFile(const wchar_t* file, JP
             return decoder.GetImage(image);
         return decoder.GetImage(*metadata, image);
     }
-    catch (const std::bad_alloc&)
+    catch (std::bad_alloc const&)
     {
         image.Release();
         return E_OUTOFMEMORY;
     }
-    catch (const std::system_error& ec)
+    catch (std::system_error const& ec)
     {
         image.Release();
 #ifdef _WIN32
@@ -395,14 +395,14 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromJPEGFile(const wchar_t* file, JP
         return (ec.code().value() == ENOENT) ? HRESULT_ERROR_FILE_NOT_FOUND : E_FAIL;
 #endif
     }
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         image.Release();
         return E_FAIL;
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::SaveToJPEGFile(const Image& image, JPEG_FLAGS flags, const wchar_t* file)
+_Use_decl_annotations_ HRESULT DirectX::SaveToJPEGFile(Image const& image, JPEG_FLAGS flags, wchar_t const* file)
 {
     if (!file)
         return E_INVALIDARG;
@@ -414,11 +414,11 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToJPEGFile(const Image& image, JPEG_
         encoder.UseOutput(fout.get());
         return encoder.WriteImage(image);
     }
-    catch (const std::bad_alloc&)
+    catch (std::bad_alloc const&)
     {
         return E_OUTOFMEMORY;
     }
-    catch (const std::system_error& ec)
+    catch (std::system_error const& ec)
     {
 #ifdef _WIN32
         return HRESULT_FROM_WIN32(static_cast<unsigned long>(ec.code().value()));
@@ -426,7 +426,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToJPEGFile(const Image& image, JPEG_
         return (ec.code().value() == ENOENT) ? HRESULT_ERROR_FILE_NOT_FOUND : E_FAIL;
 #endif
     }
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         return E_FAIL;
     }

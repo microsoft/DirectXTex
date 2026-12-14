@@ -58,7 +58,7 @@ namespace
         DM_PREVIOUS   = 3
     };
 
-    void FillRectangle(const Image& img, const RECT& destRect, uint32_t color)
+    void FillRectangle(Image const& img, const RECT& destRect, uint32_t color)
     {
         RECT clipped = { (destRect.left < 0) ? 0 : destRect.left,
             (destRect.top < 0) ? 0 : destRect.top,
@@ -79,7 +79,7 @@ namespace
         }
     }
 
-    void BlendRectangle(const Image& composed, const Image& raw, const RECT& destRect, uint32_t transparent)
+    void BlendRectangle(Image const& composed, Image const& raw, const RECT& destRect, uint32_t transparent)
     {
         RECT clipped = { (destRect.left < 0) ? 0 : destRect.left,
             (destRect.top < 0) ? 0 : destRect.top,
@@ -108,7 +108,7 @@ namespace
     }
 } // namespace
 
-HRESULT LoadAnimatedGif(const wchar_t* szFile, std::vector<std::unique_ptr<ScratchImage>>& loadedImages, bool usebgcolor)
+HRESULT LoadAnimatedGif(wchar_t const* szFile, std::vector<std::unique_ptr<ScratchImage>>& loadedImages, bool usebgcolor)
 {
     bool iswic2;
     auto pWIC = GetWICFactory(iswic2);
@@ -167,7 +167,7 @@ HRESULT LoadAnimatedGif(const wchar_t* szFile, std::vector<std::unique_ptr<Scrat
         hr = metareader->GetMetadataByName(L"/logscrdesc/GlobalColorTableFlag", &propValue);
         if (SUCCEEDED(hr))
         {
-            const bool hasTable = (propValue.vt == VT_BOOL && propValue.boolVal);
+            bool const hasTable = (propValue.vt == VT_BOOL && propValue.boolVal);
             PropVariantClear(&propValue);
 
             if (hasTable)
@@ -177,7 +177,7 @@ HRESULT LoadAnimatedGif(const wchar_t* szFile, std::vector<std::unique_ptr<Scrat
                 {
                     if (propValue.vt == VT_UI1)
                     {
-                        const uint8_t index = propValue.bVal;
+                        uint8_t const index = propValue.bVal;
 
                         if (index < actualColors)
                         {
@@ -382,7 +382,7 @@ HRESULT LoadAnimatedGif(const wchar_t* szFile, std::vector<std::unique_ptr<Scrat
 
         if (!iframe || transparentIndex == -1)
         {
-            const Rect fullRect(0, 0, img->width, img->height);
+            Rect const fullRect(0, 0, img->width, img->height);
             hr = CopyRectangle(*img, fullRect, *composedImage, TEX_FILTER_DEFAULT, size_t(rct.left), size_t(rct.top));
             if (FAILED(hr))
                 return hr;

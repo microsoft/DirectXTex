@@ -40,7 +40,7 @@ namespace
     {
         float R(size_t uOffset) const noexcept
         {
-            const size_t uIndex = GetIndex(uOffset);
+            size_t const uIndex = GetIndex(uOffset);
             return DecodeFromIndex(uIndex);
         }
 
@@ -50,8 +50,8 @@ namespace
                 return float(red_0) / 255.0f;
             if (uIndex == 1)
                 return float(red_1) / 255.0f;
-            const float fred_0 = float(red_0) / 255.0f;
-            const float fred_1 = float(red_1) / 255.0f;
+            float const fred_0 = float(red_0) / 255.0f;
+            float const fred_1 = float(red_1) / 255.0f;
             if (red_0 > red_1)
             {
                 uIndex -= 1;
@@ -93,21 +93,21 @@ namespace
     {
         float R(size_t uOffset) const noexcept
         {
-            const size_t uIndex = GetIndex(uOffset);
+            size_t const uIndex = GetIndex(uOffset);
             return DecodeFromIndex(uIndex);
         }
 
         float DecodeFromIndex(size_t uIndex) const noexcept
         {
-            const int8_t sred_0 = (red_0 == -128) ? -127 : red_0;
-            const int8_t sred_1 = (red_1 == -128) ? -127 : red_1;
+            int8_t const sred_0 = (red_0 == -128) ? -127 : red_0;
+            int8_t const sred_1 = (red_1 == -128) ? -127 : red_1;
 
             if (uIndex == 0)
                 return float(sred_0) / 127.0f;
             if (uIndex == 1)
                 return float(sred_1) / 127.0f;
-            const float fred_0 = float(sred_0) / 127.0f;
-            const float fred_1 = float(sred_1) / 127.0f;
+            float const fred_0 = float(sred_0) / 127.0f;
+            float const fred_1 = float(sred_1) / 127.0f;
             if (red_0 > red_1)
             {
                 uIndex -= 1;
@@ -194,7 +194,7 @@ namespace
 
         //  If there are boundary values in input texels, should use 4 interpolated color values to guarantee
         //  the exact code of the boundary values.
-        const bool bUsing4BlockCodec = (MIN_NORM == fBlockMin || MAX_NORM == fBlockMax);
+        bool const bUsing4BlockCodec = (MIN_NORM == fBlockMin || MAX_NORM == fBlockMax);
 
         // Using Optimize
         float fStart, fEnd;
@@ -246,7 +246,7 @@ namespace
 
         //  If there are boundary values in input texels, should use 4 interpolated color values to guarantee
         //  the exact code of the boundary values.
-        const bool bUsing4BlockCodec = (MIN_NORM == fBlockMin || MAX_NORM == fBlockMax);
+        bool const bUsing4BlockCodec = (MIN_NORM == fBlockMin || MAX_NORM == fBlockMax);
 
         // Using Optimize
         float fStart, fEnd;
@@ -317,7 +317,7 @@ namespace
             float  fBestDelta = 100000;
             for (size_t uIndex = 0; uIndex < 8; uIndex++)
             {
-                const float fCurrentDelta = fabsf(rGradient[uIndex] - theTexelsU[i]);
+                float const fCurrentDelta = fabsf(rGradient[uIndex] - theTexelsU[i]);
                 if (fCurrentDelta < fBestDelta)
                 {
                     uBestIndex = uIndex;
@@ -342,7 +342,7 @@ namespace
             float  fBestDelta = 100000;
             for (size_t uIndex = 0; uIndex < 8; uIndex++)
             {
-                const float fCurrentDelta = fabsf(rGradient[uIndex] - theTexelsU[i]);
+                float const fCurrentDelta = fabsf(rGradient[uIndex] - theTexelsU[i]);
                 if (fCurrentDelta < fBestDelta)
                 {
                     uBestIndex = uIndex;
@@ -361,7 +361,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // BC4 Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC4U(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC4U(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(BC4_UNORM) == 8, "BC4_UNORM should be 8 bytes");
@@ -375,7 +375,7 @@ _Use_decl_annotations_ void DirectX::D3DXDecodeBC4U(XMVECTOR* pColor, const uint
     }
 }
 
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC4S(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC4S(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(BC4_SNORM) == 8, "BC4_SNORM should be 8 bytes");
@@ -432,7 +432,7 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC4S(uint8_t* pBC, const XMVECTOR
 //-------------------------------------------------------------------------------------
 // BC5 Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC5U(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC5U(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(BC4_UNORM) == 8, "BC4_UNORM should be 8 bytes");
@@ -447,7 +447,7 @@ _Use_decl_annotations_ void DirectX::D3DXDecodeBC5U(XMVECTOR* pColor, const uint
     }
 }
 
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC5S(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC5S(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(BC4_SNORM) == 8, "BC4_SNORM should be 8 bytes");

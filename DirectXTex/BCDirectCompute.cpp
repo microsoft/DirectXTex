@@ -221,9 +221,9 @@ HRESULT GPUCompressBC::Prepare(size_t width, size_t height, uint32_t flags, DXGI
         m_bc7_mode137 = true;
     }
 
-    const size_t xblocks    = std::max<size_t>(1, (width + 3) >> 2);
-    const size_t yblocks    = std::max<size_t>(1, (height + 3) >> 2);
-    const size_t num_blocks = xblocks * yblocks;
+    size_t const xblocks    = std::max<size_t>(1, (width + 3) >> 2);
+    size_t const yblocks    = std::max<size_t>(1, (height + 3) >> 2);
+    size_t const num_blocks = xblocks * yblocks;
 
     switch (format)
     {
@@ -250,11 +250,11 @@ HRESULT GPUCompressBC::Prepare(size_t width, size_t height, uint32_t flags, DXGI
         return E_POINTER;
 
     // Create structured buffers
-    const uint64_t sizeInBytes = uint64_t(num_blocks) * sizeof(BufferBC6HBC7);
+    uint64_t const sizeInBytes = uint64_t(num_blocks) * sizeof(BufferBC6HBC7);
     if (sizeInBytes >= UINT32_MAX)
         return HRESULT_E_ARITHMETIC_OVERFLOW;
 
-    const auto bufferSize = static_cast<size_t>(sizeInBytes);
+    auto const bufferSize = static_cast<size_t>(sizeInBytes);
 
     {
         D3D11_BUFFER_DESC desc   = {};
@@ -360,7 +360,7 @@ HRESULT GPUCompressBC::Prepare(size_t width, size_t height, uint32_t flags, DXGI
 }
 
 //-------------------------------------------------------------------------------------
-HRESULT GPUCompressBC::Compress(const Image& srcImage, const Image& destImage)
+HRESULT GPUCompressBC::Compress(Image const& srcImage, Image const& destImage)
 {
     if (!srcImage.pixels || !destImage.pixels)
         return E_INVALIDARG;
@@ -438,10 +438,10 @@ HRESULT GPUCompressBC::Compress(const Image& srcImage, const Image& destImage)
     if (!pContext)
         return E_UNEXPECTED;
 
-    const size_t xblocks = std::max<size_t>(1, (m_width + 3) >> 2);
-    const size_t yblocks = std::max<size_t>(1, (m_height + 3) >> 2);
+    size_t const xblocks = std::max<size_t>(1, (m_width + 3) >> 2);
+    size_t const yblocks = std::max<size_t>(1, (m_height + 3) >> 2);
 
-    const auto num_total_blocks = static_cast<UINT>(xblocks * yblocks);
+    auto const num_total_blocks = static_cast<UINT>(xblocks * yblocks);
     UINT       num_blocks       = num_total_blocks;
     UINT       start_block_id   = 0;
     while (num_blocks > 0)
@@ -638,12 +638,12 @@ HRESULT GPUCompressBC::Compress(const Image& srcImage, const Image& destImage)
     HRESULT                  hr = pContext->Map(m_outputCPU.Get(), 0, D3D11_MAP_READ, 0, &mapped);
     if (SUCCEEDED(hr))
     {
-        auto     pSrc  = static_cast<const uint8_t*>(mapped.pData);
+        auto     pSrc  = static_cast<uint8_t const*>(mapped.pData);
         uint8_t* pDest = destImage.pixels;
 
-        const size_t pitch = xblocks * sizeof(BufferBC6HBC7);
+        size_t const pitch = xblocks * sizeof(BufferBC6HBC7);
 
-        const size_t rows = std::max<size_t>(1, (destImage.height + 3) >> 2);
+        size_t const rows = std::max<size_t>(1, (destImage.height + 3) >> 2);
 
         for (size_t h = 0; h < rows; ++h)
         {

@@ -246,11 +246,11 @@ namespace
             }
         }
 
-        auto_delete_file(const auto_delete_file&)            = delete;
-        auto_delete_file& operator=(const auto_delete_file&) = delete;
+        auto_delete_file(auto_delete_file const&)            = delete;
+        auto_delete_file& operator=(auto_delete_file const&) = delete;
 
-        auto_delete_file(const auto_delete_file&&)            = delete;
-        auto_delete_file& operator=(const auto_delete_file&&) = delete;
+        auto_delete_file(auto_delete_file const&&)            = delete;
+        auto_delete_file& operator=(auto_delete_file const&&) = delete;
 
         void clear() noexcept { m_handle = nullptr; }
 
@@ -261,7 +261,7 @@ namespace
     class auto_delete_file_wic
     {
     public:
-        auto_delete_file_wic(ComPtr<IWICStream>& hFile, const wchar_t* szFile) noexcept
+        auto_delete_file_wic(ComPtr<IWICStream>& hFile, wchar_t const* szFile) noexcept
             : m_filename(szFile),
               m_handle(hFile)
         {}
@@ -274,16 +274,16 @@ namespace
             }
         }
 
-        auto_delete_file_wic(const auto_delete_file_wic&)            = delete;
-        auto_delete_file_wic& operator=(const auto_delete_file_wic&) = delete;
+        auto_delete_file_wic(auto_delete_file_wic const&)            = delete;
+        auto_delete_file_wic& operator=(auto_delete_file_wic const&) = delete;
 
-        auto_delete_file_wic(const auto_delete_file_wic&&)            = delete;
-        auto_delete_file_wic& operator=(const auto_delete_file_wic&&) = delete;
+        auto_delete_file_wic(auto_delete_file_wic const&&)            = delete;
+        auto_delete_file_wic& operator=(auto_delete_file_wic const&&) = delete;
 
         void clear() noexcept { m_filename = nullptr; }
 
     private:
-        const wchar_t*      m_filename;
+        wchar_t const*      m_filename;
         ComPtr<IWICStream>& m_handle;
     };
 #endif
@@ -574,7 +574,7 @@ namespace
         }
         else
         {
-            const size_t bpp = BitsPerPixel(fmt);
+            size_t const bpp = BitsPerPixel(fmt);
             if (!bpp)
                 return E_INVALIDARG;
 
@@ -884,7 +884,7 @@ namespace
 //--------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(ID3D12CommandQueue* pCommandQ,
     ID3D12Resource*                                                              pSource,
-    const wchar_t*                                                               fileName,
+    wchar_t const*                                                               fileName,
     D3D12_RESOURCE_STATES                                                        beforeState,
     D3D12_RESOURCE_STATES                                                        afterState) noexcept
 {
@@ -896,10 +896,10 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(ID3D12CommandQueue*
 
     // Get the size of the image
 #if defined(_MSC_VER) || !defined(_WIN32)
-    const auto desc = pSource->GetDesc();
+    auto const desc = pSource->GetDesc();
 #else
     D3D12_RESOURCE_DESC tmpDesc;
-    const auto&         desc = *pSource->GetDesc(&tmpDesc);
+    auto const&         desc = *pSource->GetDesc(&tmpDesc);
 #endif
 
     if (desc.Width > UINT32_MAX)
@@ -1076,7 +1076,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(ID3D12CommandQueue*
     if (FAILED(hr))
         return hr;
 
-    auto sptr = static_cast<const uint8_t*>(pMappedMemory);
+    auto sptr = static_cast<uint8_t const*>(pMappedMemory);
     if (!sptr)
     {
         pStaging->Unmap(0, &writeRange);
@@ -1085,7 +1085,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(ID3D12CommandQueue*
 
     uint8_t* dptr = pixels.get();
 
-    const size_t msize = std::min<size_t>(rowPitch, size_t(dstRowPitch));
+    size_t const msize = std::min<size_t>(rowPitch, size_t(dstRowPitch));
     for (size_t h = 0; h < rowCount; ++h)
     {
         memcpy(dptr, sptr, msize);
@@ -1131,7 +1131,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(ID3D12CommandQueue*
 _Use_decl_annotations_ HRESULT DirectX::SaveWICTextureToFile(ID3D12CommandQueue* pCommandQ,
     ID3D12Resource*                                                              pSource,
     REFGUID                                                                      guidContainerFormat,
-    const wchar_t*                                                               fileName,
+    wchar_t const*                                                               fileName,
     D3D12_RESOURCE_STATES                                                        beforeState,
     D3D12_RESOURCE_STATES                                                        afterState,
     const GUID*                                                                  targetFormat,
@@ -1146,10 +1146,10 @@ _Use_decl_annotations_ HRESULT DirectX::SaveWICTextureToFile(ID3D12CommandQueue*
 
     // Get the size of the image
 #if defined(_MSC_VER) || !defined(_WIN32)
-    const auto desc = pSource->GetDesc();
+    auto const desc = pSource->GetDesc();
 #else
     D3D12_RESOURCE_DESC tmpDesc;
-    const auto&         desc = *pSource->GetDesc(&tmpDesc);
+    auto const&         desc = *pSource->GetDesc(&tmpDesc);
 #endif
 
     if (desc.Width > UINT32_MAX)

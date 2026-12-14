@@ -27,7 +27,7 @@ namespace
 {
     constexpr float GAMMA_EPSILON = 0.01f;
 
-    const char g_Signature[] = "TRUEVISION-XFILE.";
+    char const g_Signature[] = "TRUEVISION-XFILE.";
     // This is the official footer signature for the TGA 2.0 file format.
 
     enum TGAImageType
@@ -312,7 +312,7 @@ namespace
             return HRESULT_E_NOT_SUPPORTED;
         }
 
-        const size_t maxColorMap = size_t(pHeader->wColorMapFirst) + size_t(pHeader->wColorMapLength);
+        size_t const maxColorMap = size_t(pHeader->wColorMapFirst) + size_t(pHeader->wColorMapLength);
         if (maxColorMap > 256)
         {
             return HRESULT_E_NOT_SUPPORTED;
@@ -324,7 +324,7 @@ namespace
             return HRESULT_E_INVALID_DATA;
         }
 
-        auto bytes = reinterpret_cast<const uint8_t*>(pSource);
+        auto bytes = reinterpret_cast<uint8_t const*>(pSource);
 
         for (size_t i = pHeader->wColorMapFirst; i < maxColorMap; ++i)
         {
@@ -391,8 +391,8 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        auto           sPtr   = static_cast<const uint8_t*>(pSource);
-        const uint8_t* endPtr = sPtr + size;
+        auto           sPtr   = static_cast<uint8_t const*>(pSource);
+        uint8_t const* endPtr = sPtr + size;
 
         bool opaquealpha = false;
 
@@ -491,7 +491,7 @@ namespace
 
                         auto t = static_cast<uint16_t>(uint32_t(*sPtr) | uint32_t(*(sPtr + 1u) << 8));
 
-                        const uint32_t alpha = (t & 0x8000) ? 255 : 0;
+                        uint32_t const alpha = (t & 0x8000) ? 255 : 0;
                         minalpha             = std::min(minalpha, alpha);
                         maxalpha             = std::max(maxalpha, alpha);
 
@@ -526,7 +526,7 @@ namespace
 
                             auto t = static_cast<uint16_t>(uint32_t(*sPtr) | uint32_t(*(sPtr + 1u) << 8));
 
-                            const uint32_t alpha = (t & 0x8000) ? 255 : 0;
+                            uint32_t const alpha = (t & 0x8000) ? 255 : 0;
                             minalpha             = std::min(minalpha, alpha);
                             maxalpha             = std::max(maxalpha, alpha);
 
@@ -603,7 +603,7 @@ namespace
                                 return E_FAIL;
 
                             // BGRA -> RGBA
-                            const uint32_t alpha = *(sPtr + 3);
+                            uint32_t const alpha = *(sPtr + 3);
                             t = uint32_t(*sPtr << 16) | uint32_t(*(sPtr + 1) << 8) | uint32_t(*(sPtr + 2)) | uint32_t(alpha << 24);
 
                             minalpha = std::min(minalpha, alpha);
@@ -732,9 +732,9 @@ namespace
                         if (sPtr + 3 >= endPtr)
                             return E_FAIL;
 
-                        const uint32_t alpha = *(sPtr + 3);
+                        uint32_t const alpha = *(sPtr + 3);
 
-                        auto t = *reinterpret_cast<const uint32_t*>(sPtr);
+                        auto t = *reinterpret_cast<uint32_t const*>(sPtr);
 
                         minalpha = std::min(minalpha, alpha);
                         maxalpha = std::max(maxalpha, alpha);
@@ -773,8 +773,8 @@ namespace
                             if (sPtr + 3 >= endPtr)
                                 return E_FAIL;
 
-                            const uint32_t alpha = *(sPtr + 3);
-                            *dPtr                = *reinterpret_cast<const uint32_t*>(sPtr);
+                            uint32_t const alpha = *(sPtr + 3);
+                            *dPtr                = *reinterpret_cast<uint32_t const*>(sPtr);
 
                             minalpha = std::min(minalpha, alpha);
                             maxalpha = std::max(maxalpha, alpha);
@@ -915,8 +915,8 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        auto           sPtr   = static_cast<const uint8_t*>(pSource);
-        const uint8_t* endPtr = sPtr + size;
+        auto           sPtr   = static_cast<uint8_t const*>(pSource);
+        uint8_t const* endPtr = sPtr + size;
 
         bool opaquealpha = false;
 
@@ -925,7 +925,7 @@ namespace
             if (!palette)
                 return E_UNEXPECTED;
 
-            const auto table = reinterpret_cast<const uint32_t*>(palette);
+            auto const table = reinterpret_cast<uint32_t const*>(palette);
 
             for (size_t y = 0; y < image->height; ++y)
             {
@@ -1002,7 +1002,7 @@ namespace
                         sPtr += 2;
                         *dPtr = t;
 
-                        const uint32_t alpha = (t & 0x8000) ? 255 : 0;
+                        uint32_t const alpha = (t & 0x8000) ? 255 : 0;
                         minalpha             = std::min(minalpha, alpha);
                         maxalpha             = std::max(maxalpha, alpha);
 
@@ -1117,8 +1117,8 @@ namespace
                         if (sPtr + 3 >= endPtr)
                             return E_FAIL;
 
-                        const uint32_t alpha = *(sPtr + 3);
-                        *dPtr                = *reinterpret_cast<const uint32_t*>(sPtr);
+                        uint32_t const alpha = *(sPtr + 3);
+                        *dPtr                = *reinterpret_cast<uint32_t const*>(sPtr);
 
                         minalpha = std::min(minalpha, alpha);
                         maxalpha = std::max(maxalpha, alpha);
@@ -1259,12 +1259,12 @@ namespace
 
         assert(pDestination != pSource);
 
-        const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+        uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
         uint8_t* __restrict dPtr        = static_cast<uint8_t*>(pDestination);
 
         if (inSize >= 4 && outSize >= 3)
         {
-            const uint8_t* endPtr = dPtr + outSize;
+            uint8_t const* endPtr = dPtr + outSize;
 
             for (size_t count = 0; count < (inSize - 3); count += 4)
             {
@@ -1283,7 +1283,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // TGA 2.0 Extension helpers
     //-------------------------------------------------------------------------------------
-    void SetExtension(_In_ TGA_EXTENSION* ext, TGA_FLAGS flags, const TexMetadata& metadata) noexcept
+    void SetExtension(_In_ TGA_EXTENSION* ext, TGA_FLAGS flags, TexMetadata const& metadata) noexcept
     {
         memset(ext, 0, sizeof(TGA_EXTENSION));
 
@@ -1293,7 +1293,7 @@ namespace
         ext->wVersionNumber = DIRECTX_TEX_VERSION;
         ext->bVersionLetter = ' ';
 
-        const bool sRGB = ((flags & TGA_FLAGS_FORCE_LINEAR) == 0) && ((flags & TGA_FLAGS_FORCE_SRGB) != 0 || IsSRGB(metadata.format));
+        bool const sRGB = ((flags & TGA_FLAGS_FORCE_LINEAR) == 0) && ((flags & TGA_FLAGS_FORCE_SRGB) != 0 || IsSRGB(metadata.format));
         if (sRGB)
         {
             ext->wGammaNumerator   = 22;
@@ -1329,7 +1329,7 @@ namespace
             auto pinfo = &info;
             if (!gmtime_s(pinfo, &now))
 #else
-            const tm* pinfo = gmtime(&now);
+            tm const* pinfo = gmtime(&now);
             if (pinfo)
 #endif
             {
@@ -1367,7 +1367,7 @@ namespace
 
         if (ext && ext->wSize == sizeof(TGA_EXTENSION) && ext->wGammaDenominator != 0)
         {
-            const auto gamma = static_cast<float>(ext->wGammaNumerator) / static_cast<float>(ext->wGammaDenominator);
+            auto const gamma = static_cast<float>(ext->wGammaNumerator) / static_cast<float>(ext->wGammaDenominator);
             if (fabsf(gamma - 2.2f) < GAMMA_EPSILON || fabsf(gamma - 2.4f) < GAMMA_EPSILON)
             {
                 sRGB = true;
@@ -1398,7 +1398,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Obtain metadata from TGA file in memory/on disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAMemory(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAMemory(uint8_t const* pSource,
     size_t                                                                      size,
     TGA_FLAGS                                                                   flags,
     TexMetadata&                                                                metadata) noexcept
@@ -1415,13 +1415,13 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAMemory(const uint8_t* 
     const TGA_EXTENSION* ext = nullptr;
     if (size >= sizeof(TGA_FOOTER))
     {
-        auto footer = reinterpret_cast<const TGA_FOOTER*>(static_cast<const uint8_t*>(pSource) + size - sizeof(TGA_FOOTER));
+        auto footer = reinterpret_cast<const TGA_FOOTER*>(static_cast<uint8_t const*>(pSource) + size - sizeof(TGA_FOOTER));
 
         if (memcmp(footer->Signature, g_Signature, sizeof(g_Signature)) == 0)
         {
             if (footer->dwExtensionOffset != 0 && ((footer->dwExtensionOffset + sizeof(TGA_EXTENSION)) <= size))
             {
-                ext = reinterpret_cast<const TGA_EXTENSION*>(static_cast<const uint8_t*>(pSource) + footer->dwExtensionOffset);
+                ext = reinterpret_cast<const TGA_EXTENSION*>(static_cast<uint8_t const*>(pSource) + footer->dwExtensionOffset);
                 metadata.SetAlphaMode(GetAlphaModeFromExtension(ext));
             }
         }
@@ -1435,7 +1435,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAMemory(const uint8_t* 
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAFile(const wchar_t* szFile, TGA_FLAGS flags, TexMetadata& metadata) noexcept
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAFile(wchar_t const* szFile, TGA_FLAGS flags, TexMetadata& metadata) noexcept
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -1460,7 +1460,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAFile(const wchar_t* sz
         return HRESULT_E_FILE_TOO_LARGE;
     }
 
-    const size_t len = fileInfo.EndOfFile.LowPart;
+    size_t const len = fileInfo.EndOfFile.LowPart;
 #else // !WIN32
     std::ifstream inFile(std::filesystem::path(szFile), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile)
@@ -1496,7 +1496,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAFile(const wchar_t* sz
         return HRESULT_FROM_WIN32(GetLastError());
     }
 
-    const auto headerLen = static_cast<size_t>(bytesRead);
+    auto const headerLen = static_cast<size_t>(bytesRead);
 #else
     inFile.read(reinterpret_cast<char*>(header), TGA_HEADER_LEN);
     if (!inFile)
@@ -1581,7 +1581,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAFile(const wchar_t* sz
 // Load a TGA file in memory
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::LoadFromTGAMemory(const uint8_t* pSource, size_t size, TGA_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
+DirectX::LoadFromTGAMemory(uint8_t const* pSource, size_t size, TGA_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
 {
     if (!pSource || size == 0)
         return E_INVALIDARG;
@@ -1602,23 +1602,23 @@ DirectX::LoadFromTGAMemory(const uint8_t* pSource, size_t size, TGA_FLAGS flags,
     uint8_t palette[256 * 4] = {};
     if (convFlags & CONV_FLAGS_PALETTED)
     {
-        const size_t remaining = size - offset;
+        size_t const remaining = size - offset;
         if (remaining == 0)
             return E_FAIL;
 
-        auto pColorMap = static_cast<const uint8_t*>(pSource) + offset;
+        auto pColorMap = static_cast<uint8_t const*>(pSource) + offset;
 
         _Analysis_assume_(size > TGA_HEADER_LEN);
-        hr = ReadPalette(static_cast<const uint8_t*>(pSource), pColorMap, remaining, flags, palette, paletteOffset);
+        hr = ReadPalette(static_cast<uint8_t const*>(pSource), pColorMap, remaining, flags, palette, paletteOffset);
         if (FAILED(hr))
             return hr;
     }
 
-    const size_t remaining = size - offset - paletteOffset;
+    size_t const remaining = size - offset - paletteOffset;
     if (remaining == 0)
         return HRESULT_E_HANDLE_EOF;
 
-    const void* pPixels = static_cast<const uint8_t*>(pSource) + offset + paletteOffset;
+    void const* pPixels = static_cast<uint8_t const*>(pSource) + offset + paletteOffset;
 
     hr = image.Initialize2D(mdata.format, mdata.width, mdata.height, 1, 1, CP_FLAGS_LIMIT_4GB);
     if (FAILED(hr))
@@ -1643,13 +1643,13 @@ DirectX::LoadFromTGAMemory(const uint8_t* pSource, size_t size, TGA_FLAGS flags,
     const TGA_EXTENSION* ext = nullptr;
     if (size >= sizeof(TGA_FOOTER))
     {
-        auto footer = reinterpret_cast<const TGA_FOOTER*>(static_cast<const uint8_t*>(pSource) + size - sizeof(TGA_FOOTER));
+        auto footer = reinterpret_cast<const TGA_FOOTER*>(static_cast<uint8_t const*>(pSource) + size - sizeof(TGA_FOOTER));
 
         if (memcmp(footer->Signature, g_Signature, sizeof(g_Signature)) == 0)
         {
             if (footer->dwExtensionOffset != 0 && ((footer->dwExtensionOffset + sizeof(TGA_EXTENSION)) <= size))
             {
-                ext = reinterpret_cast<const TGA_EXTENSION*>(static_cast<const uint8_t*>(pSource) + footer->dwExtensionOffset);
+                ext = reinterpret_cast<const TGA_EXTENSION*>(static_cast<uint8_t const*>(pSource) + footer->dwExtensionOffset);
             }
         }
     }
@@ -1678,7 +1678,7 @@ DirectX::LoadFromTGAMemory(const uint8_t* pSource, size_t size, TGA_FLAGS flags,
 //-------------------------------------------------------------------------------------
 // Load a TGA file from disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(wchar_t const* szFile,
     TGA_FLAGS                                                          flags,
     TexMetadata*                                                       metadata,
     ScratchImage&                                                      image) noexcept
@@ -1708,7 +1708,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
         return HRESULT_E_FILE_TOO_LARGE;
     }
 
-    const size_t len = fileInfo.EndOfFile.LowPart;
+    size_t const len = fileInfo.EndOfFile.LowPart;
 #else // !WIN32
     std::ifstream inFile(std::filesystem::path(szFile), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile)
@@ -1744,7 +1744,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
         return HRESULT_FROM_WIN32(GetLastError());
     }
 
-    const auto headerLen = static_cast<size_t>(bytesRead);
+    auto const headerLen = static_cast<size_t>(bytesRead);
 #else
     inFile.read(reinterpret_cast<char*>(header), TGA_HEADER_LEN);
     if (!inFile)
@@ -1764,7 +1764,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
         return HRESULT_E_INVALID_DATA;
 
     // Read the pixels
-    const auto remaining = len - offset;
+    auto const remaining = len - offset;
     if (remaining == 0)
         return E_FAIL;
 
@@ -1833,7 +1833,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
         case DXGI_FORMAT_R8G8B8A8_UNORM: {
             // TGA stores 32-bit data in BGRA form, need to swizzle to RGBA
             assert(image.GetImageCount() == 1);
-            const Image* img = image.GetImage(0, 0, 0);
+            Image const* img = image.GetImage(0, 0, 0);
             if (!img)
             {
                 image.Release();
@@ -1855,11 +1855,11 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
 
             for (size_t h = 0; h < img->height; ++h)
             {
-                auto sPtr = reinterpret_cast<const uint32_t*>(pPixels);
+                auto sPtr = reinterpret_cast<uint32_t const*>(pPixels);
 
                 for (size_t x = 0; x < img->width; ++x)
                 {
-                    const uint32_t alpha = ((*sPtr & 0xFF000000) >> 24);
+                    uint32_t const alpha = ((*sPtr & 0xFF000000) >> 24);
 
                     minalpha = std::min(minalpha, alpha);
                     maxalpha = std::max(maxalpha, alpha);
@@ -1894,7 +1894,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
 
         case DXGI_FORMAT_B8G8R8A8_UNORM: {
             assert(image.GetImageCount() == 1);
-            const Image* img = image.GetImage(0, 0, 0);
+            Image const* img = image.GetImage(0, 0, 0);
             if (!img)
             {
                 image.Release();
@@ -1905,22 +1905,22 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
             uint32_t minalpha = 255;
             uint32_t maxalpha = 0;
 
-            const uint8_t* pPixels = img->pixels;
+            uint8_t const* pPixels = img->pixels;
             if (!pPixels)
             {
                 image.Release();
                 return E_POINTER;
             }
 
-            const size_t rowPitch = img->rowPitch;
+            size_t const rowPitch = img->rowPitch;
 
             for (size_t h = 0; h < img->height; ++h)
             {
-                auto sPtr = reinterpret_cast<const uint32_t*>(pPixels);
+                auto sPtr = reinterpret_cast<uint32_t const*>(pPixels);
 
                 for (size_t x = 0; x < img->width; ++x)
                 {
-                    const uint32_t alpha = ((*sPtr & 0xFF000000) >> 24);
+                    uint32_t const alpha = ((*sPtr & 0xFF000000) >> 24);
 
                     minalpha = std::min(minalpha, alpha);
                     maxalpha = std::max(maxalpha, alpha);
@@ -1951,7 +1951,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
 
         case DXGI_FORMAT_B5G5R5A1_UNORM: {
             assert(image.GetImageCount() == 1);
-            const Image* img = image.GetImage(0, 0, 0);
+            Image const* img = image.GetImage(0, 0, 0);
             if (!img)
             {
                 image.Release();
@@ -1962,22 +1962,22 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
             uint32_t minalpha = 255;
             uint32_t maxalpha = 0;
 
-            const uint8_t* pPixels = img->pixels;
+            uint8_t const* pPixels = img->pixels;
             if (!pPixels)
             {
                 image.Release();
                 return E_POINTER;
             }
 
-            const size_t rowPitch = img->rowPitch;
+            size_t const rowPitch = img->rowPitch;
 
             for (size_t h = 0; h < img->height; ++h)
             {
-                auto sPtr = reinterpret_cast<const uint16_t*>(pPixels);
+                auto sPtr = reinterpret_cast<uint16_t const*>(pPixels);
 
                 for (size_t x = 0; x < img->width; ++x)
                 {
-                    const uint32_t alpha = (*sPtr & 0x8000) ? 255 : 0;
+                    uint32_t const alpha = (*sPtr & 0x8000) ? 255 : 0;
 
                     minalpha = std::min(minalpha, alpha);
                     maxalpha = std::max(maxalpha, alpha);
@@ -2166,10 +2166,10 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(const wchar_t* szFile,
 //-------------------------------------------------------------------------------------
 // Save a TGA file to memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToTGAMemory(const Image& image,
+_Use_decl_annotations_ HRESULT DirectX::SaveToTGAMemory(Image const& image,
     TGA_FLAGS                                                        flags,
     Blob&                                                            blob,
-    const TexMetadata*                                               metadata) noexcept
+    TexMetadata const*                                               metadata) noexcept
 {
     if ((flags & (TGA_FLAGS_FORCE_LINEAR | TGA_FLAGS_FORCE_SRGB)) != 0 && !metadata)
         return E_INVALIDARG;
@@ -2208,7 +2208,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToTGAMemory(const Image& image,
     memcpy(dPtr, &tga_header, TGA_HEADER_LEN);
     dPtr += TGA_HEADER_LEN;
 
-    const uint8_t* pPixels = image.pixels;
+    uint8_t const* pPixels = image.pixels;
     assert(pPixels);
 
     for (size_t y = 0; y < image.height; ++y)
@@ -2254,10 +2254,10 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToTGAMemory(const Image& image,
 //-------------------------------------------------------------------------------------
 // Save a TGA file to disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToTGAFile(const Image& image,
+_Use_decl_annotations_ HRESULT DirectX::SaveToTGAFile(Image const& image,
     TGA_FLAGS                                                      flags,
-    const wchar_t*                                                 szFile,
-    const TexMetadata*                                             metadata) noexcept
+    wchar_t const*                                                 szFile,
+    TexMetadata const*                                             metadata) noexcept
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -2323,7 +2323,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToTGAFile(const Image& image,
             return E_FAIL;
         }
 #else
-        outFile.write(reinterpret_cast<const char*>(blob.GetConstBufferPointer()), static_cast<std::streamsize>(blob.GetBufferSize()));
+        outFile.write(reinterpret_cast<char const*>(blob.GetConstBufferPointer()), static_cast<std::streamsize>(blob.GetBufferSize()));
 
         if (!outFile)
             return E_FAIL;
@@ -2356,7 +2356,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToTGAFile(const Image& image,
             return HRESULT_E_ARITHMETIC_OVERFLOW;
 
         // Write pixels
-        const uint8_t* pPixels = image.pixels;
+        uint8_t const* pPixels = image.pixels;
 
         for (size_t y = 0; y < image.height; ++y)
         {
@@ -2459,7 +2459,7 @@ namespace DirectX
 {
     HRESULT __cdecl GetMetadataFromTGAFile(_In_z_ const __wchar_t* szFile, _In_ TGA_FLAGS flags, _Out_ TexMetadata& metadata) noexcept
     {
-        return GetMetadataFromTGAFile(reinterpret_cast<const unsigned short*>(szFile), flags, metadata);
+        return GetMetadataFromTGAFile(reinterpret_cast<unsigned short const*>(szFile), flags, metadata);
     }
 
     HRESULT __cdecl LoadFromTGAFile(_In_z_ const __wchar_t* szFile,
@@ -2467,7 +2467,7 @@ namespace DirectX
         _Out_opt_ TexMetadata*                              metadata,
         _Out_ ScratchImage&                                 image) noexcept
     {
-        return LoadFromTGAFile(reinterpret_cast<const unsigned short*>(szFile), flags, metadata, image);
+        return LoadFromTGAFile(reinterpret_cast<unsigned short const*>(szFile), flags, metadata, image);
     }
 
     HRESULT __cdecl SaveToTGAFile(_In_ const Image& image,
@@ -2475,7 +2475,7 @@ namespace DirectX
         _In_z_ const __wchar_t*                     szFile,
         _In_opt_ const TexMetadata*                 metadata) noexcept
     {
-        return SaveToTGAFile(image, flags, reinterpret_cast<const unsigned short*>(szFile), metadata);
+        return SaveToTGAFile(image, flags, reinterpret_cast<unsigned short const*>(szFile), metadata);
     }
 } // namespace DirectX
 

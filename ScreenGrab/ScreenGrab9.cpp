@@ -225,11 +225,11 @@ namespace
             }
         }
 
-        auto_delete_file(const auto_delete_file&)            = delete;
-        auto_delete_file& operator=(const auto_delete_file&) = delete;
+        auto_delete_file(auto_delete_file const&)            = delete;
+        auto_delete_file& operator=(auto_delete_file const&) = delete;
 
-        auto_delete_file(const auto_delete_file&&)            = delete;
-        auto_delete_file& operator=(const auto_delete_file&&) = delete;
+        auto_delete_file(auto_delete_file const&&)            = delete;
+        auto_delete_file& operator=(auto_delete_file const&&) = delete;
 
         void clear() noexcept { m_handle = nullptr; }
 
@@ -240,7 +240,7 @@ namespace
     class auto_delete_file_wic
     {
     public:
-        auto_delete_file_wic(ComPtr<IWICStream>& hFile, const wchar_t* szFile) noexcept
+        auto_delete_file_wic(ComPtr<IWICStream>& hFile, wchar_t const* szFile) noexcept
             : m_filename(szFile),
               m_handle(hFile)
         {}
@@ -253,16 +253,16 @@ namespace
             }
         }
 
-        auto_delete_file_wic(const auto_delete_file_wic&)            = delete;
-        auto_delete_file_wic& operator=(const auto_delete_file_wic&) = delete;
+        auto_delete_file_wic(auto_delete_file_wic const&)            = delete;
+        auto_delete_file_wic& operator=(auto_delete_file_wic const&) = delete;
 
-        auto_delete_file_wic(const auto_delete_file_wic&&)            = delete;
-        auto_delete_file_wic& operator=(const auto_delete_file_wic&&) = delete;
+        auto_delete_file_wic(auto_delete_file_wic const&&)            = delete;
+        auto_delete_file_wic& operator=(auto_delete_file_wic const&&) = delete;
 
         void clear() noexcept { m_filename = nullptr; }
 
     private:
-        const wchar_t*      m_filename;
+        wchar_t const*      m_filename;
         ComPtr<IWICStream>& m_handle;
     };
 
@@ -445,7 +445,7 @@ namespace
         }
         else
         {
-            const size_t bpp = BitsPerPixel(fmt);
+            size_t const bpp = BitsPerPixel(fmt);
             if (!bpp)
                 return E_INVALIDARG;
 
@@ -513,7 +513,7 @@ namespace
 } // anonymous namespace
 
 //--------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(LPDIRECT3DSURFACE9 pSource, const wchar_t* fileName) noexcept
+_Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(LPDIRECT3DSURFACE9 pSource, wchar_t const* fileName) noexcept
 {
     if (!pSource || !fileName)
         return E_INVALIDARG;
@@ -678,7 +678,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(LPDIRECT3DSURFACE9 
     if (FAILED(hr))
         return hr;
 
-    auto sptr = static_cast<const uint8_t*>(lockedRect.pBits);
+    auto sptr = static_cast<uint8_t const*>(lockedRect.pBits);
     if (!sptr)
     {
         pSource->UnlockRect();
@@ -687,7 +687,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(LPDIRECT3DSURFACE9 
 
     uint8_t* dptr = pixels.get();
 
-    const size_t msize = std::min<size_t>(rowPitch, static_cast<size_t>(lockedRect.Pitch));
+    size_t const msize = std::min<size_t>(rowPitch, static_cast<size_t>(lockedRect.Pitch));
     for (size_t h = 0; h < rowCount; ++h)
     {
         memcpy_s(dptr, rowPitch, sptr, msize);
@@ -719,7 +719,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveDDSTextureToFile(LPDIRECT3DSURFACE9 
 //--------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::SaveWICTextureToFile(LPDIRECT3DSURFACE9 pSource,
     REFGUID                                                                     guidContainerFormat,
-    const wchar_t*                                                              fileName,
+    wchar_t const*                                                              fileName,
     const GUID*                                                                 targetFormat,
     std::function<void(IPropertyBag2*)>                                         setCustomProps)
 {
@@ -907,7 +907,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveWICTextureToFile(LPDIRECT3DSURFACE9 
     if (FAILED(hr))
         return hr;
 
-    const uint64_t imageSize = uint64_t(lockedRect.Pitch) * uint64_t(desc.Height);
+    uint64_t const imageSize = uint64_t(lockedRect.Pitch) * uint64_t(desc.Height);
     if (imageSize > UINT32_MAX)
     {
         pSource->UnlockRect();

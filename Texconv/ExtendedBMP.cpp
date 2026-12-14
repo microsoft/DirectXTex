@@ -126,7 +126,7 @@ namespace
         if (size < filehdr->bfOffBits)
             return E_FAIL;
 
-        auto header = reinterpret_cast<const BITMAPINFOHEADER*>(reinterpret_cast<const uint8_t*>(pSource) + sizeof(BITMAPFILEHEADER));
+        auto header = reinterpret_cast<const BITMAPINFOHEADER*>(reinterpret_cast<uint8_t const*>(pSource) + sizeof(BITMAPFILEHEADER));
         if (header->biSize != sizeof(BITMAPINFOHEADER))
             return E_FAIL;
 
@@ -158,14 +158,14 @@ namespace
         if (header->biSizeImage != image.GetPixelsSize())
             return E_UNEXPECTED;
 
-        const size_t remaining = size - filehdr->bfOffBits;
+        size_t const remaining = size - filehdr->bfOffBits;
         if (!remaining)
             return E_FAIL;
 
         if (remaining < image.GetPixelsSize())
             return E_UNEXPECTED;
 
-        auto pixels = reinterpret_cast<const uint8_t*>(pSource) + filehdr->bfOffBits;
+        auto pixels = reinterpret_cast<uint8_t const*>(pSource) + filehdr->bfOffBits;
 
         memcpy(image.GetPixels(), pixels, image.GetPixelsSize());
 

@@ -32,8 +32,8 @@ namespace
 {
     HRESULT Capture(_In_ ID3D11DeviceContext* pContext,
         _In_ ID3D11Resource*                  pSource,
-        const TexMetadata&                    metadata,
-        const ScratchImage&                   result) noexcept
+        TexMetadata const&                    metadata,
+        ScratchImage const&                   result) noexcept
     {
         if (!pContext || !pSource || !result.GetPixels())
             return E_POINTER;
@@ -82,14 +82,14 @@ namespace
                 if (FAILED(hr))
                     return hr;
 
-                auto pslice = static_cast<const uint8_t*>(mapped.pData);
+                auto pslice = static_cast<uint8_t const*>(mapped.pData);
                 if (!pslice)
                 {
                     pContext->Unmap(pSource, dindex);
                     return E_POINTER;
                 }
 
-                const size_t lines = ComputeScanlines(metadata.format, height);
+                size_t const lines = ComputeScanlines(metadata.format, height);
                 if (!lines)
                 {
                     pContext->Unmap(pSource, dindex);
@@ -98,7 +98,7 @@ namespace
 
                 for (size_t slice = 0; slice < depth; ++slice)
                 {
-                    const Image* img = result.GetImage(level, 0, slice);
+                    Image const* img = result.GetImage(level, 0, slice);
                     if (!img)
                     {
                         pContext->Unmap(pSource, dindex);
@@ -111,11 +111,11 @@ namespace
                         return E_POINTER;
                     }
 
-                    const uint8_t* sptr = pslice;
+                    uint8_t const* sptr = pslice;
                     uint8_t*       dptr = img->pixels;
                     for (size_t h = 0; h < lines; ++h)
                     {
-                        const size_t msize = std::min<size_t>(img->rowPitch, mapped.RowPitch);
+                        size_t const msize = std::min<size_t>(img->rowPitch, mapped.RowPitch);
                         memcpy(dptr, sptr, msize);
                         sptr += mapped.RowPitch;
                         dptr += img->rowPitch;
@@ -151,7 +151,7 @@ namespace
                     if (FAILED(hr))
                         return hr;
 
-                    const Image* img = result.GetImage(level, item, 0);
+                    Image const* img = result.GetImage(level, item, 0);
                     if (!img)
                     {
                         pContext->Unmap(pSource, dindex);
@@ -164,18 +164,18 @@ namespace
                         return E_POINTER;
                     }
 
-                    const size_t lines = ComputeScanlines(metadata.format, height);
+                    size_t const lines = ComputeScanlines(metadata.format, height);
                     if (!lines)
                     {
                         pContext->Unmap(pSource, dindex);
                         return E_UNEXPECTED;
                     }
 
-                    const size_t msize = (metadata.dimension == TEX_DIMENSION_TEXTURE2D) ?
+                    size_t const msize = (metadata.dimension == TEX_DIMENSION_TEXTURE2D) ?
                                              std::min<size_t>(img->rowPitch, mapped.RowPitch) :
                                              img->rowPitch;
 
-                    auto     sptr = static_cast<const uint8_t*>(mapped.pData);
+                    auto     sptr = static_cast<uint8_t const*>(mapped.pData);
                     uint8_t* dptr = img->pixels;
                     for (size_t h = 0; h < lines; ++h)
                     {
@@ -203,7 +203,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Determine if given texture metadata is supported on the given device
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D11Device* pDevice, const TexMetadata& metadata) noexcept
+_Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D11Device* pDevice, TexMetadata const& metadata) noexcept
 {
     if (!pDevice)
         return false;
@@ -216,8 +216,8 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D11Device* pDevice, c
     if (!IsValid(fmt))
         return false;
 
-    const size_t iWidth  = metadata.width;
-    const size_t iHeight = metadata.height;
+    size_t const iWidth  = metadata.width;
+    size_t const iHeight = metadata.height;
 
     switch (static_cast<int>(fmt))
     {
@@ -290,8 +290,8 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D11Device* pDevice, c
         return false;
 
     // Validate array size, dimension, and width/height
-    const size_t arraySize = metadata.arraySize;
-    const size_t iDepth    = metadata.depth;
+    size_t const arraySize = metadata.arraySize;
+    size_t const iDepth    = metadata.depth;
 
     // Most cases are known apriori based on feature level, but we use this for robustness to handle the few optional cases
     UINT    formatSupport = 0;
@@ -425,9 +425,9 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D11Device* pDevice, c
 // Create a texture resource
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateTexture(ID3D11Device* pDevice,
-    const Image*                                                    srcImages,
+    Image const*                                                    srcImages,
     size_t                                                          nimages,
-    const TexMetadata&                                              metadata,
+    TexMetadata const&                                              metadata,
     ID3D11Resource**                                                ppResource) noexcept
 {
     return CreateTextureEx(pDevice,
@@ -443,9 +443,9 @@ _Use_decl_annotations_ HRESULT DirectX::CreateTexture(ID3D11Device* pDevice,
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
-    const Image*                                                      srcImages,
+    Image const*                                                      srcImages,
     size_t                                                            nimages,
-    const TexMetadata&                                                metadata,
+    TexMetadata const&                                                metadata,
     D3D11_USAGE                                                       usage,
     unsigned int                                                      bindFlags,
     unsigned int                                                      cpuAccessFlags,
@@ -488,11 +488,11 @@ _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
         size_t idx = 0;
         for (size_t level = 0; level < metadata.mipLevels; ++level)
         {
-            const size_t index = metadata.ComputeIndex(level, 0, 0);
+            size_t const index = metadata.ComputeIndex(level, 0, 0);
             if (index >= nimages)
                 return E_FAIL;
 
-            const Image& img = srcImages[index];
+            Image const& img = srcImages[index];
 
             if (img.format != metadata.format)
                 return E_FAIL;
@@ -503,14 +503,14 @@ _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
             // Verify pixels in image 1 .. (depth-1) are exactly image->slicePitch apart
             // For 3D textures, this relies on all slices of the same miplevel being continous in memory
             // (this is how ScratchImage lays them out), which is why we just give the 0th slice to Direct3D 11
-            const uint8_t* pSlice = img.pixels + img.slicePitch;
+            uint8_t const* pSlice = img.pixels + img.slicePitch;
             for (size_t slice = 1; slice < depth; ++slice)
             {
-                const size_t tindex = metadata.ComputeIndex(level, 0, slice);
+                size_t const tindex = metadata.ComputeIndex(level, 0, slice);
                 if (tindex >= nimages)
                     return E_FAIL;
 
-                const Image& timg = srcImages[tindex];
+                Image const& timg = srcImages[tindex];
 
                 if (!timg.pixels)
                     return E_POINTER;
@@ -541,11 +541,11 @@ _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
         {
             for (size_t level = 0; level < metadata.mipLevels; ++level)
             {
-                const size_t index = metadata.ComputeIndex(level, item, 0);
+                size_t const index = metadata.ComputeIndex(level, item, 0);
                 if (index >= nimages)
                     return E_FAIL;
 
-                const Image& img = srcImages[index];
+                Image const& img = srcImages[index];
 
                 if (img.format != metadata.format)
                     return E_FAIL;
@@ -640,9 +640,9 @@ _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D11Device* pDevice,
 // Create a shader resource view and associated texture
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateShaderResourceView(ID3D11Device* pDevice,
-    const Image*                                                               srcImages,
+    Image const*                                                               srcImages,
     size_t                                                                     nimages,
-    const TexMetadata&                                                         metadata,
+    TexMetadata const&                                                         metadata,
     ID3D11ShaderResourceView**                                                 ppSRV) noexcept
 {
     return CreateShaderResourceViewEx(pDevice,
@@ -658,9 +658,9 @@ _Use_decl_annotations_ HRESULT DirectX::CreateShaderResourceView(ID3D11Device* p
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateShaderResourceViewEx(ID3D11Device* pDevice,
-    const Image*                                                                 srcImages,
+    Image const*                                                                 srcImages,
     size_t                                                                       nimages,
-    const TexMetadata&                                                           metadata,
+    TexMetadata const&                                                           metadata,
     D3D11_USAGE                                                                  usage,
     unsigned int                                                                 bindFlags,
     unsigned int                                                                 cpuAccessFlags,

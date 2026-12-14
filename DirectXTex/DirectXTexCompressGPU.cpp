@@ -33,7 +33,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // Converts to R8G8B8A8_UNORM or R8G8B8A8_UNORM_SRGB doing any conversion logic needed
     //-------------------------------------------------------------------------------------
-    HRESULT ConvertToRGBA32(const Image& srcImage, ScratchImage& image, bool srgb, TEX_FILTER_FLAGS filter) noexcept
+    HRESULT ConvertToRGBA32(Image const& srcImage, ScratchImage& image, bool srgb, TEX_FILTER_FLAGS filter) noexcept
     {
         if (!srcImage.pixels)
             return E_POINTER;
@@ -44,7 +44,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* img = image.GetImage(0, 0, 0);
+        Image const* img = image.GetImage(0, 0, 0);
         if (!img)
         {
             image.Release();
@@ -65,7 +65,7 @@ namespace
             return E_OUTOFMEMORY;
         }
 
-        const uint8_t* pSrc = srcImage.pixels;
+        uint8_t const* pSrc = srcImage.pixels;
         for (size_t h = 0; h < srcImage.height; ++h)
         {
             if (!LoadScanline(scanline.get(), srcImage.width, pSrc, srcImage.rowPitch, srcImage.format))
@@ -92,7 +92,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // Converts to DXGI_FORMAT_R32G32B32A32_FLOAT doing any conversion logic needed
     //-------------------------------------------------------------------------------------
-    HRESULT ConvertToRGBAF32(const Image& srcImage, ScratchImage& image, TEX_FILTER_FLAGS filter) noexcept
+    HRESULT ConvertToRGBAF32(Image const& srcImage, ScratchImage& image, TEX_FILTER_FLAGS filter) noexcept
     {
         if (!srcImage.pixels)
             return E_POINTER;
@@ -101,7 +101,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* img = image.GetImage(0, 0, 0);
+        Image const* img = image.GetImage(0, 0, 0);
         if (!img)
         {
             image.Release();
@@ -115,7 +115,7 @@ namespace
             return E_POINTER;
         }
 
-        const uint8_t* pSrc = srcImage.pixels;
+        uint8_t const* pSrc = srcImage.pixels;
         for (size_t h = 0; h < srcImage.height; ++h)
         {
             if (!LoadScanline(reinterpret_cast<XMVECTOR*>(pDest), srcImage.width, pSrc, srcImage.rowPitch, srcImage.format))
@@ -136,7 +136,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // Compress using GPU, converting to the proper input format for the shader if needed
     //-------------------------------------------------------------------------------------
-    inline HRESULT GPUCompress(_In_ GPUCompressBC* gpubc, const Image& srcImage, const Image& destImage, TEX_COMPRESS_FLAGS compress)
+    inline HRESULT GPUCompress(_In_ GPUCompressBC* gpubc, Image const& srcImage, Image const& destImage, TEX_COMPRESS_FLAGS compress)
     {
         if (!gpubc)
             return E_POINTER;
@@ -161,7 +161,7 @@ namespace
             ScratchImage image;
             HRESULT      hr = E_UNEXPECTED;
 
-            const auto srgb = GetSRGBFlags(compress);
+            auto const srgb = GetSRGBFlags(compress);
 
             switch (tformat)
             {
@@ -177,7 +177,7 @@ namespace
             if (FAILED(hr))
                 return hr;
 
-            const Image* img = image.GetImage(0, 0, 0);
+            Image const* img = image.GetImage(0, 0, 0);
             if (!img)
                 return E_POINTER;
 
@@ -194,7 +194,7 @@ namespace
 // Compression
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::Compress(ID3D11Device* pDevice,
-    const Image&                                               srcImage,
+    Image const&                                               srcImage,
     DXGI_FORMAT                                                format,
     TEX_COMPRESS_FLAGS                                         compress,
     float                                                      alphaWeight,
@@ -208,9 +208,9 @@ _Use_decl_annotations_ HRESULT DirectX::Compress(ID3D11Device* pDevice,
 }
 
 _Use_decl_annotations_ HRESULT DirectX::Compress(ID3D11Device* pDevice,
-    const Image*                                               srcImages,
+    Image const*                                               srcImages,
     size_t                                                     nimages,
-    const TexMetadata&                                         metadata,
+    TexMetadata const&                                         metadata,
     DXGI_FORMAT                                                format,
     TEX_COMPRESS_FLAGS                                         compress,
     float                                                      alphaWeight,
@@ -224,9 +224,9 @@ _Use_decl_annotations_ HRESULT DirectX::Compress(ID3D11Device* pDevice,
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
-    const Image&                                                 srcImage,
+    Image const&                                                 srcImage,
     DXGI_FORMAT                                                  format,
-    const CompressOptions&                                       options,
+    CompressOptions const&                                       options,
     ScratchImage&                                                image,
     std::function<bool __cdecl(size_t, size_t)>                  statusCallback)
 {
@@ -257,7 +257,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
     if (FAILED(hr))
         return hr;
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -294,11 +294,11 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
-    const Image*                                                 srcImages,
+    Image const*                                                 srcImages,
     size_t                                                       nimages,
-    const TexMetadata&                                           metadata,
+    TexMetadata const&                                           metadata,
     DXGI_FORMAT                                                  format,
-    const CompressOptions&                                       options,
+    CompressOptions const&                                       options,
     ScratchImage&                                                cImages,
     std::function<bool __cdecl(size_t, size_t)>                  statusCallback)
 {
@@ -335,7 +335,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
         return E_FAIL;
     }
 
-    const Image* dest = cImages.GetImages();
+    Image const* dest = cImages.GetImages();
     if (!dest)
     {
         cImages.Release();
@@ -371,7 +371,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
 
             for (size_t item = 0; item < metadata.arraySize; ++item)
             {
-                const size_t index = metadata.ComputeIndex(level, item, 0);
+                size_t const index = metadata.ComputeIndex(level, item, 0);
                 if (index >= nimages)
                 {
                     cImages.Release();
@@ -380,7 +380,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
 
                 assert(dest[index].format == format);
 
-                const Image& src = srcImages[index];
+                Image const& src = srcImages[index];
 
                 if (src.width != dest[index].width || src.height != dest[index].height)
                 {
@@ -431,7 +431,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
 
             for (size_t slice = 0; slice < d; ++slice)
             {
-                const size_t index = metadata.ComputeIndex(level, 0, slice);
+                size_t const index = metadata.ComputeIndex(level, 0, slice);
                 if (index >= nimages)
                 {
                     cImages.Release();
@@ -440,7 +440,7 @@ _Use_decl_annotations_ HRESULT DirectX::CompressEx(ID3D11Device* pDevice,
 
                 assert(dest[index].format == format);
 
-                const Image& src = srcImages[index];
+                Image const& src = srcImages[index];
 
                 if (src.width != dest[index].width || src.height != dest[index].height)
                 {

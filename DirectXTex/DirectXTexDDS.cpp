@@ -58,7 +58,7 @@ namespace
         DDS_PIXELFORMAT ddpf;
     };
 
-    const LegacyDDS g_LegacyDDSMap[] = {
+    LegacyDDS const g_LegacyDDSMap[] = {
         // clang-format off
         { DXGI_FORMAT_BC1_UNORM,          CONV_FLAGS_NONE,      DDSPF_DXT1 }, // D3DFMT_DXT1
         { DXGI_FORMAT_BC2_UNORM,          CONV_FLAGS_NONE,      DDSPF_DXT3 }, // D3DFMT_DXT3
@@ -198,7 +198,7 @@ namespace
             // Handle some DDS files where the DDPF_PIXELFORMAT is mostly zero
             for (index = 0; index < MAP_SIZE; ++index)
             {
-                const LegacyDDS* entry = &g_LegacyDDSMap[index];
+                LegacyDDS const* entry = &g_LegacyDDSMap[index];
 
                 if (entry->ddpf.flags & DDS_FOURCC)
                 {
@@ -211,7 +211,7 @@ namespace
         {
             for (index = 0; index < MAP_SIZE; ++index)
             {
-                const LegacyDDS* entry = &g_LegacyDDSMap[index];
+                LegacyDDS const* entry = &g_LegacyDDSMap[index];
 
                 if ((ddpfFlags & DDS_FOURCC) && (entry->ddpf.flags & DDS_FOURCC))
                 {
@@ -331,13 +331,13 @@ namespace
         }
 
         // DDS files always start with the same magic number ("DDS ")
-        const auto dwMagicNumber = *static_cast<const uint32_t*>(pSource);
+        auto const dwMagicNumber = *static_cast<uint32_t const*>(pSource);
         if (dwMagicNumber != DDS_MAGIC)
         {
             return E_FAIL;
         }
 
-        auto pHeader = reinterpret_cast<const DDS_HEADER*>(static_cast<const uint8_t*>(pSource) + sizeof(uint32_t));
+        auto pHeader = reinterpret_cast<const DDS_HEADER*>(static_cast<uint8_t const*>(pSource) + sizeof(uint32_t));
 
         // Verify header to validate DDS file
         if (flags & DDS_FLAGS_PERMISSIVE)
@@ -388,7 +388,7 @@ namespace
                 return E_FAIL;
             }
 
-            auto d3d10ext = reinterpret_cast<const DDS_HEADER_DXT10*>(static_cast<const uint8_t*>(pSource) + DDS_MIN_HEADER_SIZE);
+            auto d3d10ext = reinterpret_cast<const DDS_HEADER_DXT10*>(static_cast<uint8_t const*>(pSource) + DDS_MIN_HEADER_SIZE);
             convFlags |= CONV_FLAGS_DX10;
 
             metadata.arraySize = d3d10ext->arraySize;
@@ -700,7 +700,7 @@ namespace
 // Encodes DDS file header (magic value, header, optional DX10 extended header)
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::EncodeDDSHeader(const TexMetadata& metadata, DDS_FLAGS flags, uint8_t* pDestination, size_t maxsize, size_t& required) noexcept
+DirectX::EncodeDDSHeader(TexMetadata const& metadata, DDS_FLAGS flags, uint8_t* pDestination, size_t maxsize, size_t& required) noexcept
 {
     if (!IsValid(metadata.format))
         return E_INVALIDARG;
@@ -1116,7 +1116,7 @@ namespace
             // D3DFMT_R8G8B8 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 3 && outSize >= 4)
             {
-                const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                 uint32_t* __restrict dPtr      = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 2)) && (ocount < (outSize - 3))); icount += 3, ocount += 4)
@@ -1140,12 +1140,12 @@ namespace
                 // D3DFMT_R3G3B2 -> DXGI_FORMAT_R8G8B8A8_UNORM
                 if (inSize >= 1 && outSize >= 4)
                 {
-                    const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                    uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                     uint32_t* __restrict dPtr      = static_cast<uint32_t*>(pDestination);
 
                     for (size_t ocount = 0, icount = 0; ((icount < inSize) && (ocount < (outSize - 3))); ++icount, ocount += 4)
                     {
-                        const uint8_t t = *(sPtr++);
+                        uint8_t const t = *(sPtr++);
 
                         uint32_t t1 = uint32_t((t & 0xe0) | ((t & 0xe0) >> 3) | ((t & 0xc0) >> 6));
                         uint32_t t2 = uint32_t(((t & 0x1c) << 11) | ((t & 0x1c) << 8) | ((t & 0x18) << 5));
@@ -1161,12 +1161,12 @@ namespace
                 // D3DFMT_R3G3B2 -> DXGI_FORMAT_B5G6R5_UNORM
                 if (inSize >= 1 && outSize >= 2)
                 {
-                    const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                    uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                     uint16_t* __restrict dPtr      = static_cast<uint16_t*>(pDestination);
 
                     for (size_t ocount = 0, icount = 0; ((icount < inSize) && (ocount < (outSize - 1))); ++icount, ocount += 2)
                     {
-                        const unsigned t = *(sPtr++);
+                        unsigned const t = *(sPtr++);
 
                         unsigned t1 = ((t & 0xe0u) << 8) | ((t & 0xc0u) << 5);
                         unsigned t2 = ((t & 0x1cu) << 6) | ((t & 0x1cu) << 3);
@@ -1188,12 +1188,12 @@ namespace
             // D3DFMT_A8R3G3B2 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 2 && outSize >= 4)
             {
-                const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                 uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
                 {
-                    const uint16_t t = *(sPtr++);
+                    uint16_t const t = *(sPtr++);
 
                     uint32_t t1 = uint32_t((t & 0x00e0) | ((t & 0x00e0) >> 3) | ((t & 0x00c0) >> 6));
                     uint32_t t2 = uint32_t(((t & 0x001c) << 11) | ((t & 0x001c) << 8) | ((t & 0x0018) << 5));
@@ -1213,7 +1213,7 @@ namespace
             // D3DFMT_P8 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 1 && outSize >= 4)
             {
-                const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                 uint32_t* __restrict dPtr      = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < inSize) && (ocount < (outSize - 3))); ++icount, ocount += 4)
@@ -1233,12 +1233,12 @@ namespace
             // D3DFMT_A8P8 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 2 && outSize >= 4)
             {
-                const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                 uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
                 {
-                    const uint16_t t = *(sPtr++);
+                    uint16_t const t = *(sPtr++);
 
                     uint32_t t1 = pal8[t & 0xff];
                     uint32_t ta = (tflags & TEXP_SCANLINE_SETALPHA) ? 0xff000000 : uint32_t((t & 0xff00) << 16);
@@ -1256,12 +1256,12 @@ namespace
                 // D3DFMT_A4L4 -> DXGI_FORMAT_B4G4R4A4_UNORM
                 if (inSize >= 1 && outSize >= 2)
                 {
-                    const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                    uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                     uint16_t* __restrict dPtr      = static_cast<uint16_t*>(pDestination);
 
                     for (size_t ocount = 0, icount = 0; ((icount < inSize) && (ocount < (outSize - 1))); ++icount, ocount += 2)
                     {
-                        const unsigned t = *(sPtr++);
+                        unsigned const t = *(sPtr++);
 
                         unsigned t1 = (t & 0x0fu);
                         unsigned ta = (tflags & TEXP_SCANLINE_SETALPHA) ? 0xf000u : ((t & 0xf0u) << 8);
@@ -1276,12 +1276,12 @@ namespace
                 // D3DFMT_A4L4 -> DXGI_FORMAT_R8G8B8A8_UNORM
                 if (inSize >= 1 && outSize >= 4)
                 {
-                    const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                    uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                     uint32_t* __restrict dPtr      = static_cast<uint32_t*>(pDestination);
 
                     for (size_t ocount = 0, icount = 0; ((icount < inSize) && (ocount < (outSize - 3))); ++icount, ocount += 4)
                     {
-                        const uint8_t t = *(sPtr++);
+                        uint8_t const t = *(sPtr++);
 
                         uint32_t t1 = uint32_t(((t & 0x0f) << 4) | (t & 0x0f));
                         uint32_t ta = (tflags & TEXP_SCANLINE_SETALPHA) ? 0xff000000 : uint32_t(((t & 0xf0) << 24) | ((t & 0xf0) << 20));
@@ -1302,12 +1302,12 @@ namespace
             // D3DFMT_A4R4G4B4 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 2 && outSize >= 4)
             {
-                const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                 uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
                 {
-                    const uint32_t t = *(sPtr++);
+                    uint32_t const t = *(sPtr++);
 
                     uint32_t t1 = uint32_t((t & 0x0f00) >> 4) | ((t & 0x0f00) >> 8);
                     uint32_t t2 = uint32_t((t & 0x00f0) << 8) | ((t & 0x00f0) << 4);
@@ -1327,7 +1327,7 @@ namespace
             // D3DFMT_L8 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 1 && outSize >= 4)
             {
-                const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+                uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
                 uint32_t* __restrict dPtr      = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < inSize) && (ocount < (outSize - 3))); ++icount, ocount += 4)
@@ -1349,12 +1349,12 @@ namespace
             // D3DFMT_L16 -> DXGI_FORMAT_R16G16B16A16_UNORM
             if (inSize >= 2 && outSize >= 8)
             {
-                const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                 uint64_t* __restrict dPtr       = static_cast<uint64_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 7))); icount += 2, ocount += 8)
                 {
-                    const uint16_t t = *(sPtr++);
+                    uint16_t const t = *(sPtr++);
 
                     uint64_t t1 = t;
                     uint64_t t2 = (t1 << 16);
@@ -1373,12 +1373,12 @@ namespace
             // D3DFMT_A8L8 -> DXGI_FORMAT_R8G8B8A8_UNORM
             if (inSize >= 2 && outSize >= 4)
             {
-                const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                 uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
                 {
-                    const uint16_t t = *(sPtr++);
+                    uint16_t const t = *(sPtr++);
 
                     uint32_t t1 = uint32_t(t & 0xff);
                     uint32_t t2 = uint32_t(t1 << 8);
@@ -1398,12 +1398,12 @@ namespace
             // D3DFMT_L6V5U5 -> DXGI_FORMAT_R8G8B8A8_UNORM (LUVA)
             if (inSize >= 2 && outSize >= 4)
             {
-                const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                 uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
                 {
-                    const uint16_t t = *(sPtr++);
+                    uint16_t const t = *(sPtr++);
 
                     // Converts unsigned 6-bit/signed 5-bit/signed 5-bit bump luminance to 8:8:8:8 unsigned
                     uint32_t t1 = ((t & 0xFC00) >> 8) | ((t & 0xC000) >> 14);
@@ -1445,12 +1445,12 @@ namespace
             // D3DFMT_X8L8V8U8 -> DXGI_FORMAT_R8G8B8A8_UNORM (LUVA)
             if (inSize >= 4 && outSize >= 4)
             {
-                auto sPtr = static_cast<const uint32_t*>(pSource);
+                auto sPtr = static_cast<uint32_t const*>(pSource);
                 auto dPtr = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 3)) && (ocount < (outSize - 3))); icount += 4, ocount += 4)
                 {
-                    const uint32_t t = *(sPtr++);
+                    uint32_t const t = *(sPtr++);
 
                     // Converts 8-bit unsigned / 8-bit signed / 8-bit signed to 8:8:8:8 unsigned
                     uint32_t      t1 = (t >> 16) & 0xff;
@@ -1474,12 +1474,12 @@ namespace
             // D3DFMT_A2W10V10U10 -> DXGI_FORMAT_R10G10B10A2_UNORM (UVWA)
             if (inSize >= 4 && outSize >= 4)
             {
-                auto sPtr = static_cast<const uint32_t*>(pSource);
+                auto sPtr = static_cast<uint32_t const*>(pSource);
                 auto dPtr = static_cast<uint32_t*>(pDestination);
 
                 for (size_t ocount = 0, icount = 0; ((icount < (inSize - 3)) && (ocount < (outSize - 3))); icount += 4, ocount += 4)
                 {
-                    const uint32_t t = *(sPtr++);
+                    uint32_t const t = *(sPtr++);
 
                     // Converts 2-bit unsigned / 10-bit signed / 10-bit signed / 10-bit signed to 2:10:10:10 unsigned
                     constexpr int m = 1U << 9;
@@ -1552,7 +1552,7 @@ namespace
             return E_OUTOFMEMORY;
         }
 
-        if (!SetupImageArray(const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(pPixels)),
+        if (!SetupImageArray(const_cast<uint8_t*>(reinterpret_cast<uint8_t const*>(pPixels)),
                 pixelSize,
                 metadata,
                 cpFlags,
@@ -1567,7 +1567,7 @@ namespace
             return E_FAIL;
         }
 
-        const Image* images = image.GetImages();
+        Image const* images = image.GetImages();
         if (!images)
         {
             return E_FAIL;
@@ -1594,9 +1594,9 @@ namespace
                         return E_FAIL;
 
                     size_t       dpitch = images[index].rowPitch;
-                    const size_t spitch = timages[index].rowPitch;
+                    size_t const spitch = timages[index].rowPitch;
 
-                    const uint8_t* pSrc = timages[index].pixels;
+                    uint8_t const* pSrc = timages[index].pixels;
                     if (!pSrc)
                         return E_POINTER;
 
@@ -1624,11 +1624,11 @@ namespace
                     }
                     else if (IsPlanar(metadata.format))
                     {
-                        const size_t count = ComputeScanlines(metadata.format, images[index].height);
+                        size_t const count = ComputeScanlines(metadata.format, images[index].height);
                         if (!count)
                             return E_UNEXPECTED;
 
-                        const size_t csize = std::min<size_t>(dpitch, spitch);
+                        size_t const csize = std::min<size_t>(dpitch, spitch);
                         for (size_t h = 0; h < count; ++h)
                         {
                             memcpy(pDest, pSrc, csize);
@@ -1711,9 +1711,9 @@ namespace
                         return E_FAIL;
 
                     size_t       dpitch = images[index].rowPitch;
-                    const size_t spitch = timages[index].rowPitch;
+                    size_t const spitch = timages[index].rowPitch;
 
-                    const uint8_t* pSrc = timages[index].pixels;
+                    uint8_t const* pSrc = timages[index].pixels;
                     if (!pSrc)
                         return E_POINTER;
 
@@ -1817,11 +1817,11 @@ namespace
         if (!image.GetPixels())
             return E_FAIL;
 
-        const Image* images = image.GetImages();
+        Image const* images = image.GetImages();
         if (!images)
             return E_FAIL;
 
-        const TexMetadata& metadata = image.GetMetadata();
+        TexMetadata const& metadata = image.GetMetadata();
 
         if (IsPlanar(metadata.format))
             return HRESULT_E_NOT_SUPPORTED;
@@ -1832,7 +1832,7 @@ namespace
 
         for (size_t i = 0; i < image.GetImageCount(); ++i)
         {
-            const Image* img     = &images[i];
+            Image const* img     = &images[i];
             uint8_t*     pPixels = img->pixels;
             if (!pPixels)
                 return E_POINTER;
@@ -1874,7 +1874,7 @@ namespace
 // Obtain metadata from DDS file in memory/on disk
 //-------------------------------------------------------------------------------------
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSMemory(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSMemory(uint8_t const* pSource,
     size_t                                                                      size,
     DDS_FLAGS                                                                   flags,
     TexMetadata&                                                                metadata) noexcept
@@ -1882,7 +1882,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSMemory(const uint8_t* 
     return GetMetadataFromDDSMemoryEx(pSource, size, flags, metadata, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSMemoryEx(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSMemoryEx(uint8_t const* pSource,
     size_t                                                                        size,
     DDS_FLAGS                                                                     flags,
     TexMetadata&                                                                  metadata,
@@ -1895,12 +1895,12 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSMemoryEx(const uint8_t
     return DecodeDDSHeader(pSource, size, flags, metadata, ddPixelFormat, convFlags);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFile(const wchar_t* szFile, DDS_FLAGS flags, TexMetadata& metadata) noexcept
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFile(wchar_t const* szFile, DDS_FLAGS flags, TexMetadata& metadata) noexcept
 {
     return GetMetadataFromDDSFileEx(szFile, flags, metadata, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFileEx(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFileEx(wchar_t const* szFile,
     DDS_FLAGS                                                                   flags,
     TexMetadata&                                                                metadata,
     DDSMetaData*                                                                ddPixelFormat) noexcept
@@ -1928,7 +1928,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFileEx(const wchar_t* 
         return HRESULT_E_FILE_TOO_LARGE;
     }
 
-    const size_t len = fileInfo.EndOfFile.LowPart;
+    size_t const len = fileInfo.EndOfFile.LowPart;
 #else // !WIN32
     std::ifstream inFile(std::filesystem::path(szFile), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile)
@@ -1945,7 +1945,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFileEx(const wchar_t* 
     if (!inFile)
         return E_FAIL;
 
-    const size_t len = fileLen;
+    size_t const len = fileLen;
 #endif
 
     // Need at least enough data to fill the standard header and magic number to be a valid DDS
@@ -1964,9 +1964,9 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFileEx(const wchar_t* 
         return HRESULT_FROM_WIN32(GetLastError());
     }
 
-    const auto headerLen = static_cast<size_t>(bytesRead);
+    auto const headerLen = static_cast<size_t>(bytesRead);
 #else
-    const auto headerLen = std::min<size_t>(len, DDS_DX10_HEADER_SIZE);
+    auto const headerLen = std::min<size_t>(len, DDS_DX10_HEADER_SIZE);
 
     inFile.read(reinterpret_cast<char*>(header), headerLen);
     if (!inFile)
@@ -1981,12 +1981,12 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromDDSFileEx(const wchar_t* 
 // Load a DDS file in memory
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::LoadFromDDSMemory(const uint8_t* pSource, size_t size, DDS_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
+DirectX::LoadFromDDSMemory(uint8_t const* pSource, size_t size, DDS_FLAGS flags, TexMetadata* metadata, ScratchImage& image) noexcept
 {
     return LoadFromDDSMemoryEx(pSource, size, flags, metadata, nullptr, image);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::LoadFromDDSMemoryEx(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromDDSMemoryEx(uint8_t const* pSource,
     size_t                                                                 size,
     DDS_FLAGS                                                              flags,
     TexMetadata*                                                           metadata,
@@ -2010,10 +2010,10 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSMemoryEx(const uint8_t* pSour
 
     assert(offset <= size);
 
-    const uint32_t* pal8 = nullptr;
+    uint32_t const* pal8 = nullptr;
     if (convFlags & CONV_FLAGS_PAL8)
     {
-        pal8 = reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(pSource) + offset);
+        pal8 = reinterpret_cast<uint32_t const*>(static_cast<uint8_t const*>(pSource) + offset);
         assert(pal8);
         offset += (256 * sizeof(uint32_t));
         if (size < offset)
@@ -2058,7 +2058,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSMemoryEx(const uint8_t* pSour
         cflags |= CP_FLAGS_BAD_DXTN_TAILS;
     }
 
-    const void* pPixels = static_cast<const uint8_t*>(pSource) + offset;
+    void const* pPixels = static_cast<uint8_t const*>(pSource) + offset;
     assert(pPixels);
     hr = CopyImage(pPixels, size - offset, mdata, cflags, convFlags, pal8, image);
     if (FAILED(hr))
@@ -2075,7 +2075,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSMemoryEx(const uint8_t* pSour
 //-------------------------------------------------------------------------------------
 // Load a DDS file from disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFile(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFile(wchar_t const* szFile,
     DDS_FLAGS                                                          flags,
     TexMetadata*                                                       metadata,
     ScratchImage&                                                      image) noexcept
@@ -2083,7 +2083,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFile(const wchar_t* szFile,
     return LoadFromDDSFileEx(szFile, flags, metadata, nullptr, image);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(wchar_t const* szFile,
     DDS_FLAGS                                                            flags,
     TexMetadata*                                                         metadata,
     DDSMetaData*                                                         ddPixelFormat,
@@ -2112,7 +2112,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
     if (fileInfo.EndOfFile.HighPart > 0)
         return HRESULT_E_FILE_TOO_LARGE;
 
-    const size_t len = fileInfo.EndOfFile.LowPart;
+    size_t const len = fileInfo.EndOfFile.LowPart;
 #else // !WIN32
     std::ifstream inFile(std::filesystem::path(szFile), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile)
@@ -2129,7 +2129,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
     if (!inFile)
         return E_FAIL;
 
-    const size_t len = fileLen;
+    size_t const len = fileLen;
 #endif
 
     // Need at least enough data to fill the standard header and magic number to be a valid DDS
@@ -2148,9 +2148,9 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
         return HRESULT_FROM_WIN32(GetLastError());
     }
 
-    const auto headerLen = static_cast<size_t>(bytesRead);
+    auto const headerLen = static_cast<size_t>(bytesRead);
 #else
-    const auto headerLen = std::min<size_t>(len, DDS_DX10_HEADER_SIZE);
+    auto const headerLen = std::min<size_t>(len, DDS_DX10_HEADER_SIZE);
 
     inFile.read(reinterpret_cast<char*>(header), headerLen);
     if (!inFile)
@@ -2211,7 +2211,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
         offset += (256 * sizeof(uint32_t));
     }
 
-    const size_t remaining = len - offset;
+    size_t const remaining = len - offset;
     if (remaining == 0)
         return E_FAIL;
 
@@ -2301,7 +2301,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
         }
 
 #ifdef _WIN32
-        const auto pixelBytes = static_cast<DWORD>(image.GetPixelsSize());
+        auto const pixelBytes = static_cast<DWORD>(image.GetPixelsSize());
         if (!ReadFile(hFile.get(), image.GetPixels(), pixelBytes, &bytesRead, nullptr))
         {
             image.Release();
@@ -2344,7 +2344,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromDDSFileEx(const wchar_t* szFile,
 // Save a DDS file to memory
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata& metadata, DDS_FLAGS flags, Blob& blob) noexcept
+DirectX::SaveToDDSMemory(Image const* images, size_t nimages, TexMetadata const& metadata, DDS_FLAGS flags, Blob& blob) noexcept
 {
     if (!images || (nimages == 0))
         return E_INVALIDARG;
@@ -2356,7 +2356,7 @@ DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata&
         return hr;
 
     bool       fastpath = true;
-    const bool use24bpp = ((metadata.format == DXGI_FORMAT_B8G8R8X8_UNORM) && (flags & DDS_FLAGS_FORCE_24BPP_RGB)
+    bool const use24bpp = ((metadata.format == DXGI_FORMAT_B8G8R8X8_UNORM) && (flags & DDS_FLAGS_FORCE_24BPP_RGB)
                               && !(flags & (DDS_FLAGS_FORCE_DX10_EXT | DDS_FLAGS_FORCE_DX10_EXT_MISC2)))
                           != 0;
 
@@ -2454,11 +2454,11 @@ DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata&
                         return hr;
                     }
 
-                    const size_t rowPitch          = images[index].rowPitch;
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    size_t const rowPitch          = images[index].rowPitch;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
                     uint8_t* __restrict dPtr       = pDestination;
 
-                    const size_t csize      = std::min<size_t>(metadata.width * 3, ddsRowPitch);
+                    size_t const csize      = std::min<size_t>(metadata.width * 3, ddsRowPitch);
                     size_t       tremaining = remaining;
                     for (size_t j = 0; j < images[index].height; ++j)
                     {
@@ -2493,13 +2493,13 @@ DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata&
                         return hr;
                     }
 
-                    const size_t rowPitch = images[index].rowPitch;
+                    size_t const rowPitch = images[index].rowPitch;
 
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
                     uint8_t* __restrict dPtr       = pDestination;
 
-                    const size_t lines      = ComputeScanlines(metadata.format, images[index].height);
-                    const size_t csize      = std::min<size_t>(rowPitch, ddsRowPitch);
+                    size_t const lines      = ComputeScanlines(metadata.format, images[index].height);
+                    size_t const csize      = std::min<size_t>(rowPitch, ddsRowPitch);
                     size_t       tremaining = remaining;
                     for (size_t j = 0; j < lines; ++j)
                     {
@@ -2569,11 +2569,11 @@ DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata&
                         return hr;
                     }
 
-                    const size_t rowPitch          = images[index].rowPitch;
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    size_t const rowPitch          = images[index].rowPitch;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
                     uint8_t* __restrict dPtr       = pDestination;
 
-                    const size_t csize      = std::min<size_t>(metadata.width * 3, ddsRowPitch);
+                    size_t const csize      = std::min<size_t>(metadata.width * 3, ddsRowPitch);
                     size_t       tremaining = remaining;
                     for (size_t j = 0; j < images[index].height; ++j)
                     {
@@ -2608,13 +2608,13 @@ DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata&
                         return hr;
                     }
 
-                    const size_t rowPitch = images[index].rowPitch;
+                    size_t const rowPitch = images[index].rowPitch;
 
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
                     uint8_t* __restrict dPtr       = pDestination;
 
-                    const size_t lines      = ComputeScanlines(metadata.format, images[index].height);
-                    const size_t csize      = std::min<size_t>(rowPitch, ddsRowPitch);
+                    size_t const lines      = ComputeScanlines(metadata.format, images[index].height);
+                    size_t const csize      = std::min<size_t>(rowPitch, ddsRowPitch);
                     size_t       tremaining = remaining;
                     for (size_t j = 0; j < lines; ++j)
                     {
@@ -2654,7 +2654,7 @@ DirectX::SaveToDDSMemory(const Image* images, size_t nimages, const TexMetadata&
 // Save a DDS file to disk
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& metadata, DDS_FLAGS flags, const wchar_t* szFile) noexcept
+DirectX::SaveToDDSFile(Image const* images, size_t nimages, TexMetadata const& metadata, DDS_FLAGS flags, wchar_t const* szFile) noexcept
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -2696,7 +2696,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
         return E_FAIL;
 #endif
 
-    const bool use24bpp = ((metadata.format == DXGI_FORMAT_B8G8R8X8_UNORM) && (flags & DDS_FLAGS_FORCE_24BPP_RGB)
+    bool const use24bpp = ((metadata.format == DXGI_FORMAT_B8G8R8X8_UNORM) && (flags & DDS_FLAGS_FORCE_24BPP_RGB)
                               && !(flags & (DDS_FLAGS_FORCE_DX10_EXT | DDS_FLAGS_FORCE_DX10_EXT_MISC2)))
                           != 0;
 
@@ -2765,8 +2765,8 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                 }
                 else if (use24bpp)
                 {
-                    const size_t rowPitch          = images[index].rowPitch;
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    size_t const rowPitch          = images[index].rowPitch;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
 
                     assert(ddsRowPitch <= metadata.width * 3u);
                     for (size_t j = 0; j < images[index].height; ++j)
@@ -2784,7 +2784,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                             return E_FAIL;
                         }
 #else
-                        outFile.write(reinterpret_cast<const char*>(tempRow.get()), static_cast<std::streamsize>(ddsRowPitch));
+                        outFile.write(reinterpret_cast<char const*>(tempRow.get()), static_cast<std::streamsize>(ddsRowPitch));
                         if (!outFile)
                             return E_FAIL;
 #endif
@@ -2794,7 +2794,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                 }
                 else
                 {
-                    const size_t rowPitch = images[index].rowPitch;
+                    size_t const rowPitch = images[index].rowPitch;
                     if (rowPitch < ddsRowPitch)
                     {
                         // DDS uses 1-byte alignment, so if this is happening then the input pitch isn't actually a full line of data
@@ -2804,9 +2804,9 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                     if (ddsRowPitch > UINT32_MAX)
                         return HRESULT_E_ARITHMETIC_OVERFLOW;
 
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
 
-                    const size_t lines = ComputeScanlines(metadata.format, images[index].height);
+                    size_t const lines = ComputeScanlines(metadata.format, images[index].height);
                     for (size_t j = 0; j < lines; ++j)
                     {
 #ifdef _WIN32
@@ -2820,7 +2820,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                             return E_FAIL;
                         }
 #else
-                        outFile.write(reinterpret_cast<const char*>(sPtr), static_cast<std::streamsize>(ddsRowPitch));
+                        outFile.write(reinterpret_cast<char const*>(sPtr), static_cast<std::streamsize>(ddsRowPitch));
                         if (!outFile)
                             return E_FAIL;
 #endif
@@ -2883,8 +2883,8 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                 }
                 else if (use24bpp)
                 {
-                    const size_t rowPitch          = images[index].rowPitch;
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    size_t const rowPitch          = images[index].rowPitch;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
 
                     assert(ddsRowPitch <= metadata.width * 3u);
                     for (size_t j = 0; j < images[index].height; ++j)
@@ -2902,7 +2902,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                             return E_FAIL;
                         }
 #else
-                        outFile.write(reinterpret_cast<const char*>(tempRow.get()), static_cast<std::streamsize>(ddsRowPitch));
+                        outFile.write(reinterpret_cast<char const*>(tempRow.get()), static_cast<std::streamsize>(ddsRowPitch));
                         if (!outFile)
                             return E_FAIL;
 #endif
@@ -2911,7 +2911,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                 }
                 else
                 {
-                    const size_t rowPitch = images[index].rowPitch;
+                    size_t const rowPitch = images[index].rowPitch;
                     if (rowPitch < ddsRowPitch)
                     {
                         // DDS uses 1-byte alignment, so if this is happening then the input pitch isn't actually a full line of data
@@ -2921,9 +2921,9 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                     if (ddsRowPitch > UINT32_MAX)
                         return HRESULT_E_ARITHMETIC_OVERFLOW;
 
-                    const uint8_t* __restrict sPtr = images[index].pixels;
+                    uint8_t const* __restrict sPtr = images[index].pixels;
 
-                    const size_t lines = ComputeScanlines(metadata.format, images[index].height);
+                    size_t const lines = ComputeScanlines(metadata.format, images[index].height);
                     for (size_t j = 0; j < lines; ++j)
                     {
 #ifdef _WIN32
@@ -2937,7 +2937,7 @@ DirectX::SaveToDDSFile(const Image* images, size_t nimages, const TexMetadata& m
                             return E_FAIL;
                         }
 #else
-                        outFile.write(reinterpret_cast<const char*>(sPtr), static_cast<std::streamsize>(ddsRowPitch));
+                        outFile.write(reinterpret_cast<char const*>(sPtr), static_cast<std::streamsize>(ddsRowPitch));
                         if (!outFile)
                             return E_FAIL;
 #endif
@@ -2971,7 +2971,7 @@ namespace DirectX
 {
     HRESULT __cdecl GetMetadataFromDDSFile(_In_z_ const __wchar_t* szFile, _In_ DDS_FLAGS flags, _Out_ TexMetadata& metadata) noexcept
     {
-        return GetMetadataFromDDSFile(reinterpret_cast<const unsigned short*>(szFile), flags, metadata);
+        return GetMetadataFromDDSFile(reinterpret_cast<unsigned short const*>(szFile), flags, metadata);
     }
 
     HRESULT __cdecl GetMetadataFromDDSFileEx(_In_z_ const __wchar_t* szFile,
@@ -2979,7 +2979,7 @@ namespace DirectX
         _Out_ TexMetadata&                                           metadata,
         _Out_opt_ DDSMetaData*                                       ddPixelFormat) noexcept
     {
-        return GetMetadataFromDDSFileEx(reinterpret_cast<const unsigned short*>(szFile), flags, metadata, ddPixelFormat);
+        return GetMetadataFromDDSFileEx(reinterpret_cast<unsigned short const*>(szFile), flags, metadata, ddPixelFormat);
     }
 
     HRESULT __cdecl LoadFromDDSFile(_In_z_ const __wchar_t* szFile,
@@ -2987,7 +2987,7 @@ namespace DirectX
         _Out_opt_ TexMetadata*                              metadata,
         _Out_ ScratchImage&                                 image) noexcept
     {
-        return LoadFromDDSFile(reinterpret_cast<const unsigned short*>(szFile), flags, metadata, image);
+        return LoadFromDDSFile(reinterpret_cast<unsigned short const*>(szFile), flags, metadata, image);
     }
 
     HRESULT __cdecl LoadFromDDSFileEx(_In_z_ const __wchar_t* szFile,
@@ -2996,12 +2996,12 @@ namespace DirectX
         _Out_opt_ DDSMetaData*                                ddPixelFormat,
         _Out_ ScratchImage&                                   image) noexcept
     {
-        return LoadFromDDSFileEx(reinterpret_cast<const unsigned short*>(szFile), flags, metadata, ddPixelFormat, image);
+        return LoadFromDDSFileEx(reinterpret_cast<unsigned short const*>(szFile), flags, metadata, ddPixelFormat, image);
     }
 
     HRESULT __cdecl SaveToDDSFile(_In_ const Image& image, _In_ DDS_FLAGS flags, _In_z_ const __wchar_t* szFile) noexcept
     {
-        return SaveToDDSFile(image, flags, reinterpret_cast<const unsigned short*>(szFile));
+        return SaveToDDSFile(image, flags, reinterpret_cast<unsigned short const*>(szFile));
     }
 
     HRESULT __cdecl SaveToDDSFile(_In_reads_(nimages) const Image* images,
@@ -3010,7 +3010,7 @@ namespace DirectX
         _In_ DDS_FLAGS                                             flags,
         _In_z_ const __wchar_t*                                    szFile) noexcept
     {
-        return SaveToDDSFile(images, nimages, metadata, flags, reinterpret_cast<const unsigned short*>(szFile));
+        return SaveToDDSFile(images, nimages, metadata, flags, reinterpret_cast<unsigned short const*>(szFile));
     }
 } // namespace DirectX
 

@@ -93,15 +93,15 @@ using Microsoft::WRL::ComPtr;
 
 namespace
 {
-    const wchar_t* g_ToolName = L"texconv";
+    wchar_t const* g_ToolName = L"texconv";
 #if defined(USE_XBOX_EXTS) && defined(_USE_SCARLETT)
-    const wchar_t* g_Description = L"Microsoft (R) DirectX Texture Converter for Microsoft GDKX for Xbox Series X|S";
+    wchar_t const* g_Description = L"Microsoft (R) DirectX Texture Converter for Microsoft GDKX for Xbox Series X|S";
 #elif defined(USE_XBOX_EXTS)
-    const wchar_t* g_Description = L"Microsoft (R) DirectX Texture Converter for Microsoft GDKX for Xbox One";
+    wchar_t const* g_Description = L"Microsoft (R) DirectX Texture Converter for Microsoft GDKX for Xbox One";
 #else
-    const wchar_t* g_Description = L"Microsoft (R) DirectX Texture Converter [DirectXTex]";
+    wchar_t const* g_Description = L"Microsoft (R) DirectX Texture Converter [DirectXTex]";
 #endif
-    const wchar_t* g_FeedbackURL = L"https://github.com/microsoft/DirectXTex/issues";
+    wchar_t const* g_FeedbackURL = L"https://github.com/microsoft/DirectXTex/issues";
 
     enum OPTIONS : uint64_t
     {
@@ -653,7 +653,7 @@ namespace
         return ((x != 0) && !(x & (x - 1)));
     }
 
-    void PrintInfo(const TexMetadata& info, bool isXbox) noexcept
+    void PrintInfo(TexMetadata const& info, bool isXbox) noexcept
     {
         wprintf(L" (%zux%zu", info.width, info.height);
 
@@ -734,9 +734,9 @@ namespace
     {
         PrintLogo(false, g_ToolName, g_Description);
 
-        static const wchar_t* const s_usage = L"Usage: texconv <options> [--] <files>\n\n";
+        static wchar_t const* const s_usage = L"Usage: texconv <options> [--] <files>\n\n";
 
-        static const wchar_t* const s_fullUsage
+        static wchar_t const* const s_fullUsage
             = L"   -r                  wildcard filename search is recursive\n"
               L"     -r:flatten        flatten the directory structure (default)\n"
               L"     -r:keep           keep the directory structure\n"
@@ -999,7 +999,7 @@ namespace
 
     void FitPowerOf2(size_t origx, size_t origy, _Inout_ size_t& targetx, _Inout_ size_t& targety, size_t maxsize) noexcept
     {
-        const float origAR = float(origx) / float(origy);
+        float const origAR = float(origx) / float(origy);
 
         if (origx > origy)
         {
@@ -1014,7 +1014,7 @@ namespace
             float bestScore = FLT_MAX;
             for (size_t y = maxsize; y > 0; y >>= 1)
             {
-                const float score = fabsf((float(x) / float(y)) - origAR);
+                float const score = fabsf((float(x) / float(y)) - origAR);
                 if (score < bestScore)
                 {
                     bestScore = score;
@@ -1035,7 +1035,7 @@ namespace
             float bestScore = FLT_MAX;
             for (size_t x = maxsize; x > 0; x >>= 1)
             {
-                const float score = fabsf((float(x) / float(y)) - origAR);
+                float const score = fabsf((float(x) / float(y)) - origAR);
                 if (score < bestScore)
                 {
                     bestScore = score;
@@ -1135,7 +1135,7 @@ namespace
 
     inline float LinearToST2084(float normalizedLinearValue) noexcept
     {
-        const float ST2084 = pow((0.8359375f + 18.8515625f * pow(abs(normalizedLinearValue), 0.1593017578f))
+        float const ST2084 = pow((0.8359375f + 18.8515625f * pow(abs(normalizedLinearValue), 0.1593017578f))
                                      / (1.0f + 18.6875f * pow(abs(normalizedLinearValue), 0.1593017578f)),
             78.84375f);
         return ST2084; // Don't clamp between [0..1], so we can still perform operations on scene values higher than 10,000 nits
@@ -1143,7 +1143,7 @@ namespace
 
     inline float ST2084ToLinear(float ST2084) noexcept
     {
-        const float normalizedLinear = pow(std::max(pow(abs(ST2084), 1.0f / 78.84375f) - 0.8359375f, 0.0f)
+        float const normalizedLinear = pow(std::max(pow(abs(ST2084), 1.0f / 78.84375f) - 0.8359375f, 0.0f)
                                                / (18.8515625f - 18.6875f * pow(abs(ST2084), 1.0f / 78.84375f)),
             1.0f / 0.1593017578f);
         return normalizedLinear;
@@ -1902,13 +1902,13 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 #ifdef USE_XBOX_EXTS
             case OPT_XGMODE: {
 #ifdef _USE_SCARLETT
-                static const SValue<uint32_t> s_pXGModes[] = {
+                static SValue<uint32_t> const s_pXGModes[] = {
                     { L"xboxseriess", XG_HARDWARE_VERSION_XBOX_SCARLETT_LOCKHART },
                     { L"xboxseriesx", XG_HARDWARE_VERSION_XBOX_SCARLETT_ANACONDA },
                     { nullptr, 0 },
                 };
 #else
-                static const SValue<uint32_t> s_pXGModes[] = {
+                static SValue<uint32_t> const s_pXGModes[] = {
                     { L"xboxone", XG_HARDWARE_VERSION_XBOX_ONE },
                     { L"xboxonex", XG_HARDWARE_VERSION_XBOX_ONE_X },
                     { L"scorpio", XG_HARDWARE_VERSION_SCORPIO },
@@ -1916,7 +1916,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 };
 #endif
 
-                const uint32_t mode = LookupByName(pValue, s_pXGModes);
+                uint32_t const mode = LookupByName(pValue, s_pXGModes);
                 if (!mode)
                 {
                     printf("Invalid value specified with -xgmode (%ls)\n", pValue);
@@ -1933,7 +1933,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         }
         else if (wcspbrk(pArg, L"?*") != nullptr)
         {
-            const size_t          count = conversion.size();
+            size_t const          count = conversion.size();
             std::filesystem::path path(pArg);
             SearchForFiles(path.make_preferred(), conversion, (dwOptions & (UINT64_C(1) << OPT_RECURSIVE)) != 0, nullptr);
             if (conversion.size() <= count)
@@ -2011,7 +2011,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         }
 
         std::filesystem::path curpath(pConv->szSrc);
-        const auto            ext = curpath.extension();
+        auto const            ext = curpath.extension();
 
 #ifndef USE_XBOX_EXTS
         constexpr
@@ -2252,7 +2252,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         {
             auto img = image->GetImage(0, 0, 0);
             assert(img);
-            const size_t nimg = image->GetImageCount();
+            size_t const nimg = image->GetImageCount();
 
             std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
             if (!timage)
@@ -2354,7 +2354,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 
             auto img = image->GetImage(0, 0, 0);
             assert(img);
-            const size_t nimg = image->GetImageCount();
+            size_t const nimg = image->GetImageCount();
 
             std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
             if (!timage)
@@ -2456,7 +2456,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
             {
                 auto img = image->GetImage(0, 0, 0);
                 assert(img);
-                const size_t nimg = image->GetImageCount();
+                size_t const nimg = image->GetImageCount();
 
                 std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                 if (!timage)
@@ -2596,7 +2596,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 
             if (tMips > 0)
             {
-                const size_t maxMips
+                size_t const maxMips
                     = (info.depth > 1) ? CountMips3D(info.width, info.height, info.depth) : CountMips(info.width, info.height);
 
                 if (tMips > maxMips)
@@ -3512,7 +3512,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 return 1;
             }
 
-            const size_t items = image->GetMetadata().arraySize;
+            size_t const items = image->GetMetadata().arraySize;
             for (size_t item = 0; item < items; ++item)
             {
                 auto img = image->GetImage(0, item, 0);
@@ -3553,7 +3553,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
             {
                 auto img = image->GetImage(0, 0, 0);
                 assert(img);
-                const size_t nimg = image->GetImageCount();
+                size_t const nimg = image->GetImageCount();
 
                 std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                 if (!timage)
@@ -3692,7 +3692,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 
                     auto img = image->GetImage(0, 0, 0);
                     assert(img);
-                    const size_t nimg = image->GetImageCount();
+                    size_t const nimg = image->GetImageCount();
 
                     std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                     if (!timage)
@@ -3814,10 +3814,10 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         {
             auto img = image->GetImage(0, 0, 0);
             assert(img);
-            const size_t nimg = image->GetImageCount();
+            size_t const nimg = image->GetImageCount();
 
 #ifdef USE_XBOX_EXTS
-            const bool isXboxOut = ((FileType == CODEC_DDS) && (dwOptions & (UINT64_C(1) << OPT_USE_XBOX))) != 0;
+            bool const isXboxOut = ((FileType == CODEC_DDS) && (dwOptions & (UINT64_C(1) << OPT_USE_XBOX))) != 0;
 #else
             constexpr bool isXboxOut = false;
 #endif
@@ -3841,7 +3841,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     continue;
                 }
 
-                const auto err = static_cast<DWORD>(SHCreateDirectoryExW(nullptr, apath.c_str(), nullptr));
+                auto const err = static_cast<DWORD>(SHCreateDirectoryExW(nullptr, apath.c_str(), nullptr));
                 if (err != ERROR_SUCCESS && err != ERROR_ALREADY_EXISTS)
                 {
                     wprintf(L" directory creation FAILED (%08X%ls)\n",
@@ -3945,8 +3945,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 #endif
 
             default: {
-                const WICCodecs codec = (FileType == CODEC_HDP || FileType == CODEC_JXR) ? WIC_CODEC_WMP : static_cast<WICCodecs>(FileType);
-                const size_t    nimages = (dwOptions & (UINT64_C(1) << OPT_WIC_MULTIFRAME)) ? nimg : 1;
+                WICCodecs const codec = (FileType == CODEC_HDP || FileType == CODEC_JXR) ? WIC_CODEC_WMP : static_cast<WICCodecs>(FileType);
+                size_t const    nimages = (dwOptions & (UINT64_C(1) << OPT_WIC_MULTIFRAME)) ? nimg : 1;
                 hr                      = SaveToWICFile(img,
                     nimages,
                     WIC_FLAGS_NONE,
@@ -3955,8 +3955,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     nullptr,
                     [&](IPropertyBag2* props)
                     {
-                        const bool lossless     = (dwOptions & (UINT64_C(1) << OPT_WIC_LOSSLESS)) != 0;
-                        const bool uncompressed = (dwOptions & (UINT64_C(1) << OPT_WIC_UNCOMPRESSED)) != 0;
+                        bool const lossless     = (dwOptions & (UINT64_C(1) << OPT_WIC_LOSSLESS)) != 0;
+                        bool const uncompressed = (dwOptions & (UINT64_C(1) << OPT_WIC_UNCOMPRESSED)) != 0;
 
                         switch (FileType)
                         {

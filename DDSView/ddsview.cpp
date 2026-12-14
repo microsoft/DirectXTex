@@ -98,8 +98,8 @@ namespace
 } // namespace
 
 //--------------------------------------------------------------------------------------
-HRESULT          InitWindow(HINSTANCE hInstance, int nCmdShow, const TexMetadata& mdata);
-HRESULT          InitDevice(const TexMetadata& mdata);
+HRESULT          InitWindow(HINSTANCE hInstance, int nCmdShow, TexMetadata const& mdata);
+HRESULT          InitDevice(TexMetadata const& mdata);
 void             CleanupDevice();
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
 void             Render();
@@ -110,7 +110,7 @@ void             Render();
 #endif
 int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE /*hPrevInstance*/, _In_ LPWSTR lpCmdLine, _In_ int nCmdShow)
 {
-    static const wchar_t* c_usage = L"Usage: ddsview [-forcesrgb] <filename>";
+    static wchar_t const* c_usage = L"Usage: ddsview [-forcesrgb] <filename>";
 
     if (!*lpCmdLine)
     {
@@ -121,7 +121,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE /*hPrevInstance
     int  argc    = 0;
     auto argList = CommandLineToArgvW(lpCmdLine, &argc);
 
-    const wchar_t* filename  = nullptr;
+    wchar_t const* filename  = nullptr;
     bool           forceSRGB = false;
     for (int i = 0; i < argc; ++i)
     {
@@ -302,7 +302,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE /*hPrevInstance
 }
 
 //--------------------------------------------------------------------------------------
-HRESULT InitWindow(HINSTANCE hInstance, int nCmdShow, const TexMetadata& mdata)
+HRESULT InitWindow(HINSTANCE hInstance, int nCmdShow, TexMetadata const& mdata)
 {
     // Register class
     WNDCLASSEXW wcex   = {};
@@ -401,7 +401,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 }
 
 //--------------------------------------------------------------------------------------
-HRESULT InitDevice(const TexMetadata& mdata)
+HRESULT InitDevice(TexMetadata const& mdata)
 {
     HRESULT hr = S_OK;
 
@@ -587,7 +587,7 @@ HRESULT InitDevice(const TexMetadata& mdata)
     UINT                   nverts;
     D3D11_SUBRESOURCE_DATA InitData = {};
 
-    static const SimpleVertex verticesCube[] = {
+    static SimpleVertex const verticesCube[] = {
         // Render cubemaps as horizontal cross
 
         // XPOS
@@ -627,14 +627,14 @@ HRESULT InitDevice(const TexMetadata& mdata)
         { XMFLOAT4(-.5f, -.25f, 0.f, 1.f), XMFLOAT4(1.f, 1.f, 5.f, 0.f) },
     };
 
-    static const SimpleVertex vertices[] = {
+    static SimpleVertex const vertices[] = {
         { XMFLOAT4(-1.f, 1.f, 0.f, 1.f), XMFLOAT4(0.f, 0.f, 0.f, 0.f) },
         { XMFLOAT4(1.f, 1.f, 0.f, 1.f), XMFLOAT4(1.f, 0.f, 0.f, 0.f) },
         { XMFLOAT4(-1.f, -1.f, 0.f, 1.f), XMFLOAT4(0.f, 1.f, 0.f, 0.f) },
         { XMFLOAT4(1.f, -1.f, 0.f, 1.f), XMFLOAT4(1.f, 1.f, 0.f, 0.f) },
     };
 
-    static const SimpleVertex vertices1D[] = {
+    static SimpleVertex const vertices1D[] = {
         { XMFLOAT4(-1.f, .05f, 0.f, 1.f), XMFLOAT4(0.f, 0.f, 0.f, 0.f) },
         { XMFLOAT4(1.f, .05f, 0.f, 1.f), XMFLOAT4(1.f, 0.f, 0.f, 0.f) },
         { XMFLOAT4(-1.f, -.05f, 0.f, 1.f), XMFLOAT4(0.f, 0.f, 0.f, 0.f) },

@@ -67,28 +67,28 @@ namespace DirectX
         {}
 
         HDRColorA(HDRColorA const&)            = default;
-        HDRColorA& operator=(const HDRColorA&) = default;
+        HDRColorA& operator=(HDRColorA const&) = default;
 
         HDRColorA(HDRColorA&&)            = default;
         HDRColorA& operator=(HDRColorA&&) = default;
 
         // binary operators
-        HDRColorA operator+(const HDRColorA& c) const noexcept { return HDRColorA(r + c.r, g + c.g, b + c.b, a + c.a); }
+        HDRColorA operator+(HDRColorA const& c) const noexcept { return HDRColorA(r + c.r, g + c.g, b + c.b, a + c.a); }
 
-        HDRColorA operator-(const HDRColorA& c) const noexcept { return HDRColorA(r - c.r, g - c.g, b - c.b, a - c.a); }
+        HDRColorA operator-(HDRColorA const& c) const noexcept { return HDRColorA(r - c.r, g - c.g, b - c.b, a - c.a); }
 
         HDRColorA operator*(float f) const noexcept { return HDRColorA(r * f, g * f, b * f, a * f); }
 
         HDRColorA operator/(float f) const noexcept
         {
-            const float fInv = 1.0f / f;
+            float const fInv = 1.0f / f;
             return HDRColorA(r * fInv, g * fInv, b * fInv, a * fInv);
         }
 
-        float operator*(const HDRColorA& c) const noexcept { return r * c.r + g * c.g + b * c.b + a * c.a; }
+        float operator*(HDRColorA const& c) const noexcept { return r * c.r + g * c.g + b * c.b + a * c.a; }
 
         // assignment operators
-        HDRColorA& operator+=(const HDRColorA& c) noexcept
+        HDRColorA& operator+=(HDRColorA const& c) noexcept
         {
             r += c.r;
             g += c.g;
@@ -97,7 +97,7 @@ namespace DirectX
             return *this;
         }
 
-        HDRColorA& operator-=(const HDRColorA& c) noexcept
+        HDRColorA& operator-=(HDRColorA const& c) noexcept
         {
             r -= c.r;
             g -= c.g;
@@ -117,7 +117,7 @@ namespace DirectX
 
         HDRColorA& operator/=(float f) noexcept
         {
-            const float fInv = 1.0f / f;
+            float const fInv = 1.0f / f;
             r *= fInv;
             g *= fInv;
             b *= fInv;
@@ -134,8 +134,8 @@ namespace DirectX
             return *this;
         }
 
-        HDRColorA(const LDRColorA& c) noexcept;
-        HDRColorA& operator=(const LDRColorA& c) noexcept;
+        HDRColorA(LDRColorA const& c) noexcept;
+        HDRColorA& operator=(LDRColorA const& c) noexcept;
         LDRColorA  ToLDRColorA() const noexcept;
     };
 
@@ -178,17 +178,17 @@ namespace DirectX
 #pragma warning(push)
 #pragma warning(disable : 4127)
     template<bool bRange>
-    void OptimizeAlpha(float* pX, float* pY, const float* pPoints, uint32_t cSteps) noexcept
+    void OptimizeAlpha(float* pX, float* pY, float const* pPoints, uint32_t cSteps) noexcept
     {
-        static const float pC6[] = { 5.0f / 5.0f, 4.0f / 5.0f, 3.0f / 5.0f, 2.0f / 5.0f, 1.0f / 5.0f, 0.0f / 5.0f };
-        static const float pD6[] = { 0.0f / 5.0f, 1.0f / 5.0f, 2.0f / 5.0f, 3.0f / 5.0f, 4.0f / 5.0f, 5.0f / 5.0f };
-        static const float pC8[]
+        static float const pC6[] = { 5.0f / 5.0f, 4.0f / 5.0f, 3.0f / 5.0f, 2.0f / 5.0f, 1.0f / 5.0f, 0.0f / 5.0f };
+        static float const pD6[] = { 0.0f / 5.0f, 1.0f / 5.0f, 2.0f / 5.0f, 3.0f / 5.0f, 4.0f / 5.0f, 5.0f / 5.0f };
+        static float const pC8[]
             = { 7.0f / 7.0f, 6.0f / 7.0f, 5.0f / 7.0f, 4.0f / 7.0f, 3.0f / 7.0f, 2.0f / 7.0f, 1.0f / 7.0f, 0.0f / 7.0f };
-        static const float pD8[]
+        static float const pD8[]
             = { 0.0f / 7.0f, 1.0f / 7.0f, 2.0f / 7.0f, 3.0f / 7.0f, 4.0f / 7.0f, 5.0f / 7.0f, 6.0f / 7.0f, 7.0f / 7.0f };
 
-        const float* pC = (6 == cSteps) ? pC6 : pC8;
-        const float* pD = (6 == cSteps) ? pD6 : pD8;
+        float const* pC = (6 == cSteps) ? pC6 : pC8;
+        float const* pD = (6 == cSteps) ? pD6 : pD8;
 
         constexpr float MAX_VALUE = 1.0f;
         constexpr float MIN_VALUE = (bRange) ? -1.0f : 0.0f;
@@ -226,7 +226,7 @@ namespace DirectX
         }
 
         // Use Newton's Method to find local minima of sum-of-squares error.
-        const auto fSteps = static_cast<float>(cSteps - 1);
+        auto const fSteps = static_cast<float>(cSteps - 1);
 
         for (size_t iIteration = 0; iIteration < 8; iIteration++)
         {
@@ -255,7 +255,7 @@ namespace DirectX
 
             for (size_t iPoint = 0; iPoint < NUM_PIXELS_PER_BLOCK; iPoint++)
             {
-                const float fDot = (pPoints[iPoint] - fX) * fScale;
+                float const fDot = (pPoints[iPoint] - fX) * fScale;
 
                 uint32_t iStep;
                 if (fDot <= 0.0f)
@@ -276,7 +276,7 @@ namespace DirectX
                 {
                     // D3DX had this computation backwards (pPoints[iPoint] - pSteps[iStep])
                     // this fix improves RMS of the alpha component
-                    const float fDiff = pSteps[iStep] - pPoints[iPoint];
+                    float const fDiff = pSteps[iStep] - pPoints[iPoint];
 
                     dX += pC[iStep] * fDiff;
                     d2X += pC[iStep] * pC[iStep];
@@ -295,7 +295,7 @@ namespace DirectX
 
             if (fX > fY)
             {
-                const float f = fX;
+                float const f = fX;
                 fX            = fY;
                 fY            = f;
             }
@@ -313,7 +313,7 @@ namespace DirectX
     // Functions
     //-------------------------------------------------------------------------------------
 
-    typedef void (*BC_DECODE)(XMVECTOR* pColor, const uint8_t* pBC);
+    typedef void (*BC_DECODE)(XMVECTOR* pColor, uint8_t const* pBC);
     typedef void (*BC_ENCODE)(uint8_t* pDXT, const XMVECTOR* pColor, uint32_t flags);
 
     void D3DXDecodeBC1(_Out_writes_(NUM_PIXELS_PER_BLOCK) XMVECTOR* pColor, _In_reads_(8) const uint8_t* pBC) noexcept;

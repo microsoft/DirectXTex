@@ -38,7 +38,7 @@ namespace
             {
                 // The number is too small to be represented as a normalized 7e3.
                 // Convert it to a denormalized value.
-                const uint32_t Shift = std::min<uint32_t>(125U - (IValue >> 23U), 24U);
+                uint32_t const Shift = std::min<uint32_t>(125U - (IValue >> 23U), 24U);
                 IValue               = (0x800000U | (IValue & 0x7FFFFFU)) >> Shift;
             }
             else
@@ -78,10 +78,10 @@ namespace
             Exponent = uint32_t(-124);
         }
 
-        const uint32_t Result = ((Exponent + 124) << 23) | // Exponent
+        uint32_t const Result = ((Exponent + 124) << 23) | // Exponent
                                 (Mantissa << 16);          // Mantissa
 
-        return reinterpret_cast<const float*>(&Result)[0];
+        return reinterpret_cast<float const*>(&Result)[0];
     }
 
     inline uint32_t FloatTo6e4(float Value) noexcept
@@ -104,7 +104,7 @@ namespace
             {
                 // The number is too small to be represented as a normalized 6e4.
                 // Convert it to a denormalized value.
-                const uint32_t Shift = std::min<uint32_t>(121U - (IValue >> 23U), 24U);
+                uint32_t const Shift = std::min<uint32_t>(121U - (IValue >> 23U), 24U);
                 IValue               = (0x800000U | (IValue & 0x7FFFFFU)) >> Shift;
             }
             else
@@ -144,10 +144,10 @@ namespace
             Exponent = uint32_t(-120);
         }
 
-        const uint32_t Result = ((Exponent + 120) << 23) | // Exponent
+        uint32_t const Result = ((Exponent + 120) << 23) | // Exponent
                                 (Mantissa << 17);          // Mantissa
 
-        return reinterpret_cast<const float*>(&Result)[0];
+        return reinterpret_cast<float const*>(&Result)[0];
     }
 
 #if DIRECTX_MATH_VERSION >= 310
@@ -167,10 +167,10 @@ namespace
         float y = (tmp.y >= 0.f) ? ((tmp.y > maxf9) ? maxf9 : tmp.y) : 0.f;
         float z = (tmp.z >= 0.f) ? ((tmp.z > maxf9) ? maxf9 : tmp.z) : 0.f;
 
-        const float max_xy  = (x > y) ? x : y;
-        const float max_xyz = (max_xy > z) ? max_xy : z;
+        float const max_xy  = (x > y) ? x : y;
+        float const max_xyz = (max_xy > z) ? max_xy : z;
 
-        const float maxColor = (max_xyz > minf9) ? max_xyz : minf9;
+        float const maxColor = (max_xyz > minf9) ? max_xyz : minf9;
 
         union
         {
@@ -207,7 +207,7 @@ namespace
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
     size_t                                                        outSize,
-    const void*                                                   pSource,
+    void const*                                                   pSource,
     size_t                                                        inSize,
     DXGI_FORMAT                                                   format,
     uint32_t                                                      tflags) noexcept
@@ -246,9 +246,9 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
                 }
                 else
                 {
-                    const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+                    uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
                     uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 15); count += 16)
                     {
                         *(dPtr++) = *(sPtr++);
@@ -290,9 +290,9 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
                 }
                 else
                 {
-                    const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                    uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                     uint16_t* __restrict dPtr       = static_cast<uint16_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 7); count += 8)
                     {
                         *(dPtr++) = *(sPtr++);
@@ -327,9 +327,9 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
                 }
                 else
                 {
-                    const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+                    uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
                     uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 3); count += 4)
                     {
                         *(dPtr++) = *(sPtr++) | 0xC0000000;
@@ -351,7 +351,7 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
         case DXGI_FORMAT_AYUV:
             if (inSize >= 4 && outSize >= 4)
             {
-                const uint32_t alpha
+                uint32_t const alpha
                     = (format == DXGI_FORMAT_R8G8B8A8_SNORM || format == DXGI_FORMAT_R8G8B8A8_SINT) ? 0x7f000000 : 0xff000000;
 
                 if (pDestination == pSource)
@@ -366,9 +366,9 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
                 }
                 else
                 {
-                    const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+                    uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
                     uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 3); count += 4)
                     {
                         uint32_t t = *(sPtr++) & 0xFFFFFF;
@@ -403,9 +403,9 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
                 }
                 else
                 {
-                    const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+                    uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
                     uint16_t* __restrict dPtr       = static_cast<uint16_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 1); count += 2)
                     {
                         *(dPtr++) = uint16_t(*(sPtr++) | alpha);
@@ -425,7 +425,7 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
     if (pDestination == pSource)
         return;
 
-    const size_t size = std::min<size_t>(outSize, inSize);
+    size_t const size = std::min<size_t>(outSize, inSize);
     memcpy(pDestination, pSource, size);
 }
 
@@ -435,7 +435,7 @@ _Use_decl_annotations_ void DirectX::Internal::CopyScanline(void* pDestination,
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestination,
     size_t                                                           outSize,
-    const void*                                                      pSource,
+    void const*                                                      pSource,
     size_t                                                           inSize,
     DXGI_FORMAT                                                      format,
     uint32_t                                                         tflags) noexcept
@@ -462,7 +462,7 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
                     auto dPtr = static_cast<uint32_t*>(pDestination);
                     for (size_t count = 0; count < (outSize - 3); count += 4)
                     {
-                        const uint32_t t = *dPtr;
+                        uint32_t const t = *dPtr;
 
                         uint32_t t1 = (t & 0x3ff00000) >> 20;
                         uint32_t t2 = (t & 0x000003ff) << 20;
@@ -474,12 +474,12 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
                 }
                 else
                 {
-                    const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+                    uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
                     uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 3); count += 4)
                     {
-                        const uint32_t t = *(sPtr++);
+                        uint32_t const t = *(sPtr++);
 
                         uint32_t t1 = (t & 0x3ff00000) >> 20;
                         uint32_t t2 = (t & 0x000003ff) << 20;
@@ -512,7 +512,7 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
                 auto dPtr = static_cast<uint32_t*>(pDestination);
                 for (size_t count = 0; count < (outSize - 3); count += 4)
                 {
-                    const uint32_t t = *dPtr;
+                    uint32_t const t = *dPtr;
 
                     uint32_t t1 = (t & 0x00ff0000) >> 16;
                     uint32_t t2 = (t & 0x000000ff) << 16;
@@ -524,12 +524,12 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
             }
             else
             {
-                const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+                uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
                 uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
-                const size_t size               = std::min<size_t>(outSize, inSize);
+                size_t const size               = std::min<size_t>(outSize, inSize);
                 for (size_t count = 0; count < (size - 3); count += 4)
                 {
-                    const uint32_t t = *(sPtr++);
+                    uint32_t const t = *(sPtr++);
 
                     uint32_t t1 = (t & 0x00ff0000) >> 16;
                     uint32_t t2 = (t & 0x000000ff) << 16;
@@ -555,7 +555,7 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
                     auto dPtr = static_cast<uint32_t*>(pDestination);
                     for (size_t count = 0; count < (outSize - 3); count += 4)
                     {
-                        const uint32_t t = *dPtr;
+                        uint32_t const t = *dPtr;
 
                         uint32_t t1 = (t & 0x000000ff) << 8;
                         uint32_t t2 = (t & 0x0000ff00) >> 8;
@@ -567,12 +567,12 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
                 }
                 else
                 {
-                    const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+                    uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
                     uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
-                    const size_t size               = std::min<size_t>(outSize, inSize);
+                    size_t const size               = std::min<size_t>(outSize, inSize);
                     for (size_t count = 0; count < (size - 3); count += 4)
                     {
-                        const uint32_t t = *(sPtr++);
+                        uint32_t const t = *(sPtr++);
 
                         uint32_t t1 = (t & 0x000000ff) << 8;
                         uint32_t t2 = (t & 0x0000ff00) >> 8;
@@ -594,7 +594,7 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
     if (pDestination == pSource)
         return;
 
-    const size_t size = std::min<size_t>(outSize, inSize);
+    size_t const size = std::min<size_t>(outSize, inSize);
     memcpy(pDestination, pSource, size);
 }
 
@@ -605,7 +605,7 @@ _Use_decl_annotations_ void DirectX::Internal::SwizzleScanline(void* pDestinatio
 _Use_decl_annotations_ bool DirectX::Internal::ExpandScanline(void* pDestination,
     size_t                                                          outSize,
     DXGI_FORMAT                                                     outFormat,
-    const void*                                                     pSource,
+    void const*                                                     pSource,
     size_t                                                          inSize,
     DXGI_FORMAT                                                     inFormat,
     uint32_t                                                        tflags) noexcept
@@ -624,12 +624,12 @@ _Use_decl_annotations_ bool DirectX::Internal::ExpandScanline(void* pDestination
         // DXGI_FORMAT_B5G6R5_UNORM -> DXGI_FORMAT_R8G8B8A8_UNORM
         if (inSize >= 2 && outSize >= 4)
         {
-            const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+            uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
             uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
             for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
             {
-                const uint16_t t = *(sPtr++);
+                uint16_t const t = *(sPtr++);
 
                 uint32_t t1 = uint32_t(((t & 0xf800) >> 8) | ((t & 0xe000) >> 13));
                 uint32_t t2 = uint32_t(((t & 0x07e0) << 5) | ((t & 0x0600) >> 1));
@@ -648,12 +648,12 @@ _Use_decl_annotations_ bool DirectX::Internal::ExpandScanline(void* pDestination
         // DXGI_FORMAT_B5G5R5A1_UNORM -> DXGI_FORMAT_R8G8B8A8_UNORM
         if (inSize >= 2 && outSize >= 4)
         {
-            const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+            uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
             uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
             for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
             {
-                const uint16_t t = *(sPtr++);
+                uint16_t const t = *(sPtr++);
 
                 uint32_t t1 = uint32_t(((t & 0x7c00) >> 7) | ((t & 0x7000) >> 12));
                 uint32_t t2 = uint32_t(((t & 0x03e0) << 6) | ((t & 0x0380) << 1));
@@ -673,12 +673,12 @@ _Use_decl_annotations_ bool DirectX::Internal::ExpandScanline(void* pDestination
         // DXGI_FORMAT_B4G4R4A4_UNORM -> DXGI_FORMAT_R8G8B8A8_UNORM
         if (inSize >= 2 && outSize >= 4)
         {
-            const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+            uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
             uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
             for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
             {
-                const uint16_t t = *(sPtr++);
+                uint16_t const t = *(sPtr++);
 
                 uint32_t t1 = uint32_t(((t & 0x0f00) >> 4) | ((t & 0x0f00) >> 8));
                 uint32_t t2 = uint32_t(((t & 0x00f0) << 8) | ((t & 0x00f0) << 4));
@@ -698,12 +698,12 @@ _Use_decl_annotations_ bool DirectX::Internal::ExpandScanline(void* pDestination
         // DXGI_FORMAT_A4B4G4R4_UNORM -> DXGI_FORMAT_R8G8B8A8_UNORM
         if (inSize >= 2 && outSize >= 4)
         {
-            const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+            uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
             uint32_t* __restrict dPtr       = static_cast<uint32_t*>(pDestination);
 
             for (size_t ocount = 0, icount = 0; ((icount < (inSize - 1)) && (ocount < (outSize - 3))); icount += 2, ocount += 4)
             {
-                const uint16_t t = *(sPtr++);
+                uint16_t const t = *(sPtr++);
 
                 uint32_t t1 = uint32_t(((t & 0xf000) >> 8) | ((t & 0xf000) >> 12));
                 uint32_t t2 = uint32_t((t & 0x0f00) | ((t & 0x0f00) << 4));
@@ -769,7 +769,7 @@ _Use_decl_annotations_ bool DirectX::Internal::ExpandScanline(void* pDestination
 
 #pragma warning(suppress : 6101)
 _Use_decl_annotations_ bool
-DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void* pSource, size_t size, DXGI_FORMAT format) noexcept
+DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, void const* pSource, size_t size, DXGI_FORMAT format) noexcept
 {
     assert(pDestination && count > 0 && ((reinterpret_cast<uintptr_t>(pDestination) & 0xF) == 0));
     assert(pSource && size > 0);
@@ -784,7 +784,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     switch (static_cast<int>(format))
     {
     case DXGI_FORMAT_R32G32B32A32_FLOAT: {
-        const size_t msize = (size > (sizeof(XMVECTOR) * count)) ? (sizeof(XMVECTOR) * count) : size;
+        size_t const msize = (size > (sizeof(XMVECTOR) * count)) ? (sizeof(XMVECTOR) * count) : size;
         memcpy(dPtr, pSource, msize);
     }
         return true;
@@ -819,10 +819,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
         constexpr size_t psize = sizeof(float) + sizeof(uint32_t);
         if (size >= psize)
         {
-            auto sPtr = static_cast<const float*>(pSource);
+            auto sPtr = static_cast<float const*>(pSource);
             for (size_t icount = 0; icount < (size - psize + 1); icount += psize)
             {
-                auto ps8 = reinterpret_cast<const uint8_t*>(&sPtr[1]);
+                auto ps8 = reinterpret_cast<uint8_t const*>(&sPtr[1]);
                 if (dPtr >= ePtr)
                     break;
                 *(dPtr++) = XMVectorSet(sPtr[0], static_cast<float>(*ps8), 0.f, 1.f);
@@ -837,7 +837,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
         constexpr size_t psize = sizeof(float) + sizeof(uint32_t);
         if (size >= psize)
         {
-            auto sPtr = static_cast<const float*>(pSource);
+            auto sPtr = static_cast<float const*>(pSource);
             for (size_t icount = 0; icount < (size - psize + 1); icount += psize)
             {
                 if (dPtr >= ePtr)
@@ -854,10 +854,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
         constexpr size_t psize = sizeof(float) + sizeof(uint32_t);
         if (size >= psize)
         {
-            auto sPtr = static_cast<const float*>(pSource);
+            auto sPtr = static_cast<float const*>(pSource);
             for (size_t icount = 0; icount < (size - psize + 1); icount += psize)
             {
-                auto pg8 = reinterpret_cast<const uint8_t*>(&sPtr[1]);
+                auto pg8 = reinterpret_cast<uint8_t const*>(&sPtr[1]);
                 if (dPtr >= ePtr)
                     break;
                 *(dPtr++) = XMVectorSet(0.f /* typeless component assumed zero */, static_cast<float>(*pg8), 0.f, 1.f);
@@ -899,7 +899,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R32_FLOAT:
         if (size >= sizeof(float))
         {
-            const float* __restrict sPtr = static_cast<const float*>(pSource);
+            float const* __restrict sPtr = static_cast<float const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(float) + 1); icount += sizeof(float))
             {
                 const XMVECTOR v = XMLoadFloat(sPtr++);
@@ -914,7 +914,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R32_UINT:
         if (size >= sizeof(uint32_t))
         {
-            const uint32_t* __restrict sPtr = static_cast<const uint32_t*>(pSource);
+            uint32_t const* __restrict sPtr = static_cast<uint32_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint32_t) + 1); icount += sizeof(uint32_t))
             {
                 XMVECTOR v = XMLoadInt(sPtr++);
@@ -930,10 +930,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R32_SINT:
         if (size >= sizeof(int32_t))
         {
-            const int32_t* __restrict sPtr = static_cast<const int32_t*>(pSource);
+            int32_t const* __restrict sPtr = static_cast<int32_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(int32_t) + 1); icount += sizeof(int32_t))
             {
-                XMVECTOR v = XMLoadInt(reinterpret_cast<const uint32_t*>(sPtr++));
+                XMVECTOR v = XMLoadInt(reinterpret_cast<uint32_t const*>(sPtr++));
                 v          = XMConvertVectorIntToFloat(v, 0);
                 if (dPtr >= ePtr)
                     break;
@@ -946,11 +946,11 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_D24_UNORM_S8_UINT:
         if (size >= sizeof(uint32_t))
         {
-            auto sPtr = static_cast<const uint32_t*>(pSource);
+            auto sPtr = static_cast<uint32_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint32_t) + 1); icount += sizeof(uint32_t))
             {
-                const auto d = static_cast<float>(*sPtr & 0xFFFFFF) / 16777215.f;
-                const auto s = static_cast<float>((*sPtr & 0xFF000000) >> 24);
+                auto const d = static_cast<float>(*sPtr & 0xFFFFFF) / 16777215.f;
+                auto const s = static_cast<float>((*sPtr & 0xFF000000) >> 24);
                 ++sPtr;
                 if (dPtr >= ePtr)
                     break;
@@ -963,10 +963,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R24_UNORM_X8_TYPELESS:
         if (size >= sizeof(uint32_t))
         {
-            auto sPtr = static_cast<const uint32_t*>(pSource);
+            auto sPtr = static_cast<uint32_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint32_t) + 1); icount += sizeof(uint32_t))
             {
-                const auto r = static_cast<float>(*sPtr & 0xFFFFFF) / 16777215.f;
+                auto const r = static_cast<float>(*sPtr & 0xFFFFFF) / 16777215.f;
                 ++sPtr;
                 if (dPtr >= ePtr)
                     break;
@@ -979,10 +979,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_X24_TYPELESS_G8_UINT:
         if (size >= sizeof(uint32_t))
         {
-            auto sPtr = static_cast<const uint32_t*>(pSource);
+            auto sPtr = static_cast<uint32_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint32_t) + 1); icount += sizeof(uint32_t))
             {
-                const auto g = static_cast<float>((*sPtr & 0xFF000000) >> 24);
+                auto const g = static_cast<float>((*sPtr & 0xFF000000) >> 24);
                 ++sPtr;
                 if (dPtr >= ePtr)
                     break;
@@ -1018,7 +1018,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R16_UNORM:
         if (size >= sizeof(uint16_t))
         {
-            const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+            uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint16_t) + 1); icount += sizeof(uint16_t))
             {
                 if (dPtr >= ePtr)
@@ -1032,7 +1032,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R16_UINT:
         if (size >= sizeof(uint16_t))
         {
-            const uint16_t* __restrict sPtr = static_cast<const uint16_t*>(pSource);
+            uint16_t const* __restrict sPtr = static_cast<uint16_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint16_t) + 1); icount += sizeof(uint16_t))
             {
                 if (dPtr >= ePtr)
@@ -1046,7 +1046,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R16_SNORM:
         if (size >= sizeof(int16_t))
         {
-            const int16_t* __restrict sPtr = static_cast<const int16_t*>(pSource);
+            int16_t const* __restrict sPtr = static_cast<int16_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(int16_t) + 1); icount += sizeof(int16_t))
             {
                 if (dPtr >= ePtr)
@@ -1060,7 +1060,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R16_SINT:
         if (size >= sizeof(int16_t))
         {
-            const int16_t* __restrict sPtr = static_cast<const int16_t*>(pSource);
+            int16_t const* __restrict sPtr = static_cast<int16_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(int16_t) + 1); icount += sizeof(int16_t))
             {
                 if (dPtr >= ePtr)
@@ -1074,7 +1074,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R8_UNORM:
         if (size >= sizeof(uint8_t))
         {
-            const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+            uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
             for (size_t icount = 0; icount < size; icount += sizeof(uint8_t))
             {
                 if (dPtr >= ePtr)
@@ -1088,7 +1088,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R8_UINT:
         if (size >= sizeof(uint8_t))
         {
-            const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+            uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
             for (size_t icount = 0; icount < size; icount += sizeof(uint8_t))
             {
                 if (dPtr >= ePtr)
@@ -1102,7 +1102,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R8_SNORM:
         if (size >= sizeof(int8_t))
         {
-            const int8_t* __restrict sPtr = static_cast<const int8_t*>(pSource);
+            int8_t const* __restrict sPtr = static_cast<int8_t const*>(pSource);
             for (size_t icount = 0; icount < size; icount += sizeof(int8_t))
             {
                 if (dPtr >= ePtr)
@@ -1116,7 +1116,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R8_SINT:
         if (size >= sizeof(int8_t))
         {
-            const int8_t* __restrict sPtr = static_cast<const int8_t*>(pSource);
+            int8_t const* __restrict sPtr = static_cast<int8_t const*>(pSource);
             for (size_t icount = 0; icount < size; icount += sizeof(int8_t))
             {
                 if (dPtr >= ePtr)
@@ -1130,7 +1130,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_A8_UNORM:
         if (size >= sizeof(uint8_t))
         {
-            const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+            uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
             for (size_t icount = 0; icount < size; icount += sizeof(uint8_t))
             {
                 if (dPtr >= ePtr)
@@ -1144,7 +1144,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
     case DXGI_FORMAT_R1_UNORM:
         if (size >= sizeof(uint8_t))
         {
-            const uint8_t* __restrict sPtr = static_cast<const uint8_t*>(pSource);
+            uint8_t const* __restrict sPtr = static_cast<uint8_t const*>(pSource);
             for (size_t icount = 0; icount < size; icount += sizeof(uint8_t))
             {
                 for (size_t bcount = 8; bcount > 0; --bcount)
@@ -1275,10 +1275,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
             const XMUBYTEN4* __restrict sPtr = static_cast<const XMUBYTEN4*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(XMUBYTEN4) + 1); icount += sizeof(XMUBYTEN4))
             {
-                const int          v = int(sPtr->x) - 128;
-                const int          u = int(sPtr->y) - 128;
-                const int          y = int(sPtr->z) - 16;
-                const unsigned int a = sPtr->w;
+                int const          v = int(sPtr->x) - 128;
+                int const          u = int(sPtr->y) - 128;
+                int const          y = int(sPtr->z) - 16;
+                unsigned int const a = sPtr->w;
                 ++sPtr;
 
                 // http://msdn.microsoft.com/en-us/library/windows/desktop/dd206750.aspx
@@ -1291,9 +1291,9 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
                 // G = 1.1644Y' - 0.3917Cb' - 0.8128Cr'
                 // B = 1.1644Y' + 2.0172Cb'
 
-                const int r = (298 * y + 409 * v + 128) >> 8;
-                const int g = (298 * y - 100 * u - 208 * v + 128) >> 8;
-                const int b = (298 * y + 516 * u + 128) >> 8;
+                int const r = (298 * y + 409 * v + 128) >> 8;
+                int const g = (298 * y - 100 * u - 208 * v + 128) >> 8;
+                int const b = (298 * y + 516 * u + 128) >> 8;
 
                 if (dPtr >= ePtr)
                     break;
@@ -1312,10 +1312,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
             const XMUDECN4* __restrict sPtr = static_cast<const XMUDECN4*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(XMUDECN4) + 1); icount += sizeof(XMUDECN4))
             {
-                const int64_t      u = int(sPtr->x) - 512;
-                const int64_t      y = int(sPtr->y) - 64;
-                const int64_t      v = int(sPtr->z) - 512;
-                const unsigned int a = sPtr->w;
+                int64_t const      u = int(sPtr->x) - 512;
+                int64_t const      y = int(sPtr->y) - 64;
+                int64_t const      v = int(sPtr->z) - 512;
+                unsigned int const a = sPtr->w;
                 ++sPtr;
 
                 // http://msdn.microsoft.com/en-us/library/windows/desktop/bb970578.aspx
@@ -1328,9 +1328,9 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
                 // G = 1.1678Y' - 0.3929Cb' - 0.8152Cr'
                 // B = 1.1678Y' + 2.0232Cb'
 
-                const auto r = static_cast<int>((76533 * y + 104905 * v + 32768) >> 16);
-                const auto g = static_cast<int>((76533 * y - 25747 * u - 53425 * v + 32768) >> 16);
-                const auto b = static_cast<int>((76533 * y + 132590 * u + 32768) >> 16);
+                auto const r = static_cast<int>((76533 * y + 104905 * v + 32768) >> 16);
+                auto const g = static_cast<int>((76533 * y - 25747 * u - 53425 * v + 32768) >> 16);
+                auto const b = static_cast<int>((76533 * y + 132590 * u + 32768) >> 16);
 
                 if (dPtr >= ePtr)
                     break;
@@ -1349,10 +1349,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
             const XMUSHORTN4* __restrict sPtr = static_cast<const XMUSHORTN4*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(XMUSHORTN4) + 1); icount += sizeof(XMUSHORTN4))
             {
-                const int64_t u = int64_t(sPtr->x) - 32768;
-                const int64_t y = int64_t(sPtr->y) - 4096;
-                const int64_t v = int64_t(sPtr->z) - 32768;
-                const auto    a = static_cast<int>(sPtr->w);
+                int64_t const u = int64_t(sPtr->x) - 32768;
+                int64_t const y = int64_t(sPtr->y) - 4096;
+                int64_t const v = int64_t(sPtr->z) - 32768;
+                auto const    a = static_cast<int>(sPtr->w);
                 ++sPtr;
 
                 // http://msdn.microsoft.com/en-us/library/windows/desktop/bb970578.aspx
@@ -1365,9 +1365,9 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
                 // G = 1.1689Y' - 0.3933Cb' - 0.8160Cr'
                 // B = 1.1689Y'+ 2.0251Cb'
 
-                const auto r = static_cast<int>((76607 * y + 105006 * v + 32768) >> 16);
-                const auto g = static_cast<int>((76607 * y - 25772 * u - 53477 * v + 32768) >> 16);
-                const auto b = static_cast<int>((76607 * y + 132718 * u + 32768) >> 16);
+                auto const r = static_cast<int>((76607 * y + 105006 * v + 32768) >> 16);
+                auto const g = static_cast<int>((76607 * y - 25772 * u - 53477 * v + 32768) >> 16);
+                auto const b = static_cast<int>((76607 * y + 132718 * u + 32768) >> 16);
 
                 if (dPtr >= ePtr)
                     break;
@@ -1386,10 +1386,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
             const XMUBYTEN4* __restrict sPtr = static_cast<const XMUBYTEN4*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(XMUBYTEN4) + 1); icount += sizeof(XMUBYTEN4))
             {
-                const int y0 = int(sPtr->x) - 16;
-                const int u  = int(sPtr->y) - 128;
-                const int y1 = int(sPtr->z) - 16;
-                const int v  = int(sPtr->w) - 128;
+                int const y0 = int(sPtr->x) - 16;
+                int const u  = int(sPtr->y) - 128;
+                int const y1 = int(sPtr->z) - 16;
+                int const v  = int(sPtr->w) - 128;
                 ++sPtr;
 
                 // See AYUV
@@ -1426,10 +1426,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
             const XMUSHORTN4* __restrict sPtr = static_cast<const XMUSHORTN4*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(XMUSHORTN4) + 1); icount += sizeof(XMUSHORTN4))
             {
-                const int64_t y0 = int64_t(sPtr->x >> 6) - 64;
-                const int64_t u  = int64_t(sPtr->y >> 6) - 512;
-                const int64_t y1 = int64_t(sPtr->z >> 6) - 64;
-                const int64_t v  = int64_t(sPtr->w >> 6) - 512;
+                int64_t const y0 = int64_t(sPtr->x >> 6) - 64;
+                int64_t const u  = int64_t(sPtr->y >> 6) - 512;
+                int64_t const y1 = int64_t(sPtr->z >> 6) - 64;
+                int64_t const v  = int64_t(sPtr->w >> 6) - 512;
                 ++sPtr;
 
                 // See Y410
@@ -1465,10 +1465,10 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
             const XMUSHORTN4* __restrict sPtr = static_cast<const XMUSHORTN4*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(XMUSHORTN4) + 1); icount += sizeof(XMUSHORTN4))
             {
-                const int64_t y0 = int64_t(sPtr->x) - 4096;
-                const int64_t u  = int64_t(sPtr->y) - 32768;
-                const int64_t y1 = int64_t(sPtr->z) - 4096;
-                const int64_t v  = int64_t(sPtr->w) - 32768;
+                int64_t const y0 = int64_t(sPtr->x) - 4096;
+                int64_t const u  = int64_t(sPtr->y) - 32768;
+                int64_t const y1 = int64_t(sPtr->z) - 4096;
+                int64_t const v  = int64_t(sPtr->w) - 32768;
                 ++sPtr;
 
                 // See Y416
@@ -1585,7 +1585,7 @@ DirectX::Internal::LoadScanline(XMVECTOR* pDestination, size_t count, const void
         if (size >= sizeof(uint8_t))
         {
             static const XMVECTORF32 s_Scale = { { { 1.f / 15.f, 1.f / 15.f, 0.f, 0.f } } };
-            const uint8_t* __restrict sPtr   = static_cast<const uint8_t*>(pSource);
+            uint8_t const* __restrict sPtr   = static_cast<uint8_t const*>(pSource);
             for (size_t icount = 0; icount < (size - sizeof(uint8_t) + 1); icount += sizeof(uint8_t))
             {
                 XMUNIBBLE4 nibble;
@@ -2015,7 +2015,7 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 {
                     if (sPtr >= ePtr)
                         break;
-                    const float v = XMVectorGetX(*sPtr++);
+                    float const v = XMVectorGetX(*sPtr++);
 
                     // Absolute thresholding generally doesn't give good results for all images
                     // Picking the 'right' threshold automatically requires whole-image analysis
@@ -2171,9 +2171,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 // Cb = -0.1482R - 0.2910G + 0.4392B + 128
                 // Cr =  0.4392R - 0.3678G - 0.0714B + 128
 
-                const int y = ((66 * rgba.x + 129 * rgba.y + 25 * rgba.z + 128) >> 8) + 16;
-                const int u = ((-38 * rgba.x - 74 * rgba.y + 112 * rgba.z + 128) >> 8) + 128;
-                const int v = ((112 * rgba.x - 94 * rgba.y - 18 * rgba.z + 128) >> 8) + 128;
+                int const y = ((66 * rgba.x + 129 * rgba.y + 25 * rgba.z + 128) >> 8) + 16;
+                int const u = ((-38 * rgba.x - 74 * rgba.y + 112 * rgba.z + 128) >> 8) + 128;
+                int const v = ((112 * rgba.x - 94 * rgba.y - 18 * rgba.z + 128) >> 8) + 128;
 
                 dPtr->x = static_cast<uint8_t>(std::min<int>(std::max<int>(v, 0), 255));
                 dPtr->y = static_cast<uint8_t>(std::min<int>(std::max<int>(u, 0), 255));
@@ -2203,13 +2203,13 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 // Cb = -0.1478R - 0.2902G + 0.4379B + 512
                 // Cr =  0.4379R - 0.3667G - 0.0712B + 512
 
-                const int64_t r = rgba.x;
-                const int64_t g = rgba.y;
-                const int64_t b = rgba.z;
+                int64_t const r = rgba.x;
+                int64_t const g = rgba.y;
+                int64_t const b = rgba.z;
 
-                const int y = static_cast<int>((16780 * r + 32942 * g + 6544 * b + 32768) >> 16) + 64;
-                const int u = static_cast<int>((-9683 * r - 19017 * g + 28700 * b + 32768) >> 16) + 512;
-                const int v = static_cast<int>((28700 * r - 24033 * g - 4667 * b + 32768) >> 16) + 512;
+                int const y = static_cast<int>((16780 * r + 32942 * g + 6544 * b + 32768) >> 16) + 64;
+                int const u = static_cast<int>((-9683 * r - 19017 * g + 28700 * b + 32768) >> 16) + 512;
+                int const v = static_cast<int>((28700 * r - 24033 * g - 4667 * b + 32768) >> 16) + 512;
 
                 dPtr->x = static_cast<uint32_t>(std::min<int>(std::max<int>(u, 0), 1023));
                 dPtr->y = static_cast<uint32_t>(std::min<int>(std::max<int>(y, 0), 1023));
@@ -2239,13 +2239,13 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 // Cb = -0.1476R - 0.2899G + 0.4375B + 32768
                 // Cr =  0.4375R - 0.3664G - 0.0711B + 32768
 
-                const int64_t r = int64_t(rgba.x);
-                const int64_t g = int64_t(rgba.y);
-                const int64_t b = int64_t(rgba.z);
+                int64_t const r = int64_t(rgba.x);
+                int64_t const g = int64_t(rgba.y);
+                int64_t const b = int64_t(rgba.z);
 
-                const int y = static_cast<int>((16763 * r + 32910 * g + 6537 * b + 32768) >> 16) + 4096;
-                const int u = static_cast<int>((-9674 * r - 18998 * g + 28672 * b + 32768) >> 16) + 32768;
-                const int v = static_cast<int>((28672 * r - 24010 * g - 4662 * b + 32768) >> 16) + 32768;
+                int const y = static_cast<int>((16763 * r + 32910 * g + 6537 * b + 32768) >> 16) + 4096;
+                int const u = static_cast<int>((-9674 * r - 18998 * g + 28672 * b + 32768) >> 16) + 32768;
+                int const v = static_cast<int>((28672 * r - 24010 * g - 4662 * b + 32768) >> 16) + 32768;
 
                 dPtr->x = static_cast<uint16_t>(std::min<int>(std::max<int>(u, 0), 65535));
                 dPtr->y = static_cast<uint16_t>(std::min<int>(std::max<int>(y, 0), 65535));
@@ -2270,9 +2270,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 XMStoreUByteN4(&rgb1, *sPtr++);
 
                 // See AYUV
-                const int y0 = ((66 * rgb1.x + 129 * rgb1.y + 25 * rgb1.z + 128) >> 8) + 16;
-                const int u0 = ((-38 * rgb1.x - 74 * rgb1.y + 112 * rgb1.z + 128) >> 8) + 128;
-                const int v0 = ((112 * rgb1.x - 94 * rgb1.y - 18 * rgb1.z + 128) >> 8) + 128;
+                int const y0 = ((66 * rgb1.x + 129 * rgb1.y + 25 * rgb1.z + 128) >> 8) + 16;
+                int const u0 = ((-38 * rgb1.x - 74 * rgb1.y + 112 * rgb1.z + 128) >> 8) + 128;
+                int const v0 = ((112 * rgb1.x - 94 * rgb1.y - 18 * rgb1.z + 128) >> 8) + 128;
 
                 XMUBYTEN4 rgb2 = {};
                 if (sPtr < ePtr)
@@ -2280,9 +2280,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                     XMStoreUByteN4(&rgb2, *sPtr++);
                 }
 
-                const int y1 = ((66 * rgb2.x + 129 * rgb2.y + 25 * rgb2.z + 128) >> 8) + 16;
-                const int u1 = ((-38 * rgb2.x - 74 * rgb2.y + 112 * rgb2.z + 128) >> 8) + 128;
-                const int v1 = ((112 * rgb2.x - 94 * rgb2.y - 18 * rgb2.z + 128) >> 8) + 128;
+                int const y1 = ((66 * rgb2.x + 129 * rgb2.y + 25 * rgb2.z + 128) >> 8) + 16;
+                int const u1 = ((-38 * rgb2.x - 74 * rgb2.y + 112 * rgb2.z + 128) >> 8) + 128;
+                int const v1 = ((112 * rgb2.x - 94 * rgb2.y - 18 * rgb2.z + 128) >> 8) + 128;
 
                 dPtr->x = static_cast<uint8_t>(std::min<int>(std::max<int>(y0, 0), 255));
                 dPtr->y = static_cast<uint8_t>(std::min<int>(std::max<int>((u0 + u1) >> 1, 0), 255));
@@ -2312,9 +2312,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 int64_t g = rgb1.y;
                 int64_t b = rgb1.z;
 
-                const int y0 = static_cast<int>((16780 * r + 32942 * g + 6544 * b + 32768) >> 16) + 64;
-                const int u0 = static_cast<int>((-9683 * r - 19017 * g + 28700 * b + 32768) >> 16) + 512;
-                const int v0 = static_cast<int>((28700 * r - 24033 * g - 4667 * b + 32768) >> 16) + 512;
+                int const y0 = static_cast<int>((16780 * r + 32942 * g + 6544 * b + 32768) >> 16) + 64;
+                int const u0 = static_cast<int>((-9683 * r - 19017 * g + 28700 * b + 32768) >> 16) + 512;
+                int const v0 = static_cast<int>((28700 * r - 24033 * g - 4667 * b + 32768) >> 16) + 512;
 
                 XMUDECN4 rgb2 = {};
                 if (sPtr < ePtr)
@@ -2326,9 +2326,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 g = rgb2.y;
                 b = rgb2.z;
 
-                const int y1 = static_cast<int>((16780 * r + 32942 * g + 6544 * b + 32768) >> 16) + 64;
-                const int u1 = static_cast<int>((-9683 * r - 19017 * g + 28700 * b + 32768) >> 16) + 512;
-                const int v1 = static_cast<int>((28700 * r - 24033 * g - 4667 * b + 32768) >> 16) + 512;
+                int const y1 = static_cast<int>((16780 * r + 32942 * g + 6544 * b + 32768) >> 16) + 64;
+                int const u1 = static_cast<int>((-9683 * r - 19017 * g + 28700 * b + 32768) >> 16) + 512;
+                int const v1 = static_cast<int>((28700 * r - 24033 * g - 4667 * b + 32768) >> 16) + 512;
 
                 dPtr->x = static_cast<uint16_t>(std::min<int>(std::max<int>(y0, 0), 1023) << 6);
                 dPtr->y = static_cast<uint16_t>(std::min<int>(std::max<int>((u0 + u1) >> 1, 0), 1023) << 6);
@@ -2357,9 +2357,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 int64_t g = int64_t(rgb1.y);
                 int64_t b = int64_t(rgb1.z);
 
-                const int y0 = static_cast<int>((16763 * r + 32910 * g + 6537 * b + 32768) >> 16) + 4096;
-                const int u0 = static_cast<int>((-9674 * r - 18998 * g + 28672 * b + 32768) >> 16) + 32768;
-                const int v0 = static_cast<int>((28672 * r - 24010 * g - 4662 * b + 32768) >> 16) + 32768;
+                int const y0 = static_cast<int>((16763 * r + 32910 * g + 6537 * b + 32768) >> 16) + 4096;
+                int const u0 = static_cast<int>((-9674 * r - 18998 * g + 28672 * b + 32768) >> 16) + 32768;
+                int const v0 = static_cast<int>((28672 * r - 24010 * g - 4662 * b + 32768) >> 16) + 32768;
 
                 XMUSHORTN4 rgb2 = {};
                 if (sPtr < ePtr)
@@ -2371,9 +2371,9 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
                 g = int64_t(rgb2.y);
                 b = int64_t(rgb2.z);
 
-                const int y1 = static_cast<int>((16763 * r + 32910 * g + 6537 * b + 32768) >> 16) + 4096;
-                const int u1 = static_cast<int>((-9674 * r - 18998 * g + 28672 * b + 32768) >> 16) + 32768;
-                const int v1 = static_cast<int>((28672 * r - 24010 * g - 4662 * b + 32768) >> 16) + 32768;
+                int const y1 = static_cast<int>((16763 * r + 32910 * g + 6537 * b + 32768) >> 16) + 4096;
+                int const u1 = static_cast<int>((-9674 * r - 18998 * g + 28672 * b + 32768) >> 16) + 32768;
+                int const v1 = static_cast<int>((28672 * r - 24010 * g - 4662 * b + 32768) >> 16) + 32768;
 
                 dPtr->x = static_cast<uint16_t>(std::min<int>(std::max<int>(y0, 0), 65535));
                 dPtr->y = static_cast<uint16_t>(std::min<int>(std::max<int>((u0 + u1) >> 1, 0), 65535));
@@ -2527,7 +2527,7 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanline(void* pDestination,
 //-------------------------------------------------------------------------------------
 // Convert DXGI image to/from GUID_WICPixelFormat128bppRGBAFloat (no range conversions)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR32G32B32A32(const Image& srcImage, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR32G32B32A32(Image const& srcImage, ScratchImage& image) noexcept
 {
     if (!srcImage.pixels)
         return E_POINTER;
@@ -2536,7 +2536,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR32G32B32A32(const Im
     if (FAILED(hr))
         return hr;
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -2550,7 +2550,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR32G32B32A32(const Im
         return E_POINTER;
     }
 
-    const uint8_t* pSrc = srcImage.pixels;
+    uint8_t const* pSrc = srcImage.pixels;
     for (size_t h = 0; h < srcImage.height; ++h)
     {
         if (!LoadScanline(reinterpret_cast<XMVECTOR*>(pDest), srcImage.width, pSrc, srcImage.rowPitch, srcImage.format))
@@ -2566,7 +2566,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR32G32B32A32(const Im
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const Image& srcImage, const Image& destImage) noexcept
+_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(Image const& srcImage, Image const& destImage) noexcept
 {
     assert(srcImage.format == DXGI_FORMAT_R32G32B32A32_FLOAT);
 
@@ -2576,7 +2576,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
     if (srcImage.width != destImage.width || srcImage.height != destImage.height)
         return E_FAIL;
 
-    const uint8_t* pSrc  = srcImage.pixels;
+    uint8_t const* pSrc  = srcImage.pixels;
     uint8_t*       pDest = destImage.pixels;
 
     for (size_t h = 0; h < srcImage.height; ++h)
@@ -2591,7 +2591,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const Image& srcImage,
+_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(Image const& srcImage,
     DXGI_FORMAT                                                                        format,
     ScratchImage&                                                                      image) noexcept
 {
@@ -2602,7 +2602,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
     if (FAILED(hr))
         return hr;
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -2619,9 +2619,9 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(Image const* srcImages,
     size_t                                                                             nimages,
-    const TexMetadata&                                                                 metadata,
+    TexMetadata const&                                                                 metadata,
     DXGI_FORMAT                                                                        format,
     ScratchImage&                                                                      result) noexcept
 {
@@ -2644,7 +2644,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
         return E_FAIL;
     }
 
-    const Image* dest = result.GetImages();
+    Image const* dest = result.GetImages();
     if (!dest)
     {
         result.Release();
@@ -2653,8 +2653,8 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
 
     for (size_t index = 0; index < nimages; ++index)
     {
-        const Image& src = srcImages[index];
-        const Image& dst = dest[index];
+        Image const& src = srcImages[index];
+        Image const& dst = dest[index];
 
         assert(src.format == DXGI_FORMAT_R32G32B32A32_FLOAT);
         assert(dst.format == format);
@@ -2665,7 +2665,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
             return E_FAIL;
         }
 
-        const uint8_t* pSrc  = src.pixels;
+        uint8_t const* pSrc  = src.pixels;
         uint8_t*       pDest = dst.pixels;
         if (!pSrc || !pDest)
         {
@@ -2692,7 +2692,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR32G32B32A32(const 
 //-------------------------------------------------------------------------------------
 // Convert DXGI image to/from GUID_WICPixelFormat64bppRGBAHalf (no range conversions)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR16G16B16A16(const Image& srcImage, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR16G16B16A16(Image const& srcImage, ScratchImage& image) noexcept
 {
     if (!srcImage.pixels)
         return E_POINTER;
@@ -2708,7 +2708,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR16G16B16A16(const Im
         return E_OUTOFMEMORY;
     }
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -2722,7 +2722,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR16G16B16A16(const Im
         return E_POINTER;
     }
 
-    const uint8_t* pSrc = srcImage.pixels;
+    uint8_t const* pSrc = srcImage.pixels;
     for (size_t h = 0; h < srcImage.height; ++h)
     {
         if (!LoadScanline(scanline.get(), srcImage.width, pSrc, srcImage.rowPitch, srcImage.format))
@@ -2744,7 +2744,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertToR16G16B16A16(const Im
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR16G16B16A16(const Image& srcImage, const Image& destImage) noexcept
+_Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR16G16B16A16(Image const& srcImage, Image const& destImage) noexcept
 {
     assert(srcImage.format == DXGI_FORMAT_R16G16B16A16_FLOAT);
 
@@ -2758,7 +2758,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ConvertFromR16G16B16A16(const 
     if (!scanline)
         return E_OUTOFMEMORY;
 
-    const uint8_t* pSrc  = srcImage.pixels;
+    uint8_t const* pSrc  = srcImage.pixels;
     uint8_t*       pDest = destImage.pixels;
 
     for (size_t h = 0; h < srcImage.height; ++h)
@@ -2860,7 +2860,7 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanlineLinear(void* pDestin
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ bool DirectX::Internal::LoadScanlineLinear(XMVECTOR* pDestination,
     size_t                                                                  count,
-    const void*                                                             pSource,
+    void const*                                                             pSource,
     size_t                                                                  size,
     DXGI_FORMAT                                                             format,
     TEX_FILTER_FLAGS                                                        flags) noexcept
@@ -2932,7 +2932,7 @@ namespace
         uint32_t    flags;
     };
 
-    const ConvertData g_ConvertTable[] = {
+    ConvertData const g_ConvertTable[] = {
         // clang-format off
         { DXGI_FORMAT_R32G32B32A32_FLOAT,           32, CONVF_FLOAT | CONVF_R | CONVF_G | CONVF_B | CONVF_A },
         { DXGI_FORMAT_R32G32B32A32_UINT,            32, CONVF_UINT | CONVF_R | CONVF_G | CONVF_B | CONVF_A },
@@ -3023,10 +3023,10 @@ namespace
     };
 
 #pragma prefast(suppress : 25004, "Signature must match bsearch");
-    int __cdecl ConvertCompare(const void* ptr1, const void* ptr2) noexcept
+    int __cdecl ConvertCompare(void const* ptr1, void const* ptr2) noexcept
     {
-        auto p1 = static_cast<const ConvertData*>(ptr1);
-        auto p2 = static_cast<const ConvertData*>(ptr2);
+        auto p1 = static_cast<ConvertData const*>(ptr1);
+        auto p2 = static_cast<ConvertData const*>(ptr2);
         if (p1->format == p2->format)
             return 0;
         else
@@ -3048,7 +3048,7 @@ _Use_decl_annotations_ uint32_t DirectX::Internal::GetConvertFlags(DXGI_FORMAT f
 #endif
 
     ConvertData key = { format, 0, 0 };
-    auto        in  = reinterpret_cast<const ConvertData*>(
+    auto        in  = reinterpret_cast<ConvertData const*>(
         bsearch(&key, g_ConvertTable, std::size(g_ConvertTable), sizeof(ConvertData), ConvertCompare));
     return (in) ? in->flags : 0;
 }
@@ -3079,10 +3079,10 @@ _Use_decl_annotations_ void DirectX::Internal::ConvertScanline(XMVECTOR* pBuffer
 
     // Determine conversion details about source and dest formats
     ConvertData key = { inFormat, 0, 0 };
-    auto        in  = reinterpret_cast<const ConvertData*>(
+    auto        in  = reinterpret_cast<ConvertData const*>(
         bsearch(&key, g_ConvertTable, std::size(g_ConvertTable), sizeof(ConvertData), ConvertCompare));
     key.format = outFormat;
-    auto out   = reinterpret_cast<const ConvertData*>(
+    auto out   = reinterpret_cast<ConvertData const*>(
         bsearch(&key, g_ConvertTable, std::size(g_ConvertTable), sizeof(ConvertData), ConvertCompare));
     if (!in || !out)
     {
@@ -3145,7 +3145,7 @@ _Use_decl_annotations_ void DirectX::Internal::ConvertScanline(XMVECTOR* pBuffer
     }
 
     // Handle conversion special cases
-    const uint32_t diffFlags = in->flags ^ out->flags;
+    uint32_t const diffFlags = in->flags ^ out->flags;
     if (diffFlags != 0)
     {
         if (diffFlags & CONVF_DEPTH)
@@ -3813,7 +3813,7 @@ _Use_decl_annotations_ void DirectX::Internal::ConvertScanline(XMVECTOR* pBuffer
 namespace
 {
     // 4X4X4 ordered dithering matrix
-    const float g_Dither[] = {
+    float const g_Dither[] = {
         // (z & 3) + ( (y & 3) * 8) + (x & 3)
         0.468750f,
         -0.031250f,
@@ -4103,7 +4103,7 @@ _Use_decl_annotations_ bool DirectX::Internal::StoreScanlineDither(void* pDestin
         ordered[3] = XMVectorSplatW(dither);
     }
 
-    const void* ePtr = static_cast<const uint8_t*>(pDestination) + size;
+    void const* ePtr = static_cast<uint8_t const*>(pDestination) + size;
 
 #ifdef _PREFAST_
     *reinterpret_cast<uint8_t*>(pDestination) = 0;
@@ -4687,7 +4687,7 @@ namespace
             filter &= ~(TEX_FILTER_SRGB_IN | TEX_FILTER_SRGB_OUT);
         }
 
-        const auto wicsrgb = CheckWICColorSpace(pfGUID, targetGUID);
+        auto const wicsrgb = CheckWICColorSpace(pfGUID, targetGUID);
 
         if (wicsrgb != (filter & (TEX_FILTER_SRGB_IN | TEX_FILTER_SRGB_OUT)))
         {
@@ -4782,12 +4782,12 @@ namespace
         _In_ const Image&                                  destImage,
         _In_ float                                         threshold,
         size_t                                             z,
-        const std::function<bool __cdecl(size_t, size_t)>& statusCallback) noexcept
+        std::function<bool __cdecl(size_t, size_t)> const& statusCallback) noexcept
     {
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
             return E_POINTER;
@@ -4974,7 +4974,7 @@ namespace
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
             return E_POINTER;
@@ -5012,15 +5012,15 @@ namespace
 
             // Convert 4:1:1 to 4:2:2
             {
-                const size_t rowPitch = srcImage.rowPitch;
+                size_t const rowPitch = srcImage.rowPitch;
 
-                const uint8_t* sourceE = pSrc + srcImage.slicePitch;
-                const uint8_t* pSrcUV  = pSrc + (srcImage.height * rowPitch);
+                uint8_t const* sourceE = pSrc + srcImage.slicePitch;
+                uint8_t const* pSrcUV  = pSrc + (srcImage.height * rowPitch);
 
                 for (size_t y = 0; y < srcImage.height; ++y)
                 {
-                    const uint8_t* sPtrY  = pSrc;
-                    const uint8_t* sPtrUV = pSrcUV;
+                    uint8_t const* sPtrY  = pSrc;
+                    uint8_t const* sPtrUV = pSrcUV;
 
                     XMUBYTEN4* __restrict dPtr = reinterpret_cast<XMUBYTEN4*>(pDest);
 
@@ -5029,8 +5029,8 @@ namespace
                         if ((sPtrUV + 1) >= sourceE)
                             break;
 
-                        const uint8_t u = *(sPtrUV++);
-                        const uint8_t v = *(sPtrUV++);
+                        uint8_t const u = *(sPtrUV++);
+                        uint8_t const v = *(sPtrUV++);
 
                         dPtr->x = *(sPtrY++);
                         dPtr->y = u;
@@ -5068,7 +5068,7 @@ namespace
 // Convert image
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::Convert(const Image& srcImage, DXGI_FORMAT format, TEX_FILTER_FLAGS filter, float threshold, ScratchImage& image) noexcept
+DirectX::Convert(Image const& srcImage, DXGI_FORMAT format, TEX_FILTER_FLAGS filter, float threshold, ScratchImage& image) noexcept
 {
     ConvertOptions options = {};
     options.filter         = filter;
@@ -5077,9 +5077,9 @@ DirectX::Convert(const Image& srcImage, DXGI_FORMAT format, TEX_FILTER_FLAGS fil
     return ConvertEx(srcImage, format, options, image, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image& srcImage,
+_Use_decl_annotations_ HRESULT DirectX::ConvertEx(Image const& srcImage,
     DXGI_FORMAT                                                format,
-    const ConvertOptions&                                      options,
+    ConvertOptions const&                                      options,
     ScratchImage&                                              image,
     std::function<bool __cdecl(size_t, size_t)>                statusCallback)
 {
@@ -5100,7 +5100,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image& srcImage,
     if (FAILED(hr))
         return hr;
 
-    const Image* rimage = image.GetImage(0, 0, 0);
+    Image const* rimage = image.GetImage(0, 0, 0);
     if (!rimage)
     {
         image.Release();
@@ -5147,9 +5147,9 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image& srcImage,
 //-------------------------------------------------------------------------------------
 // Convert image (complex)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::Convert(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::Convert(Image const* srcImages,
     size_t                                                   nimages,
-    const TexMetadata&                                       metadata,
+    TexMetadata const&                                       metadata,
     DXGI_FORMAT                                              format,
     TEX_FILTER_FLAGS                                         filter,
     float                                                    threshold,
@@ -5162,11 +5162,11 @@ _Use_decl_annotations_ HRESULT DirectX::Convert(const Image* srcImages,
     return ConvertEx(srcImages, nimages, metadata, format, options, result, nullptr);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::ConvertEx(Image const* srcImages,
     size_t                                                     nimages,
-    const TexMetadata&                                         metadata,
+    TexMetadata const&                                         metadata,
     DXGI_FORMAT                                                format,
-    const ConvertOptions&                                      options,
+    ConvertOptions const&                                      options,
     ScratchImage&                                              result,
     std::function<bool __cdecl(size_t, size_t)>                statusCallback)
 {
@@ -5201,7 +5201,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
         return E_FAIL;
     }
 
-    const Image* dest = result.GetImages();
+    Image const* dest = result.GetImages();
     if (!dest)
     {
         result.Release();
@@ -5218,7 +5218,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
     }
 
     WICPixelFormatGUID pfGUID, targetGUID;
-    const bool         usewic = !metadata.IsPMAlpha() && UseWICConversion(options.filter, metadata.format, format, pfGUID, targetGUID);
+    bool const         usewic = !metadata.IsPMAlpha() && UseWICConversion(options.filter, metadata.format, format, pfGUID, targetGUID);
 
     switch (metadata.dimension)
     {
@@ -5226,7 +5226,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
     case TEX_DIMENSION_TEXTURE2D:
         for (size_t index = 0; index < nimages; ++index)
         {
-            const Image& src = srcImages[index];
+            Image const& src = srcImages[index];
             if (src.format != metadata.format)
             {
                 result.Release();
@@ -5239,7 +5239,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
                 return E_FAIL;
             }
 
-            const Image& dst = dest[index];
+            Image const& dst = dest[index];
             assert(dst.format == format);
 
             if (src.width != dst.width || src.height != dst.height)
@@ -5287,7 +5287,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
                     return E_FAIL;
                 }
 
-                const Image& src = srcImages[index];
+                Image const& src = srcImages[index];
                 if (src.format != metadata.format)
                 {
                     result.Release();
@@ -5300,7 +5300,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
                     return E_FAIL;
                 }
 
-                const Image& dst = dest[index];
+                Image const& dst = dest[index];
                 assert(dst.format == format);
 
                 if (src.width != dst.width || src.height != dst.height)
@@ -5358,7 +5358,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertEx(const Image* srcImages,
 //-------------------------------------------------------------------------------------
 // Convert image from planar to single plane (image)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image& srcImage, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(Image const& srcImage, ScratchImage& image) noexcept
 {
     if (!IsPlanar(srcImage.format))
         return E_INVALIDARG;
@@ -5377,7 +5377,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image& srcIma
     if (FAILED(hr))
         return hr;
 
-    const Image* rimage = image.GetImage(0, 0, 0);
+    Image const* rimage = image.GetImage(0, 0, 0);
     if (!rimage)
     {
         image.Release();
@@ -5397,9 +5397,9 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image& srcIma
 //-------------------------------------------------------------------------------------
 // Convert image from planar to single plane (complex)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(Image const* srcImages,
     size_t                                                                nimages,
-    const TexMetadata&                                                    metadata,
+    TexMetadata const&                                                    metadata,
     ScratchImage&                                                         result) noexcept
 {
     if (!srcImages || !nimages || !IsPlanar(metadata.format))
@@ -5430,7 +5430,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image* srcIma
         return E_FAIL;
     }
 
-    const Image* dest = result.GetImages();
+    Image const* dest = result.GetImages();
     if (!dest)
     {
         result.Release();
@@ -5439,7 +5439,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image* srcIma
 
     for (size_t index = 0; index < nimages; ++index)
     {
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
         if (src.format != metadata.format)
         {
             result.Release();
@@ -5449,7 +5449,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image* srcIma
         if ((src.width > UINT32_MAX) || (src.height > UINT32_MAX))
             return E_FAIL;
 
-        const Image& dst = dest[index];
+        Image const& dst = dest[index];
         assert(dst.format == format);
 
         if (src.width != dst.width || src.height != dst.height)
@@ -5474,7 +5474,7 @@ _Use_decl_annotations_ HRESULT DirectX::ConvertToSinglePlane(const Image* srcIma
 //-------------------------------------------------------------------------------------
 DirectX::FORMAT_TYPE DirectX::FormatDataType(_In_ DXGI_FORMAT fmt) noexcept
 {
-    const auto cflags = GetConvertFlags(fmt);
+    auto const cflags = GetConvertFlags(fmt);
 
     switch (cflags & (CONVF_FLOAT | CONVF_UNORM | CONVF_UINT | CONVF_SNORM | CONVF_SINT))
     {

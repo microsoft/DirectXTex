@@ -131,7 +131,7 @@ namespace
     }
 #endif
 
-    HRESULT ScaleAlpha(const Image& srcImage, float alphaScale, const Image& destImage) noexcept
+    HRESULT ScaleAlpha(Image const& srcImage, float alphaScale, Image const& destImage) noexcept
     {
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
@@ -142,7 +142,7 @@ namespace
             return E_OUTOFMEMORY;
         }
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
         {
@@ -182,13 +182,13 @@ namespace
     {
         for (size_t sy = 0; sy < N; ++sy)
         {
-            const float fy  = (float(sy) + 0.5f) / float(N);
-            const float ify = 1.0f - fy;
+            float const fy  = (float(sy) + 0.5f) / float(N);
+            float const ify = 1.0f - fy;
 
             for (size_t sx = 0; sx < N; ++sx)
             {
-                const float fx  = (float(sx) + 0.5f) / float(N);
-                const float ifx = 1.0f - fx;
+                float const fx  = (float(sx) + 0.5f) / float(N);
+                float const ifx = 1.0f - fx;
 
                 // [0]=(x+0, y+0), [1]=(x+0, y+1), [2]=(x+1, y+0), [3]=(x+1, y+1)
                 vectors[sy * N + sx] = XMVectorSet(ifx * ify, ifx * fy, fx * ify, fx * fy);
@@ -196,7 +196,7 @@ namespace
         }
     }
 
-    HRESULT CalculateAlphaCoverage(const Image& srcImage, float alphaReference, float alphaScale, float& coverage) noexcept
+    HRESULT CalculateAlphaCoverage(Image const& srcImage, float alphaReference, float alphaScale, float& coverage) noexcept
     {
         coverage = 0.0f;
 
@@ -214,7 +214,7 @@ namespace
 
         const XMVECTOR scale = XMVectorReplicate(alphaScale);
 
-        const uint8_t* pSrcRow0 = srcImage.pixels;
+        uint8_t const* pSrcRow0 = srcImage.pixels;
         if (!pSrcRow0)
         {
             return E_POINTER;
@@ -232,7 +232,7 @@ namespace
                 return E_FAIL;
             }
 
-            const uint8_t* pSrcRow1 = pSrcRow0 + srcImage.rowPitch;
+            uint8_t const* pSrcRow1 = pSrcRow0 + srcImage.rowPitch;
             if (!LoadScanlineLinear(row1.get(), srcImage.width, pSrcRow1, srcImage.rowPitch, srcImage.format, TEX_FILTER_DEFAULT))
             {
                 return E_FAIL;
@@ -262,7 +262,7 @@ namespace
 
                 for (size_t sy = 0; sy < N; ++sy)
                 {
-                    const size_t ry = sy * N;
+                    size_t const ry = sy * N;
                     for (size_t sx = 0; sx < N; ++sx)
                     {
                         v = VectorSum(XMVectorMultiply(v, convolution[ry + sx]));
@@ -286,7 +286,7 @@ namespace
         return S_OK;
     }
 
-    HRESULT EstimateAlphaScaleForCoverage(const Image& srcImage, float alphaReference, float targetCoverage, float& alphaScale) noexcept
+    HRESULT EstimateAlphaScaleForCoverage(Image const& srcImage, float alphaReference, float targetCoverage, float& alphaScale) noexcept
     {
         float minAlphaScale = 0.0f;
         float maxAlphaScale = 4.0f;
@@ -304,7 +304,7 @@ namespace
                 return hr;
             }
 
-            const float error = fabsf(currentCoverage - targetCoverage);
+            float const error = fabsf(currentCoverage - targetCoverage);
             if (error < bestError)
             {
                 bestError = error;
@@ -334,7 +334,7 @@ _Use_decl_annotations_ bool DirectX::CalculateMipLevels(size_t width, size_t hei
 {
     if (mipLevels > 1)
     {
-        const size_t maxMips = CountMips(width, height);
+        size_t const maxMips = CountMips(width, height);
         if (mipLevels > maxMips)
             return false;
     }
@@ -353,7 +353,7 @@ _Use_decl_annotations_ bool DirectX::CalculateMipLevels3D(size_t width, size_t h
 {
     if (mipLevels > 1)
     {
-        const size_t maxMips = CountMips3D(width, height, depth);
+        size_t const maxMips = CountMips3D(width, height, depth);
         if (mipLevels > maxMips)
             return false;
     }
@@ -376,12 +376,12 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ResizeSeparateColorAndAlpha(IW
     size_t                                                                                        newWidth,
     size_t                                                                                        newHeight,
     TEX_FILTER_FLAGS                                                                              filter,
-    const Image*                                                                                  img) noexcept
+    Image const*                                                                                  img) noexcept
 {
     if (!pWIC || !original || !img)
         return E_POINTER;
 
-    const WICBitmapInterpolationMode interpolationMode = GetWICInterp(filter);
+    WICBitmapInterpolationMode const interpolationMode = GetWICInterp(filter);
 
     WICPixelFormatGUID desiredPixelFormat = GUID_WICPixelFormatUndefined;
     HRESULT            hr                 = original->GetPixelFormat(&desiredPixelFormat);
@@ -554,7 +554,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::ResizeSeparateColorAndAlpha(IW
                 for (size_t i = 0; SUCCEEDED(hr) && i < newWidth; i++)
                 {
                     size_t       colorWithAlphaIndex = (j * colorWithAlphaStride) + (i * colorWithAlphaBytesPerPixel);
-                    const size_t colorIndex          = (j * colorStride) + (i * colorBytesPerPixel);
+                    size_t const colorIndex          = (j * colorStride) + (i * colorBytesPerPixel);
 
                     if (((colorWithAlphaIndex + colorBytesInPixel) > colorWithAlphaSizeInBytes)
                         || ((colorIndex + colorBytesPerPixel) > colorSizeInBytes))
@@ -707,7 +707,7 @@ namespace
             return hr;
 
         // Copy base image to top miplevel
-        const Image* img0 = mipChain.GetImage(0, item, 0);
+        Image const* img0 = mipChain.GetImage(0, item, 0);
         if (!img0)
             return E_POINTER;
 
@@ -715,10 +715,10 @@ namespace
         if (!pDest)
             return E_POINTER;
 
-        const uint8_t* pSrc = baseImage.pixels;
+        uint8_t const* pSrc = baseImage.pixels;
         for (size_t h = 0; h < height; ++h)
         {
-            const size_t msize = std::min<size_t>(img0->rowPitch, baseImage.rowPitch);
+            size_t const msize = std::min<size_t>(img0->rowPitch, baseImage.rowPitch);
             memcpy_s(pDest, img0->rowPitch, pSrc, msize);
             pSrc += baseImage.rowPitch;
             pDest += img0->rowPitch;
@@ -742,7 +742,7 @@ namespace
         // Resize base image to each target mip level
         for (size_t level = 1; level < levels; ++level)
         {
-            const Image* img = mipChain.GetImage(level, item, 0);
+            Image const* img = mipChain.GetImage(level, item, 0);
             if (!img)
                 return E_POINTER;
 
@@ -841,9 +841,9 @@ namespace
         // Copy base image(s) to top of mip chain
         for (size_t item = 0; item < nimages; ++item)
         {
-            const Image& src = baseImages[item];
+            Image const& src = baseImages[item];
 
-            const Image* dest = mipChain.GetImage(0, item, 0);
+            Image const* dest = mipChain.GetImage(0, item, 0);
             if (!dest)
             {
                 mipChain.Release();
@@ -859,11 +859,11 @@ namespace
                 return E_POINTER;
             }
 
-            const uint8_t* pSrc     = src.pixels;
-            const size_t   rowPitch = src.rowPitch;
+            uint8_t const* pSrc     = src.pixels;
+            size_t const   rowPitch = src.rowPitch;
             for (size_t h = 0; h < mdata.height; ++h)
             {
-                const size_t msize = std::min<size_t>(dest->rowPitch, rowPitch);
+                size_t const msize = std::min<size_t>(dest->rowPitch, rowPitch);
                 memcpy(pDest, pSrc, msize);
                 pSrc += rowPitch;
                 pDest += dest->rowPitch;
@@ -874,7 +874,7 @@ namespace
     }
 
     //--- 2D Point Filter ---
-    HRESULT Generate2DMipsPointFilter(size_t levels, const ScratchImage& mipChain, size_t item) noexcept
+    HRESULT Generate2DMipsPointFilter(size_t levels, ScratchImage const& mipChain, size_t item) noexcept
     {
         if (!mipChain.GetImages())
             return E_INVALIDARG;
@@ -903,22 +903,22 @@ namespace
 #endif
 
             // 2D point filter
-            const Image* src  = mipChain.GetImage(level - 1, item, 0);
-            const Image* dest = mipChain.GetImage(level, item, 0);
+            Image const* src  = mipChain.GetImage(level - 1, item, 0);
+            Image const* dest = mipChain.GetImage(level, item, 0);
 
             if (!src || !dest)
                 return E_POINTER;
 
-            const uint8_t* pSrc  = src->pixels;
+            uint8_t const* pSrc  = src->pixels;
             uint8_t*       pDest = dest->pixels;
 
-            const size_t rowPitch = src->rowPitch;
+            size_t const rowPitch = src->rowPitch;
 
-            const size_t nwidth  = (width > 1) ? (width >> 1) : 1;
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nwidth  = (width > 1) ? (width >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
 
-            const size_t xinc = (width << 16) / nwidth;
-            const size_t yinc = (height << 16) / nheight;
+            size_t const xinc = (width << 16) / nwidth;
+            size_t const yinc = (height << 16) / nheight;
 
             size_t lasty = size_t(-1);
 
@@ -957,7 +957,7 @@ namespace
     }
 
     //--- 2D Box Filter ---
-    HRESULT Generate2DMipsBoxFilter(size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain, size_t item) noexcept
+    HRESULT Generate2DMipsBoxFilter(size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain, size_t item) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -1002,19 +1002,19 @@ namespace
             }
 
             // 2D box filter
-            const Image* src  = mipChain.GetImage(level - 1, item, 0);
-            const Image* dest = mipChain.GetImage(level, item, 0);
+            Image const* src  = mipChain.GetImage(level - 1, item, 0);
+            Image const* dest = mipChain.GetImage(level, item, 0);
 
             if (!src || !dest)
                 return E_POINTER;
 
-            const uint8_t* pSrc  = src->pixels;
+            uint8_t const* pSrc  = src->pixels;
             uint8_t*       pDest = dest->pixels;
 
-            const size_t rowPitch = src->rowPitch;
+            size_t const rowPitch = src->rowPitch;
 
-            const size_t nwidth  = (width > 1) ? (width >> 1) : 1;
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nwidth  = (width > 1) ? (width >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
 
             for (size_t y = 0; y < nheight; ++y)
             {
@@ -1031,7 +1031,7 @@ namespace
 
                 for (size_t x = 0; x < nwidth; ++x)
                 {
-                    const size_t x2 = x << 1;
+                    size_t const x2 = x << 1;
 
                     AVERAGE4(target[x], urow0[x2], urow1[x2], urow2[x2], urow3[x2])
                 }
@@ -1052,7 +1052,7 @@ namespace
     }
 
     //--- 2D Linear Filter ---
-    HRESULT Generate2DMipsLinearFilter(size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain, size_t item) noexcept
+    HRESULT Generate2DMipsLinearFilter(size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain, size_t item) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -1087,21 +1087,21 @@ namespace
         for (size_t level = 1; level < levels; ++level)
         {
             // 2D linear filter
-            const Image* src  = mipChain.GetImage(level - 1, item, 0);
-            const Image* dest = mipChain.GetImage(level, item, 0);
+            Image const* src  = mipChain.GetImage(level - 1, item, 0);
+            Image const* dest = mipChain.GetImage(level, item, 0);
 
             if (!src || !dest)
                 return E_POINTER;
 
-            const uint8_t* pSrc  = src->pixels;
+            uint8_t const* pSrc  = src->pixels;
             uint8_t*       pDest = dest->pixels;
 
-            const size_t rowPitch = src->rowPitch;
+            size_t const rowPitch = src->rowPitch;
 
-            const size_t nwidth = (width > 1) ? (width >> 1) : 1;
+            size_t const nwidth = (width > 1) ? (width >> 1) : 1;
             CreateLinearFilter(width, nwidth, (filter & TEX_FILTER_WRAP_U) != 0, lfX);
 
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
             CreateLinearFilter(height, nheight, (filter & TEX_FILTER_WRAP_V) != 0, lfY);
 
 #ifdef _DEBUG
@@ -1114,7 +1114,7 @@ namespace
 
             for (size_t y = 0; y < nheight; ++y)
             {
-                const auto& toY = lfY[y];
+                auto const& toY = lfY[y];
 
                 if (toY.u0 != u0)
                 {
@@ -1144,7 +1144,7 @@ namespace
 
                 for (size_t x = 0; x < nwidth; ++x)
                 {
-                    const auto& toX = lfX[x];
+                    auto const& toX = lfX[x];
 
                     BILINEAR_INTERPOLATE(target[x], toX, toY, row0, row1)
                 }
@@ -1169,7 +1169,7 @@ namespace
 #pragma clang diagnostic ignored "-Wextra-semi-stmt"
 #endif
 
-    HRESULT Generate2DMipsCubicFilter(size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain, size_t item) noexcept
+    HRESULT Generate2DMipsCubicFilter(size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain, size_t item) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -1206,21 +1206,21 @@ namespace
         for (size_t level = 1; level < levels; ++level)
         {
             // 2D cubic filter
-            const Image* src  = mipChain.GetImage(level - 1, item, 0);
-            const Image* dest = mipChain.GetImage(level, item, 0);
+            Image const* src  = mipChain.GetImage(level - 1, item, 0);
+            Image const* dest = mipChain.GetImage(level, item, 0);
 
             if (!src || !dest)
                 return E_POINTER;
 
-            const uint8_t* pSrc  = src->pixels;
+            uint8_t const* pSrc  = src->pixels;
             uint8_t*       pDest = dest->pixels;
 
-            const size_t rowPitch = src->rowPitch;
+            size_t const rowPitch = src->rowPitch;
 
-            const size_t nwidth = (width > 1) ? (width >> 1) : 1;
+            size_t const nwidth = (width > 1) ? (width >> 1) : 1;
             CreateCubicFilter(width, nwidth, (filter & TEX_FILTER_WRAP_U) != 0, (filter & TEX_FILTER_MIRROR_U) != 0, cfX);
 
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
             CreateCubicFilter(height, nheight, (filter & TEX_FILTER_WRAP_V) != 0, (filter & TEX_FILTER_MIRROR_V) != 0, cfY);
 
 #ifdef _DEBUG
@@ -1237,7 +1237,7 @@ namespace
 
             for (size_t y = 0; y < nheight; ++y)
             {
-                const auto& toY = cfY[y];
+                auto const& toY = cfY[y];
 
                 // Scanline 1
                 if (toY.u0 != u0)
@@ -1328,7 +1328,7 @@ namespace
 
                 for (size_t x = 0; x < nwidth; ++x)
                 {
-                    const auto& toX = cfX[x];
+                    auto const& toX = cfX[x];
 
                     XMVECTOR C0, C1, C2, C3;
 
@@ -1356,7 +1356,7 @@ namespace
     }
 
     //--- 2D Triangle Filter ---
-    HRESULT Generate2DMipsTriangleFilter(size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain, size_t item) noexcept
+    HRESULT Generate2DMipsTriangleFilter(size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain, size_t item) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -1389,24 +1389,24 @@ namespace
         for (size_t level = 1; level < levels; ++level)
         {
             // 2D triangle filter
-            const Image* src  = mipChain.GetImage(level - 1, item, 0);
-            const Image* dest = mipChain.GetImage(level, item, 0);
+            Image const* src  = mipChain.GetImage(level - 1, item, 0);
+            Image const* dest = mipChain.GetImage(level, item, 0);
 
             if (!src || !dest)
                 return E_POINTER;
 
-            const uint8_t* pSrc     = src->pixels;
-            const size_t   rowPitch = src->rowPitch;
-            const uint8_t* pEndSrc  = pSrc + rowPitch * height;
+            uint8_t const* pSrc     = src->pixels;
+            size_t const   rowPitch = src->rowPitch;
+            uint8_t const* pEndSrc  = pSrc + rowPitch * height;
 
             uint8_t* pDest = dest->pixels;
 
-            const size_t nwidth = (width > 1) ? (width >> 1) : 1;
+            size_t const nwidth = (width > 1) ? (width >> 1) : 1;
             HRESULT      hr     = CreateTriangleFilter(width, nwidth, (filter & TEX_FILTER_WRAP_U) != 0, tfX);
             if (FAILED(hr))
                 return hr;
 
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
             hr                   = CreateTriangleFilter(height, nheight, (filter & TEX_FILTER_WRAP_V) != 0, tfY);
             if (FAILED(hr))
                 return hr;
@@ -1415,15 +1415,15 @@ namespace
             memset(row, 0xCD, sizeof(XMVECTOR) * width);
 #endif
 
-            auto xFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfX.get()) + tfX->sizeInBytes);
-            auto yFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfY.get()) + tfY->sizeInBytes);
+            auto xFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfX.get()) + tfX->sizeInBytes);
+            auto yFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfY.get()) + tfY->sizeInBytes);
 
             // Count times rows get written (and clear out any leftover accumulation rows from last miplevel)
             for (FilterFrom* yFrom = tfY->from; yFrom < yFromEnd;)
             {
                 for (size_t j = 0; j < yFrom->count; ++j)
                 {
-                    const size_t v = yFrom->to[j].u;
+                    size_t const v = yFrom->to[j].u;
                     assert(v < nheight);
                     TriangleRow* rowAcc = &rowActive[v];
 
@@ -1444,7 +1444,7 @@ namespace
                 // Create accumulation rows as needed
                 for (size_t j = 0; j < yFrom->count; ++j)
                 {
-                    const size_t v = yFrom->to[j].u;
+                    size_t const v = yFrom->to[j].u;
                     assert(v < nheight);
                     TriangleRow* rowAcc = &rowActive[v];
 
@@ -1485,9 +1485,9 @@ namespace
                 {
                     for (size_t j = 0; j < yFrom->count; ++j)
                     {
-                        const size_t v = yFrom->to[j].u;
+                        size_t const v = yFrom->to[j].u;
                         assert(v < nheight);
-                        const float yweight = yFrom->to[j].weight;
+                        float const yweight = yFrom->to[j].weight;
 
                         XMVECTOR* accPtr = rowActive[v].scanline.get();
                         if (!accPtr)
@@ -1579,8 +1579,8 @@ namespace
 
         assert(levels > 1);
 
-        const size_t width  = baseImages[0].width;
-        const size_t height = baseImages[0].height;
+        size_t const width  = baseImages[0].width;
+        size_t const height = baseImages[0].height;
 
         HRESULT hr = mipChain.Initialize3D(baseImages[0].format, width, height, depth, levels);
         if (FAILED(hr))
@@ -1589,9 +1589,9 @@ namespace
         // Copy base images to top slice
         for (size_t slice = 0; slice < depth; ++slice)
         {
-            const Image& src = baseImages[slice];
+            Image const& src = baseImages[slice];
 
-            const Image* dest = mipChain.GetImage(0, 0, slice);
+            Image const* dest = mipChain.GetImage(0, 0, slice);
             if (!dest)
             {
                 mipChain.Release();
@@ -1607,11 +1607,11 @@ namespace
                 return E_POINTER;
             }
 
-            const uint8_t* pSrc     = src.pixels;
-            const size_t   rowPitch = src.rowPitch;
+            uint8_t const* pSrc     = src.pixels;
+            size_t const   rowPitch = src.rowPitch;
             for (size_t h = 0; h < height; ++h)
             {
-                const size_t msize = std::min<size_t>(dest->rowPitch, rowPitch);
+                size_t const msize = std::min<size_t>(dest->rowPitch, rowPitch);
                 memcpy(pDest, pSrc, msize);
                 pSrc += rowPitch;
                 pDest += dest->rowPitch;
@@ -1622,7 +1622,7 @@ namespace
     }
 
     //--- 3D Point Filter ---
-    HRESULT Generate3DMipsPointFilter(size_t depth, size_t levels, const ScratchImage& mipChain) noexcept
+    HRESULT Generate3DMipsPointFilter(size_t depth, size_t levels, ScratchImage const& mipChain) noexcept
     {
         if (!depth || !mipChain.GetImages())
             return E_INVALIDARG;
@@ -1656,29 +1656,29 @@ namespace
             if (depth > 1)
             {
                 // 3D point filter
-                const size_t ndepth = depth >> 1;
+                size_t const ndepth = depth >> 1;
 
-                const size_t zinc = (depth << 16) / ndepth;
+                size_t const zinc = (depth << 16) / ndepth;
 
                 size_t sz = 0;
                 for (size_t slice = 0; slice < ndepth; ++slice)
                 {
-                    const Image* src  = mipChain.GetImage(level - 1, 0, (sz >> 16));
-                    const Image* dest = mipChain.GetImage(level, 0, slice);
+                    Image const* src  = mipChain.GetImage(level - 1, 0, (sz >> 16));
+                    Image const* dest = mipChain.GetImage(level, 0, slice);
 
                     if (!src || !dest)
                         return E_POINTER;
 
-                    const uint8_t* pSrc  = src->pixels;
+                    uint8_t const* pSrc  = src->pixels;
                     uint8_t*       pDest = dest->pixels;
 
-                    const size_t rowPitch = src->rowPitch;
+                    size_t const rowPitch = src->rowPitch;
 
-                    const size_t nwidth  = (width > 1) ? (width >> 1) : 1;
-                    const size_t nheight = (height > 1) ? (height >> 1) : 1;
+                    size_t const nwidth  = (width > 1) ? (width >> 1) : 1;
+                    size_t const nheight = (height > 1) ? (height >> 1) : 1;
 
-                    const size_t xinc = (width << 16) / nwidth;
-                    const size_t yinc = (height << 16) / nheight;
+                    size_t const xinc = (width << 16) / nwidth;
+                    size_t const yinc = (height << 16) / nheight;
 
                     size_t lasty = size_t(-1);
 
@@ -1712,22 +1712,22 @@ namespace
             else
             {
                 // 2D point filter
-                const Image* src  = mipChain.GetImage(level - 1, 0, 0);
-                const Image* dest = mipChain.GetImage(level, 0, 0);
+                Image const* src  = mipChain.GetImage(level - 1, 0, 0);
+                Image const* dest = mipChain.GetImage(level, 0, 0);
 
                 if (!src || !dest)
                     return E_POINTER;
 
-                const uint8_t* pSrc  = src->pixels;
+                uint8_t const* pSrc  = src->pixels;
                 uint8_t*       pDest = dest->pixels;
 
-                const size_t rowPitch = src->rowPitch;
+                size_t const rowPitch = src->rowPitch;
 
-                const size_t nwidth  = (width > 1) ? (width >> 1) : 1;
-                const size_t nheight = (height > 1) ? (height >> 1) : 1;
+                size_t const nwidth  = (width > 1) ? (width >> 1) : 1;
+                size_t const nheight = (height > 1) ? (height >> 1) : 1;
 
-                const size_t xinc = (width << 16) / nwidth;
-                const size_t yinc = (height << 16) / nheight;
+                size_t const xinc = (width << 16) / nwidth;
+                size_t const yinc = (height << 16) / nheight;
 
                 size_t lasty = size_t(-1);
 
@@ -1770,7 +1770,7 @@ namespace
     }
 
     //--- 3D Box Filter ---
-    HRESULT Generate3DMipsBoxFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain) noexcept
+    HRESULT Generate3DMipsBoxFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -1827,29 +1827,29 @@ namespace
             if (depth > 1)
             {
                 // 3D box filter
-                const size_t ndepth = depth >> 1;
+                size_t const ndepth = depth >> 1;
 
                 for (size_t slice = 0; slice < ndepth; ++slice)
                 {
-                    const size_t slicea = std::min<size_t>(slice * 2, depth - 1);
-                    const size_t sliceb = std::min<size_t>(slicea + 1, depth - 1);
+                    size_t const slicea = std::min<size_t>(slice * 2, depth - 1);
+                    size_t const sliceb = std::min<size_t>(slicea + 1, depth - 1);
 
-                    const Image* srca = mipChain.GetImage(level - 1, 0, slicea);
-                    const Image* srcb = mipChain.GetImage(level - 1, 0, sliceb);
-                    const Image* dest = mipChain.GetImage(level, 0, slice);
+                    Image const* srca = mipChain.GetImage(level - 1, 0, slicea);
+                    Image const* srcb = mipChain.GetImage(level - 1, 0, sliceb);
+                    Image const* dest = mipChain.GetImage(level, 0, slice);
 
                     if (!srca || !srcb || !dest)
                         return E_POINTER;
 
-                    const uint8_t* pSrc1 = srca->pixels;
-                    const uint8_t* pSrc2 = srcb->pixels;
+                    uint8_t const* pSrc1 = srca->pixels;
+                    uint8_t const* pSrc2 = srcb->pixels;
                     uint8_t*       pDest = dest->pixels;
 
-                    const size_t aRowPitch = srca->rowPitch;
-                    const size_t bRowPitch = srcb->rowPitch;
+                    size_t const aRowPitch = srca->rowPitch;
+                    size_t const bRowPitch = srcb->rowPitch;
 
-                    const size_t nwidth  = (width > 1) ? (width >> 1) : 1;
-                    const size_t nheight = (height > 1) ? (height >> 1) : 1;
+                    size_t const nwidth  = (width > 1) ? (width >> 1) : 1;
+                    size_t const nheight = (height > 1) ? (height >> 1) : 1;
 
                     for (size_t y = 0; y < nheight; ++y)
                     {
@@ -1877,7 +1877,7 @@ namespace
 
                         for (size_t x = 0; x < nwidth; ++x)
                         {
-                            const size_t x2 = x << 1;
+                            size_t const x2 = x << 1;
 
                             AVERAGE8(target[x], urow0[x2], urow1[x2], urow2[x2], urow3[x2], vrow0[x2], vrow1[x2], vrow2[x2], vrow3[x2])
                         }
@@ -1891,19 +1891,19 @@ namespace
             else
             {
                 // 2D box filter
-                const Image* src  = mipChain.GetImage(level - 1, 0, 0);
-                const Image* dest = mipChain.GetImage(level, 0, 0);
+                Image const* src  = mipChain.GetImage(level - 1, 0, 0);
+                Image const* dest = mipChain.GetImage(level, 0, 0);
 
                 if (!src || !dest)
                     return E_POINTER;
 
-                const uint8_t* pSrc  = src->pixels;
+                uint8_t const* pSrc  = src->pixels;
                 uint8_t*       pDest = dest->pixels;
 
-                const size_t rowPitch = src->rowPitch;
+                size_t const rowPitch = src->rowPitch;
 
-                const size_t nwidth  = (width > 1) ? (width >> 1) : 1;
-                const size_t nheight = (height > 1) ? (height >> 1) : 1;
+                size_t const nwidth  = (width > 1) ? (width >> 1) : 1;
+                size_t const nheight = (height > 1) ? (height >> 1) : 1;
 
                 for (size_t y = 0; y < nheight; ++y)
                 {
@@ -1920,7 +1920,7 @@ namespace
 
                     for (size_t x = 0; x < nwidth; ++x)
                     {
-                        const size_t x2 = x << 1;
+                        size_t const x2 = x << 1;
 
                         AVERAGE4(target[x], urow0[x2], urow1[x2], urow2[x2], urow3[x2])
                     }
@@ -1945,7 +1945,7 @@ namespace
     }
 
     //--- 3D Linear Filter ---
-    HRESULT Generate3DMipsLinearFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain) noexcept
+    HRESULT Generate3DMipsLinearFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -1985,10 +1985,10 @@ namespace
         // Resize base image to each target mip level
         for (size_t level = 1; level < levels; ++level)
         {
-            const size_t nwidth = (width > 1) ? (width >> 1) : 1;
+            size_t const nwidth = (width > 1) ? (width >> 1) : 1;
             CreateLinearFilter(width, nwidth, (filter & TEX_FILTER_WRAP_U) != 0, lfX);
 
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
             CreateLinearFilter(height, nheight, (filter & TEX_FILTER_WRAP_V) != 0, lfY);
 
 #ifdef _DEBUG
@@ -2001,22 +2001,22 @@ namespace
             if (depth > 1)
             {
                 // 3D linear filter
-                const size_t ndepth = depth >> 1;
+                size_t const ndepth = depth >> 1;
                 CreateLinearFilter(depth, ndepth, (filter & TEX_FILTER_WRAP_W) != 0, lfZ);
 
                 for (size_t slice = 0; slice < ndepth; ++slice)
                 {
-                    const auto& toZ = lfZ[slice];
+                    auto const& toZ = lfZ[slice];
 
-                    const Image* srca = mipChain.GetImage(level - 1, 0, toZ.u0);
-                    const Image* srcb = mipChain.GetImage(level - 1, 0, toZ.u1);
+                    Image const* srca = mipChain.GetImage(level - 1, 0, toZ.u0);
+                    Image const* srcb = mipChain.GetImage(level - 1, 0, toZ.u1);
                     if (!srca || !srcb)
                         return E_POINTER;
 
                     size_t u0 = size_t(-1);
                     size_t u1 = size_t(-1);
 
-                    const Image* dest = mipChain.GetImage(level, 0, slice);
+                    Image const* dest = mipChain.GetImage(level, 0, slice);
                     if (!dest)
                         return E_POINTER;
 
@@ -2024,7 +2024,7 @@ namespace
 
                     for (size_t y = 0; y < nheight; ++y)
                     {
-                        const auto& toY = lfY[y];
+                        auto const& toY = lfY[y];
 
                         if (toY.u0 != u0)
                         {
@@ -2077,7 +2077,7 @@ namespace
 
                         for (size_t x = 0; x < nwidth; ++x)
                         {
-                            const auto& toX = lfX[x];
+                            auto const& toX = lfX[x];
 
                             TRILINEAR_INTERPOLATE(target[x], toX, toY, toZ, urow0, urow1, vrow0, vrow1)
                         }
@@ -2091,23 +2091,23 @@ namespace
             else
             {
                 // 2D linear filter
-                const Image* src  = mipChain.GetImage(level - 1, 0, 0);
-                const Image* dest = mipChain.GetImage(level, 0, 0);
+                Image const* src  = mipChain.GetImage(level - 1, 0, 0);
+                Image const* dest = mipChain.GetImage(level, 0, 0);
 
                 if (!src || !dest)
                     return E_POINTER;
 
-                const uint8_t* pSrc  = src->pixels;
+                uint8_t const* pSrc  = src->pixels;
                 uint8_t*       pDest = dest->pixels;
 
-                const size_t rowPitch = src->rowPitch;
+                size_t const rowPitch = src->rowPitch;
 
                 size_t u0 = size_t(-1);
                 size_t u1 = size_t(-1);
 
                 for (size_t y = 0; y < nheight; ++y)
                 {
-                    const auto& toY = lfY[y];
+                    auto const& toY = lfY[y];
 
                     if (toY.u0 != u0)
                     {
@@ -2137,7 +2137,7 @@ namespace
 
                     for (size_t x = 0; x < nwidth; ++x)
                     {
-                        const auto& toX = lfX[x];
+                        auto const& toX = lfX[x];
 
                         BILINEAR_INTERPOLATE(target[x], toX, toY, urow0, urow1)
                     }
@@ -2162,7 +2162,7 @@ namespace
     }
 
     //--- 3D Cubic Filter ---
-    HRESULT Generate3DMipsCubicFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain) noexcept
+    HRESULT Generate3DMipsCubicFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -2215,10 +2215,10 @@ namespace
         // Resize base image to each target mip level
         for (size_t level = 1; level < levels; ++level)
         {
-            const size_t nwidth = (width > 1) ? (width >> 1) : 1;
+            size_t const nwidth = (width > 1) ? (width >> 1) : 1;
             CreateCubicFilter(width, nwidth, (filter & TEX_FILTER_WRAP_U) != 0, (filter & TEX_FILTER_MIRROR_U) != 0, cfX);
 
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
             CreateCubicFilter(height, nheight, (filter & TEX_FILTER_WRAP_V) != 0, (filter & TEX_FILTER_MIRROR_V) != 0, cfY);
 
 #ifdef _DEBUG
@@ -2234,17 +2234,17 @@ namespace
             if (depth > 1)
             {
                 // 3D cubic filter
-                const size_t ndepth = depth >> 1;
+                size_t const ndepth = depth >> 1;
                 CreateCubicFilter(depth, ndepth, (filter & TEX_FILTER_WRAP_W) != 0, (filter & TEX_FILTER_MIRROR_W) != 0, cfZ);
 
                 for (size_t slice = 0; slice < ndepth; ++slice)
                 {
-                    const auto& toZ = cfZ[slice];
+                    auto const& toZ = cfZ[slice];
 
-                    const Image* srca = mipChain.GetImage(level - 1, 0, toZ.u0);
-                    const Image* srcb = mipChain.GetImage(level - 1, 0, toZ.u1);
-                    const Image* srcc = mipChain.GetImage(level - 1, 0, toZ.u2);
-                    const Image* srcd = mipChain.GetImage(level - 1, 0, toZ.u3);
+                    Image const* srca = mipChain.GetImage(level - 1, 0, toZ.u0);
+                    Image const* srcb = mipChain.GetImage(level - 1, 0, toZ.u1);
+                    Image const* srcc = mipChain.GetImage(level - 1, 0, toZ.u2);
+                    Image const* srcd = mipChain.GetImage(level - 1, 0, toZ.u3);
                     if (!srca || !srcb || !srcc || !srcd)
                         return E_POINTER;
 
@@ -2253,7 +2253,7 @@ namespace
                     size_t u2 = size_t(-1);
                     size_t u3 = size_t(-1);
 
-                    const Image* dest = mipChain.GetImage(level, 0, slice);
+                    Image const* dest = mipChain.GetImage(level, 0, slice);
                     if (!dest)
                         return E_POINTER;
 
@@ -2261,7 +2261,7 @@ namespace
 
                     for (size_t y = 0; y < nheight; ++y)
                     {
-                        const auto& toY = cfY[y];
+                        auto const& toY = cfY[y];
 
                         // Scanline 1
                         if (toY.u0 != u0)
@@ -2462,7 +2462,7 @@ namespace
 
                         for (size_t x = 0; x < nwidth; ++x)
                         {
-                            const auto& toX = cfX[x];
+                            auto const& toX = cfX[x];
 
                             XMVECTOR D[4];
 
@@ -2489,16 +2489,16 @@ namespace
             else
             {
                 // 2D cubic filter
-                const Image* src  = mipChain.GetImage(level - 1, 0, 0);
-                const Image* dest = mipChain.GetImage(level, 0, 0);
+                Image const* src  = mipChain.GetImage(level - 1, 0, 0);
+                Image const* dest = mipChain.GetImage(level, 0, 0);
 
                 if (!src || !dest)
                     return E_POINTER;
 
-                const uint8_t* pSrc  = src->pixels;
+                uint8_t const* pSrc  = src->pixels;
                 uint8_t*       pDest = dest->pixels;
 
-                const size_t rowPitch = src->rowPitch;
+                size_t const rowPitch = src->rowPitch;
 
                 size_t u0 = size_t(-1);
                 size_t u1 = size_t(-1);
@@ -2507,7 +2507,7 @@ namespace
 
                 for (size_t y = 0; y < nheight; ++y)
                 {
-                    const auto& toY = cfY[y];
+                    auto const& toY = cfY[y];
 
                     // Scanline 1
                     if (toY.u0 != u0)
@@ -2598,7 +2598,7 @@ namespace
 
                     for (size_t x = 0; x < nwidth; ++x)
                     {
-                        const auto& toX = cfX[x];
+                        auto const& toX = cfX[x];
 
                         XMVECTOR C0, C1, C2, C3;
                         CUBIC_INTERPOLATE(C0, toX.x, urow[0][toX.u0], urow[0][toX.u1], urow[0][toX.u2], urow[0][toX.u3]);
@@ -2629,7 +2629,7 @@ namespace
     }
 
     //--- 3D Triangle Filter ---
-    HRESULT Generate3DMipsTriangleFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, const ScratchImage& mipChain) noexcept
+    HRESULT Generate3DMipsTriangleFilter(size_t depth, size_t levels, TEX_FILTER_FLAGS filter, ScratchImage const& mipChain) noexcept
     {
         using namespace DirectX::Filters;
 
@@ -2664,17 +2664,17 @@ namespace
         // Resize base image to each target mip level
         for (size_t level = 1; level < levels; ++level)
         {
-            const size_t nwidth = (width > 1) ? (width >> 1) : 1;
+            size_t const nwidth = (width > 1) ? (width >> 1) : 1;
             HRESULT      hr     = CreateTriangleFilter(width, nwidth, (filter & TEX_FILTER_WRAP_U) != 0, tfX);
             if (FAILED(hr))
                 return hr;
 
-            const size_t nheight = (height > 1) ? (height >> 1) : 1;
+            size_t const nheight = (height > 1) ? (height >> 1) : 1;
             hr                   = CreateTriangleFilter(height, nheight, (filter & TEX_FILTER_WRAP_V) != 0, tfY);
             if (FAILED(hr))
                 return hr;
 
-            const size_t ndepth = (depth > 1) ? (depth >> 1) : 1;
+            size_t const ndepth = (depth > 1) ? (depth >> 1) : 1;
             hr                  = CreateTriangleFilter(depth, ndepth, (filter & TEX_FILTER_WRAP_W) != 0, tfZ);
             if (FAILED(hr))
                 return hr;
@@ -2683,16 +2683,16 @@ namespace
             memset(row, 0xCD, sizeof(XMVECTOR) * width);
 #endif
 
-            auto xFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfX.get()) + tfX->sizeInBytes);
-            auto yFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfY.get()) + tfY->sizeInBytes);
-            auto zFromEnd = reinterpret_cast<const FilterFrom*>(reinterpret_cast<const uint8_t*>(tfZ.get()) + tfZ->sizeInBytes);
+            auto xFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfX.get()) + tfX->sizeInBytes);
+            auto yFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfY.get()) + tfY->sizeInBytes);
+            auto zFromEnd = reinterpret_cast<FilterFrom const*>(reinterpret_cast<uint8_t const*>(tfZ.get()) + tfZ->sizeInBytes);
 
             // Count times slices get written (and clear out any leftover accumulation slices from last miplevel)
             for (FilterFrom* zFrom = tfZ->from; zFrom < zFromEnd;)
             {
                 for (size_t j = 0; j < zFrom->count; ++j)
                 {
-                    const size_t w = zFrom->to[j].u;
+                    size_t const w = zFrom->to[j].u;
                     assert(w < ndepth);
                     TriangleRow* sliceAcc = &sliceActive[w];
 
@@ -2714,7 +2714,7 @@ namespace
                 // Create accumulation slices as needed
                 for (size_t j = 0; j < zFrom->count; ++j)
                 {
-                    const size_t w = zFrom->to[j].u;
+                    size_t const w = zFrom->to[j].u;
                     assert(w < ndepth);
                     TriangleRow* sliceAcc = &sliceActive[w];
 
@@ -2741,13 +2741,13 @@ namespace
                 }
 
                 assert(z < depth);
-                const Image* src = mipChain.GetImage(level - 1, 0, z);
+                Image const* src = mipChain.GetImage(level - 1, 0, z);
                 if (!src)
                     return E_POINTER;
 
-                const uint8_t* pSrc     = src->pixels;
-                const size_t   rowPitch = src->rowPitch;
-                const uint8_t* pEndSrc  = pSrc + rowPitch * height;
+                uint8_t const* pSrc     = src->pixels;
+                size_t const   rowPitch = src->rowPitch;
+                uint8_t const* pEndSrc  = pSrc + rowPitch * height;
 
                 for (FilterFrom* yFrom = tfY->from; yFrom < yFromEnd;)
                 {
@@ -2766,9 +2766,9 @@ namespace
                     {
                         for (size_t j = 0; j < zFrom->count; ++j)
                         {
-                            const size_t w = zFrom->to[j].u;
+                            size_t const w = zFrom->to[j].u;
                             assert(w < ndepth);
-                            const float zweight = zFrom->to[j].weight;
+                            float const zweight = zFrom->to[j].weight;
 
                             XMVECTOR* accSlice = sliceActive[w].scanline.get();
                             if (!accSlice)
@@ -2778,7 +2778,7 @@ namespace
                             {
                                 size_t v = yFrom->to[k].u;
                                 assert(v < nheight);
-                                const float yweight = yFrom->to[k].weight;
+                                float const yweight = yFrom->to[k].weight;
 
                                 XMVECTOR* accPtr = accSlice + v * nwidth;
 
@@ -2804,7 +2804,7 @@ namespace
                 // Write completed accumulation slices
                 for (size_t j = 0; j < zFrom->count; ++j)
                 {
-                    const size_t w = zFrom->to[j].u;
+                    size_t const w = zFrom->to[j].u;
                     assert(w < ndepth);
                     TriangleRow* sliceAcc = &sliceActive[w];
 
@@ -2813,7 +2813,7 @@ namespace
 
                     if (!sliceAcc->remaining)
                     {
-                        const Image* dest    = mipChain.GetImage(level, 0, w);
+                        Image const* dest    = mipChain.GetImage(level, 0, w);
                         XMVECTOR*    pAccSrc = sliceAcc->scanline.get();
                         if (!dest || !pAccSrc)
                             return E_POINTER;
@@ -2880,7 +2880,7 @@ namespace
 // Generate mipmap chain
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::GenerateMipMaps(const Image& baseImage, TEX_FILTER_FLAGS filter, size_t levels, ScratchImage& mipChain, bool allow1D) noexcept
+DirectX::GenerateMipMaps(Image const& baseImage, TEX_FILTER_FLAGS filter, size_t levels, ScratchImage& mipChain, bool allow1D) noexcept
 {
     if (!IsValid(baseImage.format))
         return E_INVALIDARG;
@@ -2907,14 +2907,14 @@ DirectX::GenerateMipMaps(const Image& baseImage, TEX_FILTER_FLAGS filter, size_t
     bool usewic = UseWICFiltering(baseImage.format, filter);
 
     WICPixelFormatGUID pfGUID = {};
-    const bool         wicpf  = (usewic) ? DXGIToWIC(baseImage.format, pfGUID, true) : false;
+    bool const         wicpf  = (usewic) ? DXGIToWIC(baseImage.format, pfGUID, true) : false;
 
     if (usewic && !wicpf)
     {
         // Check to see if the source and/or result size is too big for WIC
-        const uint64_t expandedSize  = uint64_t(std::max<size_t>(1, baseImage.width >> 1))
+        uint64_t const expandedSize  = uint64_t(std::max<size_t>(1, baseImage.width >> 1))
                                        * uint64_t(std::max<size_t>(1, baseImage.height >> 1)) * sizeof(float) * 4;
-        const uint64_t expandedSize2 = uint64_t(baseImage.width) * uint64_t(baseImage.height) * sizeof(float) * 4;
+        uint64_t const expandedSize2 = uint64_t(baseImage.width) * uint64_t(baseImage.height) * sizeof(float) * 4;
         if (expandedSize > UINT32_MAX || expandedSize2 > UINT32_MAX)
         {
             if (filter & TEX_FILTER_FORCE_WIC)
@@ -2956,7 +2956,7 @@ DirectX::GenerateMipMaps(const Image& baseImage, TEX_FILTER_FLAGS filter, size_t
                 if (FAILED(hr))
                     return hr;
 
-                const Image* timg = temp.GetImage(0, 0, 0);
+                Image const* timg = temp.GetImage(0, 0, 0);
                 if (!timg)
                     return E_POINTER;
 
@@ -3068,9 +3068,9 @@ DirectX::GenerateMipMaps(const Image& baseImage, TEX_FILTER_FLAGS filter, size_t
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps(Image const* srcImages,
     size_t                                                           nimages,
-    const TexMetadata&                                               metadata,
+    TexMetadata const&                                               metadata,
     TEX_FILTER_FLAGS                                                 filter,
     size_t                                                           levels,
     ScratchImage&                                                    mipChain)
@@ -3092,11 +3092,11 @@ _Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps(const Image* srcImages,
     baseImages.reserve(metadata.arraySize);
     for (size_t item = 0; item < metadata.arraySize; ++item)
     {
-        const size_t index = metadata.ComputeIndex(0, item, 0);
+        size_t const index = metadata.ComputeIndex(0, item, 0);
         if (index >= nimages)
             return E_FAIL;
 
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
         if (!src.pixels)
             return E_POINTER;
 
@@ -3122,14 +3122,14 @@ _Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps(const Image* srcImages,
     bool usewic = !metadata.IsPMAlpha() && UseWICFiltering(metadata.format, filter);
 
     WICPixelFormatGUID pfGUID = {};
-    const bool         wicpf  = (usewic) ? DXGIToWIC(metadata.format, pfGUID, true) : false;
+    bool const         wicpf  = (usewic) ? DXGIToWIC(metadata.format, pfGUID, true) : false;
 
     if (usewic && !wicpf)
     {
         // Check to see if the source and/or result size is too big for WIC
-        const uint64_t expandedSize
+        uint64_t const expandedSize
             = uint64_t(std::max<size_t>(1, metadata.width >> 1)) * uint64_t(std::max<size_t>(1, metadata.height >> 1)) * sizeof(float) * 4;
-        const uint64_t expandedSize2 = uint64_t(metadata.width) * uint64_t(metadata.height) * sizeof(float) * 4;
+        uint64_t const expandedSize2 = uint64_t(metadata.width) * uint64_t(metadata.height) * sizeof(float) * 4;
         if (expandedSize > UINT32_MAX || expandedSize2 > UINT32_MAX)
         {
             if (filter & TEX_FILTER_FORCE_WIC)
@@ -3192,7 +3192,7 @@ _Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps(const Image* srcImages,
                     if (FAILED(hr))
                         return hr;
 
-                    const Image* timg = temp.GetImage(0, 0, 0);
+                    Image const* timg = temp.GetImage(0, 0, 0);
                     if (!timg)
                         return E_POINTER;
 
@@ -3302,7 +3302,7 @@ _Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps(const Image* srcImages,
 // Generate mipmap chain for volume texture
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::GenerateMipMaps3D(const Image* baseImages, size_t depth, TEX_FILTER_FLAGS filter, size_t levels, ScratchImage& mipChain) noexcept
+DirectX::GenerateMipMaps3D(Image const* baseImages, size_t depth, TEX_FILTER_FLAGS filter, size_t levels, ScratchImage& mipChain) noexcept
 {
     if (!baseImages || !depth)
         return E_INVALIDARG;
@@ -3314,8 +3314,8 @@ DirectX::GenerateMipMaps3D(const Image* baseImages, size_t depth, TEX_FILTER_FLA
         return HRESULT_E_NOT_SUPPORTED;
 
     const DXGI_FORMAT format = baseImages[0].format;
-    const size_t      width  = baseImages[0].width;
-    const size_t      height = baseImages[0].height;
+    size_t const      width  = baseImages[0].width;
+    size_t const      height = baseImages[0].height;
 
     if (!CalculateMipLevels3D(width, height, depth, levels))
         return E_INVALIDARG;
@@ -3405,9 +3405,9 @@ DirectX::GenerateMipMaps3D(const Image* baseImages, size_t depth, TEX_FILTER_FLA
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps3D(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps3D(Image const* srcImages,
     size_t                                                             nimages,
-    const TexMetadata&                                                 metadata,
+    TexMetadata const&                                                 metadata,
     TEX_FILTER_FLAGS                                                   filter,
     size_t                                                             levels,
     ScratchImage&                                                      mipChain)
@@ -3435,11 +3435,11 @@ _Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps3D(const Image* srcImages
     baseImages.reserve(metadata.depth);
     for (size_t slice = 0; slice < metadata.depth; ++slice)
     {
-        const size_t index = metadata.ComputeIndex(0, 0, slice);
+        size_t const index = metadata.ComputeIndex(0, 0, slice);
         if (index >= nimages)
             return E_FAIL;
 
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
         if (!src.pixels)
             return E_POINTER;
 
@@ -3522,9 +3522,9 @@ _Use_decl_annotations_ HRESULT DirectX::GenerateMipMaps3D(const Image* srcImages
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::ScaleMipMapsAlphaForCoverage(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::ScaleMipMapsAlphaForCoverage(Image const* srcImages,
     size_t                                                                        nimages,
-    const TexMetadata&                                                            metadata,
+    TexMetadata const&                                                            metadata,
     size_t                                                                        item,
     float                                                                         alphaReference,
     ScratchImage&                                                                 mipChain) noexcept
@@ -3549,9 +3549,9 @@ _Use_decl_annotations_ HRESULT DirectX::ScaleMipMapsAlphaForCoverage(const Image
 
     // Copy base image
     {
-        const Image& src = srcImages[0];
+        Image const& src = srcImages[0];
 
-        const Image* dest = mipChain.GetImage(0, item, 0);
+        Image const* dest = mipChain.GetImage(0, item, 0);
         if (!dest)
             return E_POINTER;
 
@@ -3559,11 +3559,11 @@ _Use_decl_annotations_ HRESULT DirectX::ScaleMipMapsAlphaForCoverage(const Image
         if (!pDest)
             return E_POINTER;
 
-        const uint8_t* pSrc     = src.pixels;
-        const size_t   rowPitch = src.rowPitch;
+        uint8_t const* pSrc     = src.pixels;
+        size_t const   rowPitch = src.rowPitch;
         for (size_t h = 0; h < metadata.height; ++h)
         {
-            const size_t msize = std::min<size_t>(dest->rowPitch, rowPitch);
+            size_t const msize = std::min<size_t>(dest->rowPitch, rowPitch);
             memcpy(pDest, pSrc, msize);
             pSrc += rowPitch;
             pDest += dest->rowPitch;
@@ -3580,7 +3580,7 @@ _Use_decl_annotations_ HRESULT DirectX::ScaleMipMapsAlphaForCoverage(const Image
         if (FAILED(hr))
             return hr;
 
-        const Image* mipImage = mipChain.GetImage(level, item, 0);
+        Image const* mipImage = mipChain.GetImage(level, item, 0);
         if (!mipImage)
             return E_POINTER;
 

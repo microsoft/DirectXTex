@@ -43,25 +43,25 @@ using namespace DirectX;
 
 namespace
 {
-    const char g_Signature[] = "#?RADIANCE";
+    char const g_Signature[] = "#?RADIANCE";
     // This is the official header signature for the .HDR (RGBE) file format.
 
-    const char g_AltSignature[] = "#?RGBE";
+    char const g_AltSignature[] = "#?RGBE";
     // This is a common variant header signature that is otherwise exactly the same format.
 
-    const char g_Format[]   = "FORMAT=";
-    const char g_Exposure[] = "EXPOSURE=";
+    char const g_Format[]   = "FORMAT=";
+    char const g_Exposure[] = "EXPOSURE=";
 
-    const char g_sRGBE[] = "32-bit_rle_rgbe";
-    const char g_sXYZE[] = "32-bit_rle_xyze";
+    char const g_sRGBE[] = "32-bit_rle_rgbe";
+    char const g_sXYZE[] = "32-bit_rle_xyze";
 
-    const char g_Header[]
+    char const g_Header[]
         = "#?RADIANCE\n"
           "FORMAT=32-bit_rle_rgbe\n"
           "\n"
           "-Y %u +X %u\n";
 
-    inline size_t FindEOL(const char* str, size_t maxlen) noexcept
+    inline size_t FindEOL(char const* str, size_t maxlen) noexcept
     {
         size_t pos = 0;
 
@@ -79,7 +79,7 @@ namespace
 
 #ifndef _WIN32
     template<size_t sizeOfBuffer>
-    inline int sprintf_s(char (&buffer)[sizeOfBuffer], const char* format, ...)
+    inline int sprintf_s(char (&buffer)[sizeOfBuffer], char const* format, ...)
     {
         // This is adapter code. It is not a full implementation of sprintf_s!
         va_list ap;
@@ -119,7 +119,7 @@ namespace
 
         // Process first part of header
         bool formatFound = false;
-        auto info        = reinterpret_cast<const char*>(pSource);
+        auto info        = reinterpret_cast<char const*>(pSource);
         while (size > 0)
         {
             if (*info == '\n')
@@ -160,7 +160,7 @@ namespace
 
                 formatFound = true;
 
-                const size_t len = FindEOL(info, size);
+                size_t const len = FindEOL(info, size);
                 if (len == size_t(-1) || len < 1)
                 {
                     return E_FAIL;
@@ -182,7 +182,7 @@ namespace
                     ++info;
                 }
 
-                const size_t len = FindEOL(info, size);
+                size_t const len = FindEOL(info, size);
                 if (len == size_t(-1) || len < 1)
                 {
                     return E_FAIL;
@@ -203,7 +203,7 @@ namespace
             }
             else
             {
-                const size_t len = FindEOL(info, size);
+                size_t const len = FindEOL(info, size);
                 if (len == size_t(-1) || len < 1)
                 {
                     return E_FAIL;
@@ -222,7 +222,7 @@ namespace
         // Get orientation
         char orientation[256] = {};
 
-        const size_t len = FindEOL(info, std::min<size_t>(sizeof(orientation) - 1, size));
+        size_t const len = FindEOL(info, std::min<size_t>(sizeof(orientation) - 1, size));
         if (len == size_t(-1) || len <= 2)
         {
             return E_FAIL;
@@ -250,7 +250,7 @@ namespace
             return HRESULT_E_NOT_SUPPORTED;
         }
 
-        const char* ptr = orientation + 2;
+        char const* ptr = orientation + 2;
         while (*ptr != 0 && *ptr != '-' && *ptr != '+')
             ++ptr;
 
@@ -306,7 +306,7 @@ namespace
             return E_FAIL;
         }
 
-        offset = size_t(info - reinterpret_cast<const char*>(pSource));
+        offset = size_t(info - reinterpret_cast<char const*>(pSource));
 
         metadata.width  = width;
         metadata.height = height;
@@ -332,12 +332,12 @@ namespace
         {
             if (pSource + 2 >= ePtr)
                 break;
-            const float r = pSource[0] >= 0.f ? pSource[0] : 0.f;
-            const float g = pSource[1] >= 0.f ? pSource[1] : 0.f;
-            const float b = pSource[2] >= 0.f ? pSource[2] : 0.f;
+            float const r = pSource[0] >= 0.f ? pSource[0] : 0.f;
+            float const g = pSource[1] >= 0.f ? pSource[1] : 0.f;
+            float const b = pSource[2] >= 0.f ? pSource[2] : 0.f;
             pSource += fpp;
 
-            const float max_xy  = (r > g) ? r : g;
+            float const max_xy  = (r > g) ? r : g;
             float       max_xyz = (max_xy > b) ? max_xy : b;
 
             if (max_xyz > 1e-32f)
@@ -346,9 +346,9 @@ namespace
                 max_xyz = frexpf(max_xyz, &e) * 256.f / max_xyz;
                 e += 128;
 
-                const uint8_t red   = uint8_t(r * max_xyz);
-                const uint8_t green = uint8_t(g * max_xyz);
-                const uint8_t blue  = uint8_t(b * max_xyz);
+                uint8_t const red   = uint8_t(r * max_xyz);
+                uint8_t const green = uint8_t(g * max_xyz);
+                uint8_t const blue  = uint8_t(b * max_xyz);
 
                 pDestination[0] = red;
                 pDestination[1] = green;
@@ -386,7 +386,7 @@ namespace
             b       = (b >= 0.f) ? b : 0.f;
             pSource += fpp;
 
-            const float max_xy  = (r > g) ? r : g;
+            float const max_xy  = (r > g) ? r : g;
             float       max_xyz = (max_xy > b) ? max_xy : b;
 
             if (max_xyz > 1e-32f)
@@ -395,9 +395,9 @@ namespace
                 max_xyz = frexpf(max_xyz, &e) * 256.f / max_xyz;
                 e += 128;
 
-                const uint8_t red   = uint8_t(r * max_xyz);
-                const uint8_t green = uint8_t(g * max_xyz);
-                const uint8_t blue  = uint8_t(b * max_xyz);
+                uint8_t const red   = uint8_t(r * max_xyz);
+                uint8_t const green = uint8_t(g * max_xyz);
+                uint8_t const blue  = uint8_t(b * max_xyz);
 
                 pDestination[0] = red;
                 pDestination[1] = green;
@@ -428,11 +428,11 @@ namespace
 #ifdef WRITE_OLD_COLORS
         size_t encSize = 0;
 
-        const uint8_t* scanPtr = rgbe;
+        uint8_t const* scanPtr = rgbe;
         for (size_t pixelCount = 0; pixelCount < width;)
         {
             size_t spanLen = 1;
-            auto   spanPtr = reinterpret_cast<const uint32_t*>(scanPtr);
+            auto   spanPtr = reinterpret_cast<uint32_t const*>(scanPtr);
             while (pixelCount + spanLen < width && spanLen < INT16_MAX)
             {
                 if (spanPtr[spanLen] == *spanPtr)
@@ -539,7 +539,7 @@ namespace
 
         for (int channel = 0; channel < 4; ++channel)
         {
-            const uint8_t* spanPtr = rgbe + channel;
+            uint8_t const* spanPtr = rgbe + channel;
             for (size_t pixelCount = 0; pixelCount < width;)
             {
                 uint8_t spanLen = 1;
@@ -605,7 +605,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Obtain metadata from HDR file in memory/on disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRMemory(const uint8_t* pSource, size_t size, TexMetadata& metadata) noexcept
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRMemory(uint8_t const* pSource, size_t size, TexMetadata& metadata) noexcept
 {
     if (!pSource || size == 0)
         return E_INVALIDARG;
@@ -615,7 +615,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRMemory(const uint8_t* 
     return DecodeHDRHeader(pSource, size, metadata, offset, exposure);
 }
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRFile(const wchar_t* szFile, TexMetadata& metadata) noexcept
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRFile(wchar_t const* szFile, TexMetadata& metadata) noexcept
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -640,7 +640,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRFile(const wchar_t* sz
         return HRESULT_E_FILE_TOO_LARGE;
     }
 
-    const size_t len = fileInfo.EndOfFile.LowPart;
+    size_t const len = fileInfo.EndOfFile.LowPart;
 #else // !WIN32
     std::ifstream inFile(std::filesystem::path(szFile), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile)
@@ -657,7 +657,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRFile(const wchar_t* sz
     if (!inFile)
         return E_FAIL;
 
-    const size_t len = fileLen;
+    size_t const len = fileLen;
 #endif
 
     // Need at least enough data to fill the standard header to be a valid HDR
@@ -676,9 +676,9 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRFile(const wchar_t* sz
         return HRESULT_FROM_WIN32(GetLastError());
     }
 
-    const auto headerLen = static_cast<size_t>(bytesRead);
+    auto const headerLen = static_cast<size_t>(bytesRead);
 #else
-    const auto headerLen = std::min<size_t>(sizeof(header), len);
+    auto const headerLen = std::min<size_t>(sizeof(header), len);
 
     inFile.read(reinterpret_cast<char*>(header), headerLen);
     if (!inFile)
@@ -693,7 +693,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromHDRFile(const wchar_t* sz
 //-------------------------------------------------------------------------------------
 // Load a HDR file in memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(uint8_t const* pSource,
     size_t                                                               size,
     TexMetadata*                                                         metadata,
     ScratchImage&                                                        image) noexcept
@@ -713,7 +713,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource
     if (offset > size)
         return E_FAIL;
 
-    const size_t remaining = size - offset;
+    size_t const remaining = size - offset;
     if (remaining == 0)
         return E_FAIL;
 
@@ -722,11 +722,11 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource
         return hr;
 
     // Copy pixels
-    auto sourcePtr = static_cast<const uint8_t*>(pSource) + offset;
+    auto sourcePtr = static_cast<uint8_t const*>(pSource) + offset;
 
     size_t pixelLen = remaining;
 
-    const Image* img = image.GetImage(0, 0, 0);
+    Image const* img = image.GetImage(0, 0, 0);
     if (!img)
     {
         image.Release();
@@ -774,7 +774,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource
                         return E_FAIL;
                     }
 
-                    assert(sourcePtr < (reinterpret_cast<const uint8_t*>(pSource) + size));
+                    assert(sourcePtr < (reinterpret_cast<uint8_t const*>(pSource) + size));
 
                     uint8_t runLen = *sourcePtr;
                     if (runLen > 128)
@@ -838,7 +838,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource
                     }
 
                     // "Standard" Run Length Encoding
-                    const size_t spanLen = size_t(inColor[3]) << bitShift;
+                    size_t const spanLen = size_t(inColor[3]) << bitShift;
                     if (spanLen + pixelCount > mdata.width)
                     {
                         image.Release();
@@ -892,7 +892,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource
 
         for (size_t j = 0; j < image.GetPixelsSize(); j += 16)
         {
-            const auto exponent = static_cast<int>(fdata[3]);
+            auto const exponent = static_cast<int>(fdata[3]);
             fdata[0]            = 1.0f / exposure * ldexpf((fdata[0] + 0.5f), exponent - (128 + 8));
             fdata[1]            = 1.0f / exposure * ldexpf((fdata[1] + 0.5f), exponent - (128 + 8));
             fdata[2]            = 1.0f / exposure * ldexpf((fdata[2] + 0.5f), exponent - (128 + 8));
@@ -911,7 +911,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRMemory(const uint8_t* pSource
 //-------------------------------------------------------------------------------------
 // Load a HDR file from disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromHDRFile(const wchar_t* szFile, TexMetadata* metadata, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::LoadFromHDRFile(wchar_t const* szFile, TexMetadata* metadata, ScratchImage& image) noexcept
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -938,7 +938,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRFile(const wchar_t* szFile, T
         return HRESULT_E_FILE_TOO_LARGE;
     }
 
-    const size_t len = fileInfo.EndOfFile.LowPart;
+    size_t const len = fileInfo.EndOfFile.LowPart;
 #else // !WIN32
     std::ifstream inFile(std::filesystem::path(szFile), std::ios::in | std::ios::binary | std::ios::ate);
     if (!inFile)
@@ -955,7 +955,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRFile(const wchar_t* szFile, T
     if (!inFile)
         return E_FAIL;
 
-    const size_t len = fileLen;
+    size_t const len = fileLen;
 #endif
 
     // Need at least enough data to fill the header to be a valid HDR
@@ -994,7 +994,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromHDRFile(const wchar_t* szFile, T
 //-------------------------------------------------------------------------------------
 // Save a HDR file to memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToHDRMemory(const Image& image, Blob& blob) noexcept
+_Use_decl_annotations_ HRESULT DirectX::SaveToHDRMemory(Image const& image, Blob& blob) noexcept
 {
     if (!image.pixels)
         return E_POINTER;
@@ -1024,7 +1024,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRMemory(const Image& image, Blob
     auto headerLen = static_cast<DWORD>(strlen(header));
 
     size_t       rowPitch   = image.width * 4;
-    const size_t slicePitch = image.height * rowPitch;
+    size_t const slicePitch = image.height * rowPitch;
 
     HRESULT hr = blob.Initialize(headerLen + slicePitch);
     if (FAILED(hr))
@@ -1038,10 +1038,10 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRMemory(const Image& image, Blob
 
 #ifdef DISABLE_COMPRESS
     // Uncompressed write
-    auto sPtr = reinterpret_cast<const uint8_t*>(image.pixels);
+    auto sPtr = reinterpret_cast<uint8_t const*>(image.pixels);
     for (size_t scan = 0; scan < image.height; ++scan)
     {
-        FloatToRGBE(dPtr, reinterpret_cast<const float*>(sPtr), image.width, fpp);
+        FloatToRGBE(dPtr, reinterpret_cast<float const*>(sPtr), image.width, fpp);
         dPtr += rowPitch;
         sPtr += image.rowPitch;
     }
@@ -1056,16 +1056,16 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRMemory(const Image& image, Blob
     auto rgbe = temp.get();
     auto enc  = temp.get() + rowPitch;
 
-    const uint8_t* sPtr = image.pixels;
+    uint8_t const* sPtr = image.pixels;
     for (size_t scan = 0; scan < image.height; ++scan)
     {
         if (image.format == DXGI_FORMAT_R32G32B32A32_FLOAT || image.format == DXGI_FORMAT_R32G32B32_FLOAT)
         {
-            FloatToRGBE(rgbe, reinterpret_cast<const float*>(sPtr), image.width, fpp);
+            FloatToRGBE(rgbe, reinterpret_cast<float const*>(sPtr), image.width, fpp);
         }
         else if (image.format == DXGI_FORMAT_R16G16B16A16_FLOAT)
         {
-            HalfToRGBE(rgbe, reinterpret_cast<const uint16_t*>(sPtr), image.width, fpp);
+            HalfToRGBE(rgbe, reinterpret_cast<uint16_t const*>(sPtr), image.width, fpp);
         }
         sPtr += image.rowPitch;
 
@@ -1096,7 +1096,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRMemory(const Image& image, Blob
 //-------------------------------------------------------------------------------------
 // Save a HDR file to disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const wchar_t* szFile) noexcept
+_Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(Image const& image, wchar_t const* szFile) noexcept
 {
     if (!szFile)
         return E_INVALIDARG;
@@ -1136,8 +1136,8 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const 
         return E_FAIL;
 #endif
 
-    const uint64_t pitch      = uint64_t(image.width) * 4u;
-    const uint64_t slicePitch = uint64_t(image.height) * pitch;
+    uint64_t const pitch      = uint64_t(image.width) * 4u;
+    uint64_t const slicePitch = uint64_t(image.height) * pitch;
 
     if (pitch > UINT32_MAX)
         return HRESULT_E_ARITHMETIC_OVERFLOW;
@@ -1155,7 +1155,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const 
 
         // Write blob
 #ifdef _WIN32
-        const auto bytesToWrite = static_cast<const DWORD>(blob.GetBufferSize());
+        auto const bytesToWrite = static_cast<const DWORD>(blob.GetBufferSize());
         DWORD      bytesWritten;
         if (!WriteFile(hFile.get(), blob.GetConstBufferPointer(), bytesToWrite, &bytesWritten, nullptr))
         {
@@ -1167,7 +1167,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const 
             return E_FAIL;
         }
 #else
-        outFile.write(reinterpret_cast<const char*>(blob.GetConstBufferPointer()), static_cast<std::streamsize>(blob.GetBufferSize()));
+        outFile.write(reinterpret_cast<char const*>(blob.GetConstBufferPointer()), static_cast<std::streamsize>(blob.GetBufferSize()));
 
         if (!outFile)
             return E_FAIL;
@@ -1187,7 +1187,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const 
         sprintf_s(header, g_Header, image.height, image.width);
 
 #ifdef _WIN32
-        const auto headerLen = static_cast<DWORD>(strlen(header));
+        auto const headerLen = static_cast<DWORD>(strlen(header));
 
         DWORD bytesWritten;
         if (!WriteFile(hFile.get(), header, headerLen, &bytesWritten, nullptr))
@@ -1205,10 +1205,10 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const 
 
 #ifdef DISABLE_COMPRESS
         // Uncompressed write
-        auto sPtr = reinterpret_cast<const uint8_t*>(image.pixels);
+        auto sPtr = reinterpret_cast<uint8_t const*>(image.pixels);
         for (size_t scan = 0; scan < image.height; ++scan)
         {
-            FloatToRGBE(rgbe, reinterpret_cast<const float*>(sPtr), image.width, fpp);
+            FloatToRGBE(rgbe, reinterpret_cast<float const*>(sPtr), image.width, fpp);
             sPtr += image.rowPitch;
 
 #ifdef _WIN32
@@ -1228,20 +1228,20 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToHDRFile(const Image& image, const 
 #else
         auto enc = temp.get() + rowPitch;
 
-        const uint8_t* sPtr = image.pixels;
+        uint8_t const* sPtr = image.pixels;
         for (size_t scan = 0; scan < image.height; ++scan)
         {
             if (image.format == DXGI_FORMAT_R32G32B32A32_FLOAT || image.format == DXGI_FORMAT_R32G32B32_FLOAT)
             {
-                FloatToRGBE(rgbe, reinterpret_cast<const float*>(sPtr), image.width, fpp);
+                FloatToRGBE(rgbe, reinterpret_cast<float const*>(sPtr), image.width, fpp);
             }
             else if (image.format == DXGI_FORMAT_R16G16B16A16_FLOAT)
             {
-                HalfToRGBE(rgbe, reinterpret_cast<const uint16_t*>(sPtr), image.width, fpp);
+                HalfToRGBE(rgbe, reinterpret_cast<uint16_t const*>(sPtr), image.width, fpp);
             }
             sPtr += image.rowPitch;
 
-            const size_t encSize = EncodeRLE(enc, rgbe, rowPitch, image.width);
+            size_t const encSize = EncodeRLE(enc, rgbe, rowPitch, image.width);
             if (encSize > 0)
             {
                 if (encSize > UINT32_MAX)
@@ -1297,17 +1297,17 @@ namespace DirectX
 {
     HRESULT __cdecl GetMetadataFromHDRFile(_In_z_ const __wchar_t* szFile, _Out_ TexMetadata& metadata) noexcept
     {
-        return GetMetadataFromHDRFile(reinterpret_cast<const unsigned short*>(szFile), metadata);
+        return GetMetadataFromHDRFile(reinterpret_cast<unsigned short const*>(szFile), metadata);
     }
 
     HRESULT __cdecl LoadFromHDRFile(_In_z_ const __wchar_t* szFile, _Out_opt_ TexMetadata* metadata, _Out_ ScratchImage& image) noexcept
     {
-        return LoadFromHDRFile(reinterpret_cast<const unsigned short*>(szFile), metadata, image);
+        return LoadFromHDRFile(reinterpret_cast<unsigned short const*>(szFile), metadata, image);
     }
 
     HRESULT __cdecl SaveToHDRFile(_In_ const Image& image, _In_z_ const __wchar_t* szFile) noexcept
     {
-        return SaveToHDRFile(image, reinterpret_cast<const unsigned short*>(szFile));
+        return SaveToHDRFile(image, reinterpret_cast<unsigned short const*>(szFile));
     }
 } // namespace DirectX
 

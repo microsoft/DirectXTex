@@ -81,9 +81,9 @@ using namespace DirectX;
 
 namespace
 {
-    const wchar_t* g_ToolName    = L"texdiag";
-    const wchar_t* g_Description = L"Microsoft (R) DirectX Texture Diagnostic Tool [DirectXTex]";
-    const wchar_t* g_FeedbackURL = L"https://github.com/microsoft/DirectXTex/issues";
+    wchar_t const* g_ToolName    = L"texdiag";
+    wchar_t const* g_Description = L"Microsoft (R) DirectX Texture Diagnostic Tool [DirectXTex]";
+    wchar_t const* g_FeedbackURL = L"https://github.com/microsoft/DirectXTex/issues";
 
     enum COMMANDS : uint32_t
     {
@@ -461,9 +461,9 @@ namespace
     {
         PrintLogo(false, g_ToolName, g_Description);
 
-        static const wchar_t* const s_usage = L"Usage: texdiag <command> <options> [--] <files>\n\n";
+        static wchar_t const* const s_usage = L"Usage: texdiag <command> <options> [--] <files>\n\n";
 
-        static const wchar_t* const s_fullUsage
+        static wchar_t const* const s_fullUsage
             = L"COMMANDS\n"
               L"   info                Output image metadata\n"
               L"   analyze             Analyze and summarize image information\n"
@@ -529,7 +529,7 @@ namespace
         PrintList(15, g_pDumpFileTypes);
     }
 
-    HRESULT LoadImage(const wchar_t*   fileName,
+    HRESULT LoadImage(wchar_t const*   fileName,
         uint32_t                       dwOptions,
         TEX_FILTER_FLAGS               dwFilter,
         TexMetadata&                   info,
@@ -543,7 +543,7 @@ namespace
             return E_OUTOFMEMORY;
 
         std::filesystem::path fname(fileName);
-        const auto            ext = fname.extension();
+        auto const            ext = fname.extension();
 
         if (_wcsicmp(ext.c_str(), L".dds") == 0)
         {
@@ -642,7 +642,7 @@ namespace
         }
     }
 
-    HRESULT SaveImage(const Image* image, const wchar_t* fileName, uint32_t codec) noexcept
+    HRESULT SaveImage(Image const* image, wchar_t const* fileName, uint32_t codec) noexcept
     {
         switch (codec)
         {
@@ -696,7 +696,7 @@ namespace
         }
     };
 
-    HRESULT Analyze(const Image& image, _Out_ AnalyzeData& result)
+    HRESULT Analyze(Image const& image, _Out_ AnalyzeData& result)
     {
         memset(&result, 0, sizeof(AnalyzeData));
 
@@ -905,7 +905,7 @@ namespace
     };
 #pragma pack(pop)
 
-    HRESULT AnalyzeBC(const Image& image, _Out_ AnalyzeBCData& result)
+    HRESULT AnalyzeBC(Image const& image, _Out_ AnalyzeBCData& result)
     {
         memset(&result, 0, sizeof(AnalyzeBCData));
 
@@ -931,12 +931,12 @@ namespace
         default:                         return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
         }
 
-        const uint8_t* pSrc     = image.pixels;
-        const size_t   rowPitch = image.rowPitch;
+        uint8_t const* pSrc     = image.pixels;
+        size_t const   rowPitch = image.rowPitch;
 
         for (size_t h = 0; h < image.height; h += 4)
         {
-            const uint8_t* sptr = pSrc;
+            uint8_t const* sptr = pSrc;
 
             for (size_t count = 0; count < rowPitch; count += sbpp)
             {
@@ -944,7 +944,7 @@ namespace
                 {
                 case DXGI_FORMAT_BC1_UNORM:
                 case DXGI_FORMAT_BC1_UNORM_SRGB: {
-                    auto block = reinterpret_cast<const BC1Block*>(sptr);
+                    auto block = reinterpret_cast<BC1Block const*>(sptr);
 
                     if (block->rgb[0] <= block->rgb[1])
                     {
@@ -963,7 +963,7 @@ namespace
 
                 case DXGI_FORMAT_BC3_UNORM:
                 case DXGI_FORMAT_BC3_UNORM_SRGB: {
-                    auto block = reinterpret_cast<const BC3Block*>(sptr);
+                    auto block = reinterpret_cast<BC3Block const*>(sptr);
 
                     if (block->alpha[0] > block->alpha[1])
                     {
@@ -979,7 +979,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC4_UNORM: {
-                    auto block = reinterpret_cast<const BC4UBlock*>(sptr);
+                    auto block = reinterpret_cast<BC4UBlock const*>(sptr);
 
                     if (block->red_0 > block->red_1)
                     {
@@ -995,7 +995,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC4_SNORM: {
-                    auto block = reinterpret_cast<const BC4SBlock*>(sptr);
+                    auto block = reinterpret_cast<BC4SBlock const*>(sptr);
 
                     if (block->red_0 > block->red_1)
                     {
@@ -1011,7 +1011,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC5_UNORM: {
-                    auto block = reinterpret_cast<const BC5UBlock*>(sptr);
+                    auto block = reinterpret_cast<BC5UBlock const*>(sptr);
 
                     if (block->u.red_0 > block->u.red_1)
                     {
@@ -1038,7 +1038,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC5_SNORM: {
-                    auto block = reinterpret_cast<const BC5SBlock*>(sptr);
+                    auto block = reinterpret_cast<BC5SBlock const*>(sptr);
 
                     if (block->u.red_0 > block->u.red_1)
                     {
@@ -1214,8 +1214,8 @@ namespace
     }
 
     //--------------------------------------------------------------------------------------
-    HRESULT Difference(const Image& image1,
-        const Image&                image2,
+    HRESULT Difference(Image const& image1,
+        Image const&                image2,
         TEX_FILTER_FLAGS            dwFilter,
         DXGI_FORMAT                 format,
         uint32_t                    diffColor,
@@ -1229,7 +1229,7 @@ namespace
             return E_FAIL;
 
         ScratchImage tempA;
-        const Image* imageA = &image1;
+        Image const* imageA = &image1;
         if (IsCompressed(image1.format))
         {
             HRESULT hr = Decompress(image1, DXGI_FORMAT_R32G32B32A32_FLOAT, tempA);
@@ -1240,7 +1240,7 @@ namespace
         }
 
         ScratchImage tempB;
-        const Image* imageB = &image2;
+        Image const* imageB = &image2;
         if (image2.format != DXGI_FORMAT_R32G32B32A32_FLOAT)
         {
             if (IsCompressed(image2.format))
@@ -1264,7 +1264,7 @@ namespace
         if (!imageA || !imageB)
             return E_POINTER;
 
-        XMVECTOR colorValue = PackedVector::XMLoadColor(reinterpret_cast<const PackedVector::XMCOLOR*>(&diffColor));
+        XMVECTOR colorValue = PackedVector::XMLoadColor(reinterpret_cast<PackedVector::XMCOLOR const*>(&diffColor));
         colorValue          = XMVectorSelect(g_XMIdentityR3, colorValue, g_XMSelect1110);
 
         ScratchImage diffImage;
@@ -1317,7 +1317,7 @@ namespace
 #pragma region DumpBC
     //--------------------------------------------------------------------------------------
     // Partition, Shape, Fixup
-    const uint8_t g_aFixUp[3][64][3] = { { // No fix-ups for 1st subset for BC6H or BC7
+    uint8_t const g_aFixUp[3][64][3] = { { // No fix-ups for 1st subset for BC6H or BC7
                                              { 0, 0, 0 },
                                              { 0, 0, 0 },
                                              { 0, 0, 0 },
@@ -1537,9 +1537,9 @@ namespace
 
     void Print565(uint16_t rgb) noexcept
     {
-        const auto r = float(((rgb >> 11) & 31) * (1.0f / 31.0f));
-        const auto g = float(((rgb >> 5) & 63) * (1.0f / 63.0f));
-        const auto b = float(((rgb >> 0) & 31) * (1.0f / 31.0f));
+        auto const r = float(((rgb >> 11) & 31) * (1.0f / 31.0f));
+        auto const g = float(((rgb >> 5) & 63) * (1.0f / 63.0f));
+        auto const b = float(((rgb >> 0) & 31) * (1.0f / 31.0f));
 
         wprintf(L"(R: %.3f, G: %.3f, B: %.3f)", r, g, b);
     }
@@ -1603,7 +1603,7 @@ namespace
         }
     }
 
-    void PrintIndex3bpp(const uint8_t data[6]) noexcept
+    void PrintIndex3bpp(uint8_t const data[6]) noexcept
     {
         uint32_t bitmap = uint32_t(data[0]) | (uint32_t(data[1]) << 8) | (uint32_t(data[2]) << 16);
 
@@ -1621,7 +1621,7 @@ namespace
         }
     }
 
-    const wchar_t* GetRotBits(uint64_t rot) noexcept
+    wchar_t const* GetRotBits(uint64_t rot) noexcept
     {
         switch (rot)
         {
@@ -1632,7 +1632,7 @@ namespace
         }
     }
 
-    HRESULT DumpBCImage(const Image& image, int pixelx, int pixely)
+    HRESULT DumpBCImage(Image const& image, int pixelx, int pixely)
     {
         size_t sbpp;
         switch (image.format)
@@ -1656,8 +1656,8 @@ namespace
         default:                         return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
         }
 
-        const uint8_t* pSrc     = image.pixels;
-        const size_t   rowPitch = image.rowPitch;
+        uint8_t const* pSrc     = image.pixels;
+        size_t const   rowPitch = image.rowPitch;
 
         size_t nblock = 0;
         for (size_t h = 0; h < image.height; h += 4, pSrc += rowPitch)
@@ -1668,7 +1668,7 @@ namespace
                     continue;
             }
 
-            const uint8_t* sptr = pSrc;
+            uint8_t const* sptr = pSrc;
 
             size_t w = 0;
             for (size_t count = 0; count < rowPitch; count += sbpp, w += 4, ++nblock, sptr += sbpp)
@@ -1684,7 +1684,7 @@ namespace
                 {
                 case DXGI_FORMAT_BC1_UNORM:
                 case DXGI_FORMAT_BC1_UNORM_SRGB: {
-                    auto block = reinterpret_cast<const BC1Block*>(sptr);
+                    auto block = reinterpret_cast<BC1Block const*>(sptr);
 
                     if (block->rgb[0] <= block->rgb[1])
                     {
@@ -1708,7 +1708,7 @@ namespace
 
                 case DXGI_FORMAT_BC2_UNORM:
                 case DXGI_FORMAT_BC2_UNORM_SRGB: {
-                    auto block = reinterpret_cast<const BC2Block*>(sptr);
+                    auto block = reinterpret_cast<BC2Block const*>(sptr);
 
                     wprintf(L"\tColor - E0: ");
                     Print565(block->bc1.rgb[0]);
@@ -1739,7 +1739,7 @@ namespace
 
                 case DXGI_FORMAT_BC3_UNORM:
                 case DXGI_FORMAT_BC3_UNORM_SRGB: {
-                    auto block = reinterpret_cast<const BC3Block*>(sptr);
+                    auto block = reinterpret_cast<BC3Block const*>(sptr);
 
                     wprintf(L"\tColor - E0: ");
                     Print565(block->bc1.rgb[0]);
@@ -1761,7 +1761,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC4_UNORM: {
-                    auto block = reinterpret_cast<const BC4UBlock*>(sptr);
+                    auto block = reinterpret_cast<BC4UBlock const*>(sptr);
 
                     wprintf(L"\t   E0: %0.3f  E1: %0.3f (%u)\n\tIndex: ",
                         (float(block->red_0) / 255.f),
@@ -1775,7 +1775,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC4_SNORM: {
-                    auto block = reinterpret_cast<const BC4SBlock*>(sptr);
+                    auto block = reinterpret_cast<BC4SBlock const*>(sptr);
 
                     wprintf(L"\t   E0: %0.3f  E1: %0.3f (%u)\n\tIndex: ",
                         (float(block->red_0) / 127.f),
@@ -1789,7 +1789,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC5_UNORM: {
-                    auto block = reinterpret_cast<const BC5UBlock*>(sptr);
+                    auto block = reinterpret_cast<BC5UBlock const*>(sptr);
 
                     wprintf(L"\tU -   E0: %0.3f  E1: %0.3f (%u)\n\t   Index: ",
                         (float(block->u.red_0) / 255.f),
@@ -1812,7 +1812,7 @@ namespace
                 break;
 
                 case DXGI_FORMAT_BC5_SNORM: {
-                    auto block = reinterpret_cast<const BC5SBlock*>(sptr);
+                    auto block = reinterpret_cast<BC5SBlock const*>(sptr);
 
                     wprintf(L"\tU -   E0: %0.3f  E1: %0.3f (%u)\n\t   Index: ",
                         (float(block->u.red_0) / 127.f),
@@ -1874,9 +1874,9 @@ namespace
                             };
                             static_assert(sizeof(bc6h_mode1) == 16, "Block size must be 16 bytes");
 
-                            const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                            bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                            auto m = reinterpret_cast<const bc6h_mode1*>(sptr);
+                            auto m = reinterpret_cast<bc6h_mode1 const*>(sptr);
 
                             XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                             XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -1947,9 +1947,9 @@ namespace
                             };
                             static_assert(sizeof(bc6h_mode2) == 16, "Block size must be 16 bytes");
 
-                            const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                            bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                            auto m = reinterpret_cast<const bc6h_mode2*>(sptr);
+                            auto m = reinterpret_cast<bc6h_mode2 const*>(sptr);
 
                             XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                             XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2024,9 +2024,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode3) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode3*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode3 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw | (m->rw10 << 10)), int(m->gw | (m->gw10 << 10)), int(m->bw | (m->bw10 << 10)));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2098,9 +2098,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode4) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode4*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode4 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw | (m->rw10 << 10)), int(m->gw | (m->gw10 << 10)), int(m->bw | (m->bw10 << 10)));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2172,9 +2172,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode5) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode5*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode5 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw | (m->rw10 << 10)), int(m->gw | (m->gw10 << 10)), int(m->bw | (m->bw10 << 10)));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2242,9 +2242,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode6) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode6*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode6 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2314,9 +2314,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode7) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode7*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode7 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2388,9 +2388,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode8) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode8*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode8 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2464,9 +2464,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode9) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode9*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode9 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2540,9 +2540,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode10) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode10*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode10 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2605,9 +2605,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode11) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode11*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode11 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw), int(m->gw), int(m->bw));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx | (m->bx9 << 9)));
@@ -2654,9 +2654,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode12) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode12*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode12 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw | (m->rw10 << 10)), int(m->gw | (m->gw10 << 10)), int(m->bw | (m->bw10 << 10)));
                                 XMINT3 e0_B(int(m->rx), int(m->gx), int(m->bx));
@@ -2706,9 +2706,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode13) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode13*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode13 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw | (m->rw10 << 10) | (m->rw11 << 11)),
                                     int(m->gw | (m->gw10 << 10) | (m->gw11 << 11)),
@@ -2772,9 +2772,9 @@ namespace
                                 };
                                 static_assert(sizeof(bc6h_mode14) == 16, "Block size must be 16 bytes");
 
-                                const bool bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
+                                bool const bSigned = (image.format == DXGI_FORMAT_BC6H_SF16) ? true : false;
 
-                                auto m = reinterpret_cast<const bc6h_mode14*>(sptr);
+                                auto m = reinterpret_cast<bc6h_mode14 const*>(sptr);
 
                                 XMINT3 e0_A(int(m->rw | (m->rw10 << 10) | (m->rw11 << 11) | (m->rw12 << 12) | (m->rw13 << 13)
                                                 | (m->rw14 << 14) | (m->rw15 << 15)),
@@ -2866,7 +2866,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode0) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode0*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode0 const*>(sptr);
 
                         wprintf(L"\tMode 0 - [4 4 4] partition %llu\n", m->part);
                         wprintf(L"\t         E0:(%0.3f, %0.3f, %0.3f)\n",
@@ -2923,7 +2923,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode1) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode1*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode1 const*>(sptr);
 
                         wprintf(L"\tMode 1 - [6 6 6] partition %llu\n", m->part);
                         wprintf(L"\t         E0:(%0.3f, %0.3f, %0.3f)\n",
@@ -2975,7 +2975,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode2) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode2*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode2 const*>(sptr);
 
                         wprintf(L"\tMode 2 - [5 5 5] partition %llu\n", m->part);
                         wprintf(L"\t         E0:(%0.3f, %0.3f, %0.3f)\n", float(m->r0) / 31.f, float(m->g0) / 31.f, float(m->b0) / 31.f);
@@ -3016,7 +3016,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode3) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode3*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode3 const*>(sptr);
 
                         wprintf(L"\tMode 3 - [7 7 7] partition %llu\n", m->part);
                         wprintf(L"\t         E0:(%0.3f, %0.3f, %0.3f)\n",
@@ -3061,7 +3061,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode4) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode4*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode4 const*>(sptr);
 
                         wprintf(L"\tMode 4 - [5 5 5 A6] indx mode %ls, rot-bits %llu%ls\n",
                             m->idx ? L"3-bit" : L"2-bit",
@@ -3073,7 +3073,7 @@ namespace
                         wprintf(L"\t         A1:(%0.3f)\n", float(m->a1) / 63.f);
                         wprintf(L"\t    Colors: ");
 
-                        const uint64_t color_index = uint64_t(m->color_index) | uint64_t(m->color_indexn << 14);
+                        uint64_t const color_index = uint64_t(m->color_index) | uint64_t(m->color_indexn << 14);
                         if (m->idx)
                             PrintIndex3bpp(color_index, 0, 0);
                         else
@@ -3104,7 +3104,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode5) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode5*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode5 const*>(sptr);
 
                         wprintf(L"\tMode 5 - [7 7 7 A8] rot-bits %llu%ls\n", m->rot, GetRotBits(m->rot));
                         wprintf(L"\t         C0:(%0.3f, %0.3f, %0.3f)\n", float(m->r0) / 127.f, float(m->g0) / 127.f, float(m->b0) / 127.f);
@@ -3138,7 +3138,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode6) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode6*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode6 const*>(sptr);
 
                         wprintf(L"\tMode 6 - [7 7 7 A7]\n");
                         wprintf(L"\t         C0:(%0.3f, %0.3f, %0.3f)\n",
@@ -3186,7 +3186,7 @@ namespace
                         };
                         static_assert(sizeof(bc7_mode7) == 16, "Block size must be 16 bytes");
 
-                        auto m = reinterpret_cast<const bc7_mode7*>(sptr);
+                        auto m = reinterpret_cast<bc7_mode7 const*>(sptr);
 
                         wprintf(L"\tMode 7 - [5 5 5 A5] partition %llu\n", m->part);
                         wprintf(L"\t         C0:(%0.3f, %0.3f, %0.3f)\n",
@@ -3285,7 +3285,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         return 0;
     }
 
-    const uint32_t dwCommand = LookupByName(argv[1], g_pCommands);
+    uint32_t const dwCommand = LookupByName(argv[1], g_pCommands);
     switch (dwCommand)
     {
     case CMD_INFO:
@@ -3556,7 +3556,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
         }
         else if (wcspbrk(pArg, L"?*") != nullptr)
         {
-            const size_t          count = conversion.size();
+            size_t const          count = conversion.size();
             std::filesystem::path path(pArg);
             SearchForFiles(path.make_preferred(), conversion, (dwOptions & (UINT32_C(1) << OPT_RECURSIVE)) != 0, nullptr);
             if (conversion.size() <= count)
@@ -3638,7 +3638,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 if (outputFile.empty())
                 {
                     std::filesystem::path curpath(pImage1->szSrc);
-                    const auto            ext = curpath.extension();
+                    auto const            ext = curpath.extension();
 
                     if (_wcsicmp(ext.c_str(), L".bmp") == 0)
                     {
@@ -3736,8 +3736,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t slice = 0; slice < depth; ++slice)
                         {
-                            const Image* img1 = image1->GetImage(mip, 0, slice);
-                            const Image* img2 = image2->GetImage(mip, 0, slice);
+                            Image const* img1 = image1->GetImage(mip, 0, slice);
+                            Image const* img2 = image2->GetImage(mip, 0, slice);
 
                             if (!img1 || !img2 || img1->height != img2->height || img1->width != img2->width)
                             {
@@ -3795,8 +3795,8 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t mip = 0; mip < info1.mipLevels; ++mip)
                         {
-                            const Image* img1 = image1->GetImage(mip, item, 0);
-                            const Image* img2 = image2->GetImage(mip, item, 0);
+                            Image const* img1 = image1->GetImage(mip, item, 0);
+                            Image const* img2 = image2->GetImage(mip, item, 0);
 
                             if (!img1 || !img2 || img1->height != img2->height || img1->width != img2->width)
                             {
@@ -3854,9 +3854,9 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                         min_mseV[2],
                         min_mseV[3],
                         10.0 * log10(3.0 / (double(min_mseV[0]) + double(min_mseV[1]) + double(min_mseV[2]))));
-                    const double total_mseV0 = sum_mseV[0] / double(total_images);
-                    const double total_mseV1 = sum_mseV[1] / double(total_images);
-                    const double total_mseV2 = sum_mseV[2] / double(total_images);
+                    double const total_mseV0 = sum_mseV[0] / double(total_images);
+                    double const total_mseV1 = sum_mseV[1] / double(total_images);
+                    double const total_mseV2 = sum_mseV[2] / double(total_images);
                     wprintf(L"    Average MSE: %f (%f %f %f %f) PSNR %f dB\n",
                         sum_mse / double(total_images),
                         total_mseV0,
@@ -3941,7 +3941,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 
                 wprintf(L"\n       images = %zu\n", image->GetImageCount());
 
-                const auto sizeInKb = static_cast<uint32_t>(image->GetPixelsSize() / 1024);
+                auto const sizeInKb = static_cast<uint32_t>(image->GetPixelsSize() / 1024);
 
                 wprintf(L"   pixel size = %u (KB)\n\n", sizeInKb);
             }
@@ -3954,7 +3954,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     return 1;
                 }
 
-                const auto ext = LookupByValue(fileType, g_pDumpFileTypes);
+                auto const ext = LookupByValue(fileType, g_pDumpFileTypes);
 
                 std::filesystem::path basePath(outputFile);
 
@@ -3967,7 +3967,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t slice = 0; slice < depth; ++slice)
                         {
-                            const Image* img = image->GetImage(mip, 0, slice);
+                            Image const* img = image->GetImage(mip, 0, slice);
 
                             if (!img)
                             {
@@ -4012,7 +4012,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t mip = 0; mip < info.mipLevels; ++mip)
                         {
-                            const Image* img = image->GetImage(mip, item, 0);
+                            Image const* img = image->GetImage(mip, item, 0);
 
                             if (!img)
                             {
@@ -4080,7 +4080,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t slice = 0; slice < depth; ++slice)
                         {
-                            const Image* img = image->GetImage(mip, 0, slice);
+                            Image const* img = image->GetImage(mip, 0, slice);
 
                             if (!img)
                             {
@@ -4125,7 +4125,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
 
                         for (size_t mip = 0; mip < info.mipLevels; ++mip)
                         {
-                            const Image* img = image->GetImage(mip, item, 0);
+                            Image const* img = image->GetImage(mip, item, 0);
 
                             if (!img)
                             {
@@ -4166,7 +4166,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                 {
                     auto img = image->GetImage(0, 0, 0);
                     assert(img);
-                    const size_t nimg = image->GetImageCount();
+                    size_t const nimg = image->GetImageCount();
 
                     std::unique_ptr<ScratchImage> timage(new (std::nothrow) ScratchImage);
                     if (!timage)
@@ -4206,7 +4206,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t slice = 0; slice < depth; ++slice)
                         {
-                            const Image* img = image->GetImage(mip, 0, slice);
+                            Image const* img = image->GetImage(mip, 0, slice);
 
                             if (!img)
                             {
@@ -4262,7 +4262,7 @@ int __cdecl wmain(_In_ int argc, _In_z_count_(argc) wchar_t* argv[])
                     {
                         for (size_t mip = 0; mip < info.mipLevels; ++mip)
                         {
-                            const Image* img = image->GetImage(mip, item, 0);
+                            Image const* img = image->GetImage(mip, item, 0);
 
                             if (!img)
                             {
