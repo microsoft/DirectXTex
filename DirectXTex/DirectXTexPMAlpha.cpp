@@ -30,7 +30,7 @@ namespace
 
     //---------------------------------------------------------------------------------
     // NonPremultiplied alpha -> Premultiplied alpha
-    HRESULT PremultiplyAlpha_(const Image& srcImage, const Image& destImage) noexcept
+    HRESULT PremultiplyAlpha_(Image const& srcImage, Image const& destImage) noexcept
     {
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
@@ -39,7 +39,7 @@ namespace
         if (!scanline)
             return E_OUTOFMEMORY;
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
             return E_POINTER;
@@ -68,7 +68,7 @@ namespace
         return S_OK;
     }
 
-    HRESULT PremultiplyAlphaLinear(const Image& srcImage, TEX_PMALPHA_FLAGS flags, const Image& destImage) noexcept
+    HRESULT PremultiplyAlphaLinear(Image const& srcImage, TEX_PMALPHA_FLAGS flags, Image const& destImage) noexcept
     {
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
@@ -85,7 +85,7 @@ namespace
         if (!scanline)
             return E_OUTOFMEMORY;
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
             return E_POINTER;
@@ -118,7 +118,7 @@ namespace
 
     //---------------------------------------------------------------------------------
     // Premultiplied alpha -> NonPremultiplied alpha (a.k.a. Straight alpha)
-    HRESULT DemultiplyAlpha(const Image& srcImage, const Image& destImage) noexcept
+    HRESULT DemultiplyAlpha(Image const& srcImage, Image const& destImage) noexcept
     {
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
@@ -127,7 +127,7 @@ namespace
         if (!scanline)
             return E_OUTOFMEMORY;
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
             return E_POINTER;
@@ -159,7 +159,7 @@ namespace
         return S_OK;
     }
 
-    HRESULT DemultiplyAlphaLinear(const Image& srcImage, TEX_PMALPHA_FLAGS flags, const Image& destImage) noexcept
+    HRESULT DemultiplyAlphaLinear(Image const& srcImage, TEX_PMALPHA_FLAGS flags, Image const& destImage) noexcept
     {
         assert(srcImage.width == destImage.width);
         assert(srcImage.height == destImage.height);
@@ -176,7 +176,7 @@ namespace
         if (!scanline)
             return E_OUTOFMEMORY;
 
-        const uint8_t* pSrc  = srcImage.pixels;
+        uint8_t const* pSrc  = srcImage.pixels;
         uint8_t*       pDest = destImage.pixels;
         if (!pSrc || !pDest)
             return E_POINTER;
@@ -218,7 +218,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Converts to/from a premultiplied alpha version of the texture
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image& srcImage, TEX_PMALPHA_FLAGS flags, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(Image const& srcImage, TEX_PMALPHA_FLAGS flags, ScratchImage& image) noexcept
 {
     if (!srcImage.pixels)
         return E_POINTER;
@@ -234,7 +234,7 @@ _Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image& srcImage, 
     if (FAILED(hr))
         return hr;
 
-    const Image* rimage = image.GetImage(0, 0, 0);
+    Image const* rimage = image.GetImage(0, 0, 0);
     if (!rimage)
     {
         image.Release();
@@ -261,9 +261,9 @@ _Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image& srcImage, 
 //-------------------------------------------------------------------------------------
 // Converts to/from a premultiplied alpha version of the texture (complex)
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(Image const* srcImages,
     size_t                                                            nimages,
-    const TexMetadata&                                                metadata,
+    TexMetadata const&                                                metadata,
     TEX_PMALPHA_FLAGS                                                 flags,
     ScratchImage&                                                     result) noexcept
 {
@@ -292,7 +292,7 @@ _Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image* srcImages,
         return E_FAIL;
     }
 
-    const Image* dest = result.GetImages();
+    Image const* dest = result.GetImages();
     if (!dest)
     {
         result.Release();
@@ -301,7 +301,7 @@ _Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image* srcImages,
 
     for (size_t index = 0; index < nimages; ++index)
     {
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
         if (src.format != metadata.format)
         {
             result.Release();
@@ -311,7 +311,7 @@ _Use_decl_annotations_ HRESULT DirectX::PremultiplyAlpha(const Image* srcImages,
         if ((src.width > UINT32_MAX) || (src.height > UINT32_MAX))
             return E_FAIL;
 
-        const Image& dst = dest[index];
+        Image const& dst = dest[index];
         assert(dst.format == metadata.format);
 
         if (src.width != dst.width || src.height != dst.height)

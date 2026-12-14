@@ -81,8 +81,8 @@ namespace Xbox
 
         XboxImage& __cdecl operator=(XboxImage&& moveFrom) noexcept;
 
-        XboxImage(const XboxImage&)            = delete;
-        XboxImage& operator=(const XboxImage&) = delete;
+        XboxImage(XboxImage const&)            = delete;
+        XboxImage& operator=(XboxImage const&) = delete;
 
         HRESULT __cdecl Initialize(_In_ const XG_TEXTURE1D_DESC& desc, _In_ const XG_RESOURCE_LAYOUT& layout, _In_ uint32_t miscFlags2 = 0);
         HRESULT __cdecl Initialize(_In_ const XG_TEXTURE2D_DESC& desc, _In_ const XG_RESOURCE_LAYOUT& layout, _In_ uint32_t miscFlags2 = 0);
@@ -92,7 +92,7 @@ namespace Xbox
 
         void __cdecl Release();
 
-        const DirectX::TexMetadata& GetMetadata() const { return metadata; }
+        DirectX::TexMetadata const& GetMetadata() const { return metadata; }
         XboxTileMode                GetTileMode() const { return tilemode; }
 
         uint32_t GetSize() const { return dataSize; }
@@ -153,7 +153,7 @@ namespace Xbox
         _Out_ DirectX::TexMetadata& metadata,
         _Out_ bool&                 isXbox)
     {
-        return GetMetadataFromDDSMemory(reinterpret_cast<const uint8_t*>(pSource), size, metadata, isXbox);
+        return GetMetadataFromDDSMemory(reinterpret_cast<uint8_t const*>(pSource), size, metadata, isXbox);
     }
 
     inline HRESULT __cdecl GetMetadataFromDDSMemoryEx(_In_reads_bytes_(size) const std::byte* pSource,
@@ -162,7 +162,7 @@ namespace Xbox
         _Out_ bool&                 isXbox,
         _Out_opt_ DirectX::DDSMetaData* ddPixelFormat)
     {
-        return GetMetadataFromDDSMemoryEx(reinterpret_cast<const uint8_t*>(pSource), size, metadata, isXbox, ddPixelFormat);
+        return GetMetadataFromDDSMemoryEx(reinterpret_cast<uint8_t const*>(pSource), size, metadata, isXbox, ddPixelFormat);
     }
 
     inline HRESULT __cdecl LoadFromDDSMemory(_In_reads_bytes_(size) const std::byte* pSource,
@@ -170,7 +170,7 @@ namespace Xbox
         _Out_opt_ DirectX::TexMetadata* metadata,
         _Out_ XboxImage&                image)
     {
-        return LoadFromDDSMemory(reinterpret_cast<const uint8_t*>(pSource), size, metadata, image);
+        return LoadFromDDSMemory(reinterpret_cast<uint8_t const*>(pSource), size, metadata, image);
     }
 
     inline HRESULT __cdecl LoadFromDDSMemoryEx(_In_reads_bytes_(size) const std::byte* pSource,
@@ -179,7 +179,7 @@ namespace Xbox
         _Out_opt_ DirectX::DDSMetaData* ddPixelFormat,
         _Out_ XboxImage&                image)
     {
-        return LoadFromDDSMemoryEx(reinterpret_cast<const uint8_t*>(pSource), size, metadata, ddPixelFormat, image);
+        return LoadFromDDSMemoryEx(reinterpret_cast<uint8_t const*>(pSource), size, metadata, ddPixelFormat, image);
     }
 #endif // __cpp_lib_byte
 
@@ -232,11 +232,11 @@ namespace Xbox
     //---------------------------------------------------------------------------------
     // DDS helper functions
     DIRECTX_TEX_API HRESULT __cdecl
-    EncodeDDSHeader(const XboxImage& xbox, _Out_writes_bytes_(maxsize) uint8_t* pDestination, _In_ size_t maxsize) noexcept;
+    EncodeDDSHeader(XboxImage const& xbox, _Out_writes_bytes_(maxsize) uint8_t* pDestination, _In_ size_t maxsize) noexcept;
 
 #ifdef __cpp_lib_byte
     inline HRESULT __cdecl
-    EncodeDDSHeader(const XboxImage& xbox, _Out_writes_bytes_(maxsize) std::byte* pDestination, _In_ size_t maxsize) noexcept
+    EncodeDDSHeader(XboxImage const& xbox, _Out_writes_bytes_(maxsize) std::byte* pDestination, _In_ size_t maxsize) noexcept
     {
         return EncodeDDSHeader(xbox, reinterpret_cast<uint8_t*>(pDestination), maxsize);
     }

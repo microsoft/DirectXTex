@@ -23,7 +23,7 @@ namespace
     // Do flip/rotate operation using WIC
     //-------------------------------------------------------------------------------------
     HRESULT
-    PerformFlipRotateUsingWIC(const Image& srcImage, TEX_FR_FLAGS flags, const WICPixelFormatGUID& pfGUID, const Image& destImage) noexcept
+    PerformFlipRotateUsingWIC(Image const& srcImage, TEX_FR_FLAGS flags, WICPixelFormatGUID const& pfGUID, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
@@ -91,7 +91,7 @@ namespace
     // For large images we have to use F16 instead of F32 to avoid exceeding the 32-bit
     // memory limitations of WIC.
     //-------------------------------------------------------------------------------------
-    HRESULT PerformFlipRotateViaF16(const Image& srcImage, TEX_FR_FLAGS flags, const Image& destImage) noexcept
+    HRESULT PerformFlipRotateViaF16(Image const& srcImage, TEX_FR_FLAGS flags, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
@@ -104,7 +104,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* tsrc = temp.GetImage(0, 0, 0);
+        Image const* tsrc = temp.GetImage(0, 0, 0);
         if (!tsrc)
             return E_POINTER;
 
@@ -113,7 +113,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* tdest = rtemp.GetImage(0, 0, 0);
+        Image const* tdest = rtemp.GetImage(0, 0, 0);
         if (!tdest)
             return E_POINTER;
 
@@ -130,7 +130,7 @@ namespace
         return S_OK;
     }
 
-    HRESULT PerformFlipRotateViaF32(const Image& srcImage, TEX_FR_FLAGS flags, const Image& destImage) noexcept
+    HRESULT PerformFlipRotateViaF32(Image const& srcImage, TEX_FR_FLAGS flags, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
@@ -143,7 +143,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* tsrc = temp.GetImage(0, 0, 0);
+        Image const* tsrc = temp.GetImage(0, 0, 0);
         if (!tsrc)
             return E_POINTER;
 
@@ -152,7 +152,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* tdest = rtemp.GetImage(0, 0, 0);
+        Image const* tdest = rtemp.GetImage(0, 0, 0);
         if (!tdest)
             return E_POINTER;
 
@@ -187,18 +187,18 @@ namespace
         if (IsCompressed(format) || IsPacked(format) || IsPlanar(format) || IsPalettized(format))
             return false;
 
-        const size_t bpp = BitsPerPixel(format);
+        size_t const bpp = BitsPerPixel(format);
         return (bpp >= 8) && ((bpp % 8) == 0);
     }
 
-    HRESULT PerformFlipRotate(const Image& srcImage, TEX_FR_FLAGS flags, const Image& destImage) noexcept
+    HRESULT PerformFlipRotate(Image const& srcImage, TEX_FR_FLAGS flags, Image const& destImage) noexcept
     {
         if (!srcImage.pixels || !destImage.pixels)
             return E_POINTER;
 
         assert(srcImage.format == destImage.format);
 
-        const size_t bytesPerPixel = BitsPerPixel(srcImage.format) / 8;
+        size_t const bytesPerPixel = BitsPerPixel(srcImage.format) / 8;
         if (!bytesPerPixel)
             return HRESULT_E_NOT_SUPPORTED;
 
@@ -235,8 +235,8 @@ namespace
                 flipY = !flipY;
         }
 
-        const size_t width  = destImage.width;
-        const size_t height = destImage.height;
+        size_t const width  = destImage.width;
+        size_t const height = destImage.height;
 
         if (swapXY)
         {
@@ -248,11 +248,11 @@ namespace
             return E_FAIL;
         }
 
-        const size_t rowBytes = width * bytesPerPixel;
+        size_t const rowBytes = width * bytesPerPixel;
 
         for (size_t y = 0; y < height; ++y)
         {
-            const size_t sy    = flipY ? (height - 1 - y) : y;
+            size_t const sy    = flipY ? (height - 1 - y) : y;
             uint8_t*     pDest = destImage.pixels + y * destImage.rowPitch;
 
             if (!swapXY && !flipX)
@@ -263,8 +263,8 @@ namespace
 
             for (size_t x = 0; x < width; ++x)
             {
-                const size_t   sx   = flipX ? (width - 1 - x) : x;
-                const uint8_t* pSrc = swapXY ? srcImage.pixels + sx * srcImage.rowPitch + sy * bytesPerPixel :
+                size_t const   sx   = flipX ? (width - 1 - x) : x;
+                uint8_t const* pSrc = swapXY ? srcImage.pixels + sx * srcImage.rowPitch + sy * bytesPerPixel :
                                                srcImage.pixels + sy * srcImage.rowPitch + sx * bytesPerPixel;
                 memcpy(pDest + x * bytesPerPixel, pSrc, bytesPerPixel);
             }
@@ -281,7 +281,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Flip/rotate image
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::FlipRotate(const Image& srcImage, TEX_FR_FLAGS flags, ScratchImage& image) noexcept
+_Use_decl_annotations_ HRESULT DirectX::FlipRotate(Image const& srcImage, TEX_FR_FLAGS flags, ScratchImage& image) noexcept
 {
     if (!srcImage.pixels)
         return E_POINTER;
@@ -299,7 +299,7 @@ _Use_decl_annotations_ HRESULT DirectX::FlipRotate(const Image& srcImage, TEX_FR
     }
 
 #ifdef _WIN32
-    const bool usewic = UseWICFlipRotate(flags);
+    bool const usewic = UseWICFlipRotate(flags);
 #else
     constexpr bool usewic = false;
 #endif
@@ -322,7 +322,7 @@ _Use_decl_annotations_ HRESULT DirectX::FlipRotate(const Image& srcImage, TEX_FR
 #endif
 
     // Only supports 90, 180, 270, or no rotation flags... not a combination of rotation flags
-    const int rotateMode = static_cast<int>(flags & (TEX_FR_ROTATE0 | TEX_FR_ROTATE90 | TEX_FR_ROTATE180 | TEX_FR_ROTATE270));
+    int const rotateMode = static_cast<int>(flags & (TEX_FR_ROTATE0 | TEX_FR_ROTATE90 | TEX_FR_ROTATE180 | TEX_FR_ROTATE270));
 
     switch (rotateMode)
     {
@@ -347,7 +347,7 @@ _Use_decl_annotations_ HRESULT DirectX::FlipRotate(const Image& srcImage, TEX_FR
     if (FAILED(hr))
         return hr;
 
-    const Image* rimage = image.GetImage(0, 0, 0);
+    Image const* rimage = image.GetImage(0, 0, 0);
     if (!rimage)
     {
         image.Release();
@@ -368,7 +368,7 @@ _Use_decl_annotations_ HRESULT DirectX::FlipRotate(const Image& srcImage, TEX_FR
     else
     {
         // Case 2: Source format is not supported by WIC, so we have to convert, flip/rotate, and convert back
-        const uint64_t expandedSize = uint64_t(srcImage.width) * uint64_t(srcImage.height) * sizeof(float) * 4;
+        uint64_t const expandedSize = uint64_t(srcImage.width) * uint64_t(srcImage.height) * sizeof(float) * 4;
         if (expandedSize > UINT32_MAX)
         {
             // Image is too large for float32, so have to use float16 instead
@@ -396,7 +396,7 @@ _Use_decl_annotations_ HRESULT DirectX::FlipRotate(const Image& srcImage, TEX_FR
 // Flip/rotate image (complex)
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& metadata, TEX_FR_FLAGS flags, ScratchImage& result) noexcept
+DirectX::FlipRotate(Image const* srcImages, size_t nimages, TexMetadata const& metadata, TEX_FR_FLAGS flags, ScratchImage& result) noexcept
 {
     if (!srcImages || !nimages)
         return E_INVALIDARG;
@@ -408,7 +408,7 @@ DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& m
     }
 
 #ifdef _WIN32
-    const bool usewic = UseWICFlipRotate(flags);
+    bool const usewic = UseWICFlipRotate(flags);
 #else
     constexpr bool usewic = false;
 #endif
@@ -431,7 +431,7 @@ DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& m
 #endif
 
     // Only supports 90, 180, 270, or no rotation flags... not a combination of rotation flags
-    const int rotateMode = static_cast<int>(flags & (TEX_FR_ROTATE0 | TEX_FR_ROTATE90 | TEX_FR_ROTATE180 | TEX_FR_ROTATE270));
+    int const rotateMode = static_cast<int>(flags & (TEX_FR_ROTATE0 | TEX_FR_ROTATE90 | TEX_FR_ROTATE180 | TEX_FR_ROTATE270));
 
     switch (rotateMode)
     {
@@ -463,7 +463,7 @@ DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& m
         return E_FAIL;
     }
 
-    const Image* dest = result.GetImages();
+    Image const* dest = result.GetImages();
     if (!dest)
     {
         result.Release();
@@ -472,12 +472,12 @@ DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& m
 
 #ifdef _WIN32
     WICPixelFormatGUID pfGUID;
-    const bool         wicpf = DXGIToWIC(metadata.format, pfGUID);
+    bool const         wicpf = DXGIToWIC(metadata.format, pfGUID);
 #endif
 
     for (size_t index = 0; index < nimages; ++index)
     {
-        const Image& src = srcImages[index];
+        Image const& src = srcImages[index];
         if (src.format != metadata.format)
         {
             result.Release();
@@ -487,7 +487,7 @@ DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& m
         if ((src.width > UINT32_MAX) || (src.height > UINT32_MAX))
             return E_FAIL;
 
-        const Image& dst = dest[index];
+        Image const& dst = dest[index];
         assert(dst.format == metadata.format);
 
         if (flipwh)
@@ -520,7 +520,7 @@ DirectX::FlipRotate(const Image* srcImages, size_t nimages, const TexMetadata& m
         else
         {
             // Case 2: Source format is not supported by WIC, so we have to convert, flip/rotate, and convert back
-            const uint64_t expandedSize = uint64_t(src.width) * uint64_t(src.height) * sizeof(float) * 4;
+            uint64_t const expandedSize = uint64_t(src.width) * uint64_t(src.height) * sizeof(float) * 4;
             if (expandedSize > UINT32_MAX)
             {
                 // Image is too large for float32, so have to use float16 instead

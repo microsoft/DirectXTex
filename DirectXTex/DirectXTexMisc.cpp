@@ -24,7 +24,7 @@ namespace
     const XMVECTORF32 g_Gamma22 = { { { 2.2f, 2.2f, 2.2f, 1.f } } };
 
     //-------------------------------------------------------------------------------------
-    HRESULT ComputeMSE_(const Image& image1, const Image& image2, float& mse, _Out_writes_opt_(4) float* mseV, CMSE_FLAGS flags) noexcept
+    HRESULT ComputeMSE_(Image const& image1, Image const& image2, float& mse, _Out_writes_opt_(4) float* mseV, CMSE_FLAGS flags) noexcept
     {
         if (!image1.pixels || !image2.pixels)
             return E_POINTER;
@@ -32,7 +32,7 @@ namespace
         assert(image1.width == image2.width && image1.height == image2.height);
         assert(!IsCompressed(image1.format) && !IsCompressed(image2.format));
 
-        const size_t width = image1.width;
+        size_t const width = image1.width;
 
         auto scanline = make_AlignedArrayXMVECTOR(uint64_t(width) * 2);
         if (!scanline)
@@ -71,11 +71,11 @@ namespace
         default:                              break;
         }
 
-        const uint8_t* pSrc1     = image1.pixels;
-        const size_t   rowPitch1 = image1.rowPitch;
+        uint8_t const* pSrc1     = image1.pixels;
+        size_t const   rowPitch1 = image1.rowPitch;
 
-        const uint8_t* pSrc2     = image2.pixels;
-        const size_t   rowPitch2 = image2.rowPitch;
+        uint8_t const* pSrc2     = image2.pixels;
+        size_t const   rowPitch2 = image2.rowPitch;
 
         XMVECTOR           acc = g_XMZero;
         static XMVECTORF32 two = { { { 2.0f, 2.0f, 2.0f, 2.0f } } };
@@ -157,8 +157,8 @@ namespace
     }
 
     //-------------------------------------------------------------------------------------
-    HRESULT EvaluateImage_(const Image&                                                                      image,
-        const std::function<void __cdecl(_In_reads_(width) const XMVECTOR* pixels, size_t width, size_t y)>& pixelFunc)
+    HRESULT EvaluateImage_(Image const&                                                                      image,
+        std::function<void __cdecl(_In_reads_(width) const XMVECTOR* pixels, size_t width, size_t y)> const& pixelFunc)
     {
         if (!pixelFunc)
             return E_INVALIDARG;
@@ -168,14 +168,14 @@ namespace
 
         assert(!IsCompressed(image.format));
 
-        const size_t width = image.width;
+        size_t const width = image.width;
 
         auto scanline = make_AlignedArrayXMVECTOR(width);
         if (!scanline)
             return E_OUTOFMEMORY;
 
-        const uint8_t* pSrc     = image.pixels;
-        const size_t   rowPitch = image.rowPitch;
+        uint8_t const* pSrc     = image.pixels;
+        size_t const   rowPitch = image.rowPitch;
 
         for (size_t h = 0; h < image.height; ++h)
         {
@@ -191,11 +191,12 @@ namespace
     }
 
     //-------------------------------------------------------------------------------------
-    HRESULT TransformImage_(const Image& srcImage,
-        const std::function<
-            void __cdecl(_Out_writes_(width) XMVECTOR* outPixels, _In_reads_(width) const XMVECTOR* inPixels, size_t width, size_t y)>&
-                     pixelFunc,
-        const Image& destImage)
+    HRESULT TransformImage_(Image const&                                    srcImage,
+        std::function<void __cdecl(_Out_writes_(width) XMVECTOR* outPixels,
+            _In_reads_(width) const XMVECTOR*                    inPixels,
+            size_t                                               width,
+            size_t                                               y)> const& pixelFunc,
+        Image const&                                                        destImage)
     {
         if (!pixelFunc)
             return E_INVALIDARG;
@@ -206,7 +207,7 @@ namespace
         if (srcImage.width != destImage.width || srcImage.height != destImage.height || srcImage.format != destImage.format)
             return E_FAIL;
 
-        const size_t width = srcImage.width;
+        size_t const width = srcImage.width;
 
         auto scanlines = make_AlignedArrayXMVECTOR(uint64_t(width) * 2);
         if (!scanlines)
@@ -215,11 +216,11 @@ namespace
         XMVECTOR* sScanline = scanlines.get();
         XMVECTOR* dScanline = scanlines.get() + width;
 
-        const uint8_t* pSrc   = srcImage.pixels;
-        const size_t   spitch = srcImage.rowPitch;
+        uint8_t const* pSrc   = srcImage.pixels;
+        size_t const   spitch = srcImage.rowPitch;
 
         uint8_t*     pDest  = destImage.pixels;
-        const size_t dpitch = destImage.rowPitch;
+        size_t const dpitch = destImage.rowPitch;
 
         for (size_t h = 0; h < srcImage.height; ++h)
         {
@@ -250,9 +251,9 @@ namespace
 //-------------------------------------------------------------------------------------
 // Copies a rectangle from one image into another
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::CopyRectangle(const Image& srcImage,
-    const Rect&                                                    srcRect,
-    const Image&                                                   dstImage,
+_Use_decl_annotations_ HRESULT DirectX::CopyRectangle(Image const& srcImage,
+    Rect const&                                                    srcRect,
+    Image const&                                                   dstImage,
     TEX_FILTER_FLAGS                                               filter,
     size_t                                                         xOffset,
     size_t                                                         yOffset) noexcept
@@ -268,7 +269,7 @@ _Use_decl_annotations_ HRESULT DirectX::CopyRectangle(const Image& srcImage,
         if (srcImage.format != dstImage.format)
             return HRESULT_E_NOT_SUPPORTED;
 
-        const size_t bytesPerBlock = BytesPerBlock(srcImage.format);
+        size_t const bytesPerBlock = BytesPerBlock(srcImage.format);
         if (!bytesPerBlock)
             return HRESULT_E_NOT_SUPPORTED;
 
@@ -279,33 +280,33 @@ _Use_decl_annotations_ HRESULT DirectX::CopyRectangle(const Image& srcImage,
 
         // Copy whole 4x4 blocks covering srcRect, including pixels outside it.
         // Round the destination origin down to a block boundary.
-        const size_t srcX = srcRect.x / 4;
-        const size_t srcY = srcRect.y / 4;
-        const size_t dstX = xOffset / 4;
-        const size_t dstY = yOffset / 4;
+        size_t const srcX = srcRect.x / 4;
+        size_t const srcY = srcRect.y / 4;
+        size_t const dstX = xOffset / 4;
+        size_t const dstY = yOffset / 4;
 
-        const size_t blockWidth  = (srcRect.x + srcRect.w - 1) / 4 + 1 - srcX;
-        const size_t blockHeight = (srcRect.y + srcRect.h - 1) / 4 + 1 - srcY;
-        const size_t dstWidth    = (dstImage.width - 1) / 4 + 1;
-        const size_t dstHeight   = (dstImage.height - 1) / 4 + 1;
+        size_t const blockWidth  = (srcRect.x + srcRect.w - 1) / 4 + 1 - srcX;
+        size_t const blockHeight = (srcRect.y + srcRect.h - 1) / 4 + 1 - srcY;
+        size_t const dstWidth    = (dstImage.width - 1) / 4 + 1;
+        size_t const dstHeight   = (dstImage.height - 1) / 4 + 1;
         if (blockWidth > dstWidth - dstX || blockHeight > dstHeight - dstY)
             return E_INVALIDARG;
 
-        const auto validStorage = [bytesPerBlock](const Image& image, size_t x, size_t y, size_t width, size_t height) noexcept
+        auto const validStorage = [bytesPerBlock](Image const& image, size_t x, size_t y, size_t width, size_t height) noexcept
         {
-            const size_t imageBlocks = (image.width - 1) / 4 + 1;
+            size_t const imageBlocks = (image.width - 1) / 4 + 1;
             if (!image.rowPitch || imageBlocks > image.rowPitch / bytesPerBlock)
                 return false;
 
-            const size_t rowEnd = (x + width) * bytesPerBlock;
+            size_t const rowEnd = (x + width) * bytesPerBlock;
             return rowEnd <= image.slicePitch && y + height - 1 <= (image.slicePitch - rowEnd) / image.rowPitch;
         };
 
         if (!validStorage(srcImage, srcX, srcY, blockWidth, blockHeight) || !validStorage(dstImage, dstX, dstY, blockWidth, blockHeight))
             return E_FAIL;
 
-        const size_t   copyBytes = blockWidth * bytesPerBlock;
-        const uint8_t* pSrc      = srcImage.pixels + srcY * srcImage.rowPitch + srcX * bytesPerBlock;
+        size_t const   copyBytes = blockWidth * bytesPerBlock;
+        uint8_t const* pSrc      = srcImage.pixels + srcY * srcImage.rowPitch + srcX * bytesPerBlock;
         uint8_t*       pDest     = dstImage.pixels + dstY * dstImage.rowPitch + dstX * bytesPerBlock;
         for (size_t row = 0; row < blockHeight; ++row)
         {
@@ -343,19 +344,19 @@ _Use_decl_annotations_ HRESULT DirectX::CopyRectangle(const Image& srcImage,
             return HRESULT_E_NOT_SUPPORTED;
         }
 
-        const uint8_t* pEndSrc  = srcImage.pixels + srcImage.rowPitch * srcImage.height;
-        const uint8_t* pEndDest = dstImage.pixels + dstImage.rowPitch * dstImage.height;
+        uint8_t const* pEndSrc  = srcImage.pixels + srcImage.rowPitch * srcImage.height;
+        uint8_t const* pEndDest = dstImage.pixels + dstImage.rowPitch * dstImage.height;
 
         // Round to bytes
         sbpp = (sbpp + 7) / 8;
 
-        const uint8_t* pSrc = srcImage.pixels + (srcRect.y * srcImage.rowPitch) + (srcRect.x * sbpp);
+        uint8_t const* pSrc = srcImage.pixels + (srcRect.y * srcImage.rowPitch) + (srcRect.x * sbpp);
 
         if (srcImage.format == dstImage.format)
         {
             // Direct copy case (avoid intermediate conversions)
             uint8_t*     pDest = dstImage.pixels + (yOffset * dstImage.rowPitch) + (xOffset * sbpp);
-            const size_t copyW = srcRect.w * sbpp;
+            size_t const copyW = srcRect.w * sbpp;
             for (size_t h = 0; h < srcRect.h; ++h)
             {
                 if (((pSrc + copyW) > pEndSrc) || (pDest > pEndDest))
@@ -390,8 +391,8 @@ _Use_decl_annotations_ HRESULT DirectX::CopyRectangle(const Image& srcImage,
         if (!scanline)
             return E_OUTOFMEMORY;
 
-        const size_t copyS = srcRect.w * sbpp;
-        const size_t copyD = srcRect.w * dbpp;
+        size_t const copyS = srcRect.w * sbpp;
+        size_t const copyD = srcRect.w * dbpp;
 
         for (size_t h = 0; h < srcRect.h; ++h)
         {
@@ -418,7 +419,7 @@ _Use_decl_annotations_ HRESULT DirectX::CopyRectangle(const Image& srcImage,
 // Computes the Mean-Squared-Error (MSE) between two images
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-DirectX::ComputeMSE(const Image& image1, const Image& image2, float& mse, float* mseV, CMSE_FLAGS flags) noexcept
+DirectX::ComputeMSE(Image const& image1, Image const& image2, float& mse, float* mseV, CMSE_FLAGS flags) noexcept
 {
     if (!image1.pixels || !image2.pixels)
         return E_POINTER;
@@ -448,8 +449,8 @@ DirectX::ComputeMSE(const Image& image1, const Image& image2, float& mse, float*
             if (FAILED(hr))
                 return hr;
 
-            const Image* img1 = temp1.GetImage(0, 0, 0);
-            const Image* img2 = temp2.GetImage(0, 0, 0);
+            Image const* img1 = temp1.GetImage(0, 0, 0);
+            Image const* img2 = temp2.GetImage(0, 0, 0);
             if (!img1 || !img2)
                 return E_POINTER;
 
@@ -463,7 +464,7 @@ DirectX::ComputeMSE(const Image& image1, const Image& image2, float& mse, float*
             if (FAILED(hr))
                 return hr;
 
-            const Image* img = temp.GetImage(0, 0, 0);
+            Image const* img = temp.GetImage(0, 0, 0);
             if (!img)
                 return E_POINTER;
 
@@ -480,7 +481,7 @@ DirectX::ComputeMSE(const Image& image1, const Image& image2, float& mse, float*
             if (FAILED(hr))
                 return hr;
 
-            const Image* img = temp.GetImage(0, 0, 0);
+            Image const* img = temp.GetImage(0, 0, 0);
             if (!img)
                 return E_POINTER;
 
@@ -497,7 +498,7 @@ DirectX::ComputeMSE(const Image& image1, const Image& image2, float& mse, float*
 //-------------------------------------------------------------------------------------
 // Evaluates a user-supplied function for all the pixels in the image
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image&                                image,
+_Use_decl_annotations_ HRESULT DirectX::EvaluateImage(Image const&                                image,
     std::function<void __cdecl(_In_reads_(width) const XMVECTOR* pixels, size_t width, size_t y)> pixelFunc)
 {
     if (image.width > UINT32_MAX || image.height > UINT32_MAX)
@@ -516,7 +517,7 @@ _Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image&              
         if (FAILED(hr))
             return hr;
 
-        const Image* img = temp.GetImage(0, 0, 0);
+        Image const* img = temp.GetImage(0, 0, 0);
         if (!img)
             return E_POINTER;
 
@@ -528,9 +529,9 @@ _Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image&              
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image*                                images,
+_Use_decl_annotations_ HRESULT DirectX::EvaluateImage(Image const*                                images,
     size_t                                                                                        nimages,
-    const TexMetadata&                                                                            metadata,
+    TexMetadata const&                                                                            metadata,
     std::function<void __cdecl(_In_reads_(width) const XMVECTOR* pixels, size_t width, size_t y)> pixelFunc)
 {
     if (!images || !nimages)
@@ -569,7 +570,7 @@ _Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image*              
     case TEX_DIMENSION_TEXTURE2D:
         for (size_t index = 0; index < nimages; ++index)
         {
-            const Image& img = images[index];
+            Image const& img = images[index];
             if (img.format != format)
                 return E_FAIL;
 
@@ -592,7 +593,7 @@ _Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image*              
                 if (index >= nimages)
                     return E_FAIL;
 
-                const Image& img = images[index];
+                Image const& img = images[index];
                 if (img.format != format)
                     return E_FAIL;
 
@@ -619,7 +620,7 @@ _Use_decl_annotations_ HRESULT DirectX::EvaluateImage(const Image*              
 //-------------------------------------------------------------------------------------
 // Use a user-supplied function to compute a new image from an input image
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image& image,
+_Use_decl_annotations_ HRESULT DirectX::TransformImage(Image const& image,
     std::function<void __cdecl(_Out_writes_(width) XMVECTOR* outPixels, _In_reads_(width) const XMVECTOR* inPixels, size_t width, size_t y)>
                   pixelFunc,
     ScratchImage& result)
@@ -634,7 +635,7 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image& image,
     if (FAILED(hr))
         return hr;
 
-    const Image* dimg = result.GetImage(0, 0, 0);
+    Image const* dimg = result.GetImage(0, 0, 0);
     if (!dimg)
     {
         result.Release();
@@ -651,9 +652,9 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image& image,
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image* srcImages,
+_Use_decl_annotations_ HRESULT DirectX::TransformImage(Image const* srcImages,
     size_t                                                          nimages,
-    const TexMetadata&                                              metadata,
+    TexMetadata const&                                              metadata,
     std::function<void __cdecl(_Out_writes_(width) XMVECTOR* outPixels, _In_reads_(width) const XMVECTOR* inPixels, size_t width, size_t y)>
                   pixelFunc,
     ScratchImage& result)
@@ -680,7 +681,7 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image* srcImages,
         return E_FAIL;
     }
 
-    const Image* dest = result.GetImages();
+    Image const* dest = result.GetImages();
     if (!dest)
     {
         result.Release();
@@ -693,7 +694,7 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image* srcImages,
     case TEX_DIMENSION_TEXTURE2D:
         for (size_t index = 0; index < nimages; ++index)
         {
-            const Image& src = srcImages[index];
+            Image const& src = srcImages[index];
             if (src.format != metadata.format)
             {
                 result.Release();
@@ -706,7 +707,7 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image* srcImages,
                 return E_FAIL;
             }
 
-            const Image& dst = dest[index];
+            Image const& dst = dest[index];
 
             if (src.width != dst.width || src.height != dst.height)
             {
@@ -736,7 +737,7 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image* srcImages,
                     return E_FAIL;
                 }
 
-                const Image& src = srcImages[index];
+                Image const& src = srcImages[index];
                 if (src.format != metadata.format)
                 {
                     result.Release();
@@ -749,7 +750,7 @@ _Use_decl_annotations_ HRESULT DirectX::TransformImage(const Image* srcImages,
                     return E_FAIL;
                 }
 
-                const Image& dst = dest[index];
+                Image const& dst = dest[index];
 
                 if (src.width != dst.width || src.height != dst.height)
                 {

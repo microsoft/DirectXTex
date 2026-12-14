@@ -169,7 +169,7 @@ namespace
     HRESULT LoadTextureDataFromMemory(_In_reads_(ddsDataSize) const uint8_t* ddsData,
         size_t                                                               ddsDataSize,
         const DDS_HEADER**                                                   header,
-        const uint8_t**                                                      bitData,
+        uint8_t const**                                                      bitData,
         size_t*                                                              bitSize) noexcept
     {
         if (!header || !bitData || !bitSize)
@@ -190,7 +190,7 @@ namespace
         }
 
         // DDS files always start with the same magic number ("DDS ")
-        const auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(ddsData);
+        auto const dwMagicNumber = *reinterpret_cast<uint32_t const*>(ddsData);
         if (dwMagicNumber != DDS_MAGIC)
         {
             return E_FAIL;
@@ -230,7 +230,7 @@ namespace
     HRESULT LoadTextureDataFromFile(_In_z_ const wchar_t* fileName,
         std::unique_ptr<uint8_t[]>&                       ddsData,
         const DDS_HEADER**                                header,
-        const uint8_t**                                   bitData,
+        uint8_t const**                                   bitData,
         size_t*                                           bitSize) noexcept
     {
         if (!header || !bitData || !bitSize)
@@ -288,7 +288,7 @@ namespace
         }
 
         // DDS files always start with the same magic number ("DDS ")
-        const auto dwMagicNumber = *reinterpret_cast<const uint32_t*>(ddsData.get());
+        auto const dwMagicNumber = *reinterpret_cast<uint32_t const*>(ddsData.get());
         if (dwMagicNumber != DDS_MAGIC)
         {
             ddsData.reset();
@@ -597,7 +597,7 @@ namespace
         }
         else
         {
-            const size_t bpp = BitsPerPixel(fmt);
+            size_t const bpp = BitsPerPixel(fmt);
             if (!bpp)
                 return E_INVALIDARG;
 
@@ -982,8 +982,8 @@ namespace
 
         size_t         NumBytes = 0;
         size_t         RowBytes = 0;
-        const uint8_t* pSrcBits = bitData;
-        const uint8_t* pEndBits = bitData + bitSize;
+        uint8_t const* pSrcBits = bitData;
+        uint8_t const* pEndBits = bitData + bitSize;
 
         size_t index = 0;
         for (size_t j = 0; j < arraySize; j++)
@@ -1302,7 +1302,7 @@ namespace
 
         if ((header->ddspf.flags & DDS_FOURCC) && (MAKEFOURCC('D', 'X', '1', '0') == header->ddspf.fourCC))
         {
-            auto d3d10ext = reinterpret_cast<const DDS_HEADER_DXT10*>(reinterpret_cast<const uint8_t*>(header) + sizeof(DDS_HEADER));
+            auto d3d10ext = reinterpret_cast<const DDS_HEADER_DXT10*>(reinterpret_cast<uint8_t const*>(header) + sizeof(DDS_HEADER));
 
             arraySize = d3d10ext->arraySize;
             if (arraySize == 0)
@@ -1548,8 +1548,8 @@ namespace
 
                 if (arraySize > 1)
                 {
-                    const uint8_t* pSrcBits = bitData;
-                    const uint8_t* pEndBits = bitData + bitSize;
+                    uint8_t const* pSrcBits = bitData;
+                    uint8_t const* pEndBits = bitData + bitSize;
                     for (UINT item = 0; item < arraySize; ++item)
                     {
                         if ((pSrcBits + numBytes) > pEndBits)
@@ -1711,8 +1711,8 @@ namespace
         {
             if (MAKEFOURCC('D', 'X', '1', '0') == header->ddspf.fourCC)
             {
-                auto d3d10ext   = reinterpret_cast<const DDS_HEADER_DXT10*>(reinterpret_cast<const uint8_t*>(header) + sizeof(DDS_HEADER));
-                const auto mode = static_cast<DDS_ALPHA_MODE>(d3d10ext->miscFlags2 & DDS_MISC_FLAGS2_ALPHA_MODE_MASK);
+                auto d3d10ext   = reinterpret_cast<const DDS_HEADER_DXT10*>(reinterpret_cast<uint8_t const*>(header) + sizeof(DDS_HEADER));
+                auto const mode = static_cast<DDS_ALPHA_MODE>(d3d10ext->miscFlags2 & DDS_MISC_FLAGS2_ALPHA_MODE_MASK);
                 switch (mode)
                 {
                 case DDS_ALPHA_MODE_STRAIGHT:
@@ -1742,7 +1742,7 @@ namespace
         if (texture || textureView)
         {
             CHAR      strFileA[MAX_PATH];
-            const int result = WideCharToMultiByte(CP_UTF8, WC_NO_BEST_FIT_CHARS, fileName, -1, strFileA, MAX_PATH, nullptr, nullptr);
+            int const result = WideCharToMultiByte(CP_UTF8, WC_NO_BEST_FIT_CHARS, fileName, -1, strFileA, MAX_PATH, nullptr, nullptr);
             if (result > 0)
             {
                 if (texture && *texture)
@@ -1766,7 +1766,7 @@ namespace
 
 //--------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(ID3D11Device* d3dDevice,
-    const uint8_t*                                                               ddsData,
+    uint8_t const*                                                               ddsData,
     size_t                                                                       ddsDataSize,
     ID3D11Resource**                                                             texture,
     ID3D11ShaderResourceView**                                                   textureView,
@@ -1790,7 +1790,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(ID3D11Device*
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(ID3D11Device* d3dDevice,
     ID3D11DeviceContext*                                                         d3dContext,
-    const uint8_t*                                                               ddsData,
+    uint8_t const*                                                               ddsData,
     size_t                                                                       ddsDataSize,
     ID3D11Resource**                                                             texture,
     ID3D11ShaderResourceView**                                                   textureView,
@@ -1813,7 +1813,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemory(ID3D11Device*
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(ID3D11Device* d3dDevice,
-    const uint8_t*                                                                 ddsData,
+    uint8_t const*                                                                 ddsData,
     size_t                                                                         ddsDataSize,
     size_t                                                                         maxsize,
     D3D11_USAGE                                                                    usage,
@@ -1842,7 +1842,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(ID3D11Devic
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(ID3D11Device* d3dDevice,
     ID3D11DeviceContext*                                                           d3dContext,
-    const uint8_t*                                                                 ddsData,
+    uint8_t const*                                                                 ddsData,
     size_t                                                                         ddsDataSize,
     size_t                                                                         maxsize,
     D3D11_USAGE                                                                    usage,
@@ -1879,7 +1879,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(ID3D11Devic
 
     // Validate DDS file in memory
     const DDS_HEADER* header  = nullptr;
-    const uint8_t*    bitData = nullptr;
+    uint8_t const*    bitData = nullptr;
     size_t            bitSize = 0;
 
     HRESULT hr = LoadTextureDataFromMemory(ddsData, ddsDataSize, &header, &bitData, &bitSize);
@@ -1922,7 +1922,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromMemoryEx(ID3D11Devic
 
 //--------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(ID3D11Device* d3dDevice,
-    const wchar_t*                                                             fileName,
+    wchar_t const*                                                             fileName,
     ID3D11Resource**                                                           texture,
     ID3D11ShaderResourceView**                                                 textureView,
     size_t                                                                     maxsize,
@@ -1944,7 +1944,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(ID3D11Device* d
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(ID3D11Device* d3dDevice,
     ID3D11DeviceContext*                                                       d3dContext,
-    const wchar_t*                                                             fileName,
+    wchar_t const*                                                             fileName,
     ID3D11Resource**                                                           texture,
     ID3D11ShaderResourceView**                                                 textureView,
     size_t                                                                     maxsize,
@@ -1965,7 +1965,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFile(ID3D11Device* d
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(ID3D11Device* d3dDevice,
-    const wchar_t*                                                               fileName,
+    wchar_t const*                                                               fileName,
     size_t                                                                       maxsize,
     D3D11_USAGE                                                                  usage,
     unsigned int                                                                 bindFlags,
@@ -1992,7 +1992,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(ID3D11Device*
 
 _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(ID3D11Device* d3dDevice,
     ID3D11DeviceContext*                                                         d3dContext,
-    const wchar_t*                                                               fileName,
+    wchar_t const*                                                               fileName,
     size_t                                                                       maxsize,
     D3D11_USAGE                                                                  usage,
     unsigned int                                                                 bindFlags,
@@ -2027,7 +2027,7 @@ _Use_decl_annotations_ HRESULT DirectX::CreateDDSTextureFromFileEx(ID3D11Device*
     }
 
     const DDS_HEADER* header  = nullptr;
-    const uint8_t*    bitData = nullptr;
+    uint8_t const*    bitData = nullptr;
     size_t            bitSize = 0;
 
     std::unique_ptr<uint8_t[]> ddsData;
