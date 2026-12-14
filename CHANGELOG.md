@@ -6,6 +6,18 @@ Release available for download on [GitHub](https://github.com/microsoft/DirectXT
 
 ## Release History
 
+### December 14, 2026
+* CopyRectangle now supports operations on BC compressed images
+* FlipRotate now supports `TEX_FR_FORCE_NON_WIC` flag and WSL
+* Fix R5G6B5 expansion in DDS loader
+* Harden ComputePitch, DDS cubemap parsing, parallel BC code, and EXR reader
+* Migrated all solution files to .slx (VS 2022 or later)
+* Updated D3DX12 internal copy with latest changes from DirectX-Headers GitHub
+* Minor code review and pipeline updates
+* Add clang-format usage for all project source
+* CMake project updates
+* texconv: Additional handling when decompressing BC4/BC5
+
 ### May 7, 2026
 * HDR reader fix for an out-of-bads read when reading a malformed header
 * CMake project updates
