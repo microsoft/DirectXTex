@@ -25,17 +25,17 @@ namespace
         uint32_t                                                           level,
         _In_ XGTextureAddressComputer*                                     computer,
         _In_ const XG_RESOURCE_LAYOUT&                                     layout,
-        const XboxImage&                                                   xbox,
+        XboxImage const&                                                   xbox,
         size_t                                                             bpp,
         size_t                                                             w,
         bool                                                               packed)
     {
         uint8_t*       dptr   = xbox.GetPointer();
-        const uint8_t* endPtr = dptr + layout.SizeBytes;
+        uint8_t const* endPtr = dptr + layout.SizeBytes;
 
         for (size_t item = 0; item < nimages; ++item)
         {
-            const Image* img = images[item];
+            Image const* img = images[item];
 
             if (!img || !img->pixels)
                 return E_POINTER;
@@ -45,7 +45,7 @@ namespace
             assert(img->rowPitch == images[0]->rowPitch);
             assert(img->format == images[0]->format);
 
-            const uint8_t* sptr = img->pixels;
+            uint8_t const* sptr = img->pixels;
 
             for (size_t x = 0; x < w; ++x)
             {
@@ -217,7 +217,7 @@ namespace
         uint32_t                                     level,
         _In_ XGTextureAddressComputer*               computer,
         const XG_RESOURCE_LAYOUT&                    layout,
-        const XboxImage&                             xbox)
+        XboxImage const&                             xbox)
     {
         if (!nimages || nimages > UINT32_MAX)
             return E_INVALIDARG;
@@ -241,11 +241,11 @@ namespace
 
         if (IsPacked(format))
         {
-            const size_t bpp = (BitsPerPixel(format) + 7) / 8;
+            size_t const bpp = (BitsPerPixel(format) + 7) / 8;
 
             // XG (XboxOne) incorrectly returns 2 instead of 4 here for layout.Plane[0].BytesPerElement
 
-            const size_t w = images[0]->width;
+            size_t const w = images[0]->width;
             assert(((w + 1) / 2) == layout.Plane[0].MipLayout[level].WidthElements);
 
             return TileByElement1D(images, nimages, level, computer, layout, xbox, bpp, w, true);
@@ -253,10 +253,10 @@ namespace
         else if (byelement)
         {
             //--- Typeless is done with per-element copy ----------------------------------
-            const size_t bpp = (BitsPerPixel(format) + 7) / 8;
+            size_t const bpp = (BitsPerPixel(format) + 7) / 8;
             assert(bpp == layout.Plane[0].BytesPerElement);
 
-            const size_t w = images[0]->width;
+            size_t const w = images[0]->width;
             assert(w == layout.Plane[0].MipLayout[level].WidthElements);
 
             return TileByElement1D(images, nimages, level, computer, layout, xbox, bpp, w, false);
@@ -282,7 +282,7 @@ namespace
             // Perform tiling
             for (size_t item = 0; item < nimages; ++item)
             {
-                const Image* img = images[item];
+                Image const* img = images[item];
 
                 if (!img || !img->pixels)
                     return E_POINTER;
@@ -331,7 +331,7 @@ namespace
         size_t                                       nimages,
         uint32_t                                     level,
         _In_ XGTextureAddressComputer*               computer,
-        const XboxImage&                             xbox)
+        XboxImage const&                             xbox)
     {
         if (!nimages || nimages > UINT32_MAX)
             return E_INVALIDARG;
@@ -340,11 +340,11 @@ namespace
             return E_POINTER;
 
         uint8_t*    baseAddr = xbox.GetPointer();
-        const auto& metadata = xbox.GetMetadata();
+        auto const& metadata = xbox.GetMetadata();
 
         for (size_t item = 0; item < nimages; ++item)
         {
-            const Image* img = images[item];
+            Image const* img = images[item];
 
             if (!img || !img->pixels)
                 return E_POINTER;
@@ -372,13 +372,13 @@ namespace
     //-------------------------------------------------------------------------------------
     // 3D Tiling
     //-------------------------------------------------------------------------------------
-    HRESULT Tile3D(const Image& image, uint32_t level, _In_ XGTextureAddressComputer* computer, const XboxImage& xbox)
+    HRESULT Tile3D(Image const& image, uint32_t level, _In_ XGTextureAddressComputer* computer, XboxImage const& xbox)
     {
         if (!image.pixels || !computer || !xbox.GetPointer())
             return E_POINTER;
 
         uint8_t*    baseAddr = xbox.GetPointer();
-        const auto& metadata = xbox.GetMetadata();
+        auto const& metadata = xbox.GetMetadata();
 
         return computer->CopyIntoSubresource(baseAddr,
             0u,
@@ -396,7 +396,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Tile image
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT Xbox::Tile(const DirectX::Image& srcImage, XboxImage& xbox, XboxTileMode mode)
+_Use_decl_annotations_ HRESULT Xbox::Tile(DirectX::Image const& srcImage, XboxImage& xbox, XboxTileMode mode)
 {
     if (!srcImage.pixels || srcImage.width > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION || srcImage.height > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION)
         return E_INVALIDARG;
@@ -462,7 +462,7 @@ _Use_decl_annotations_ HRESULT Xbox::Tile(const DirectX::Image& srcImage, XboxIm
     if (FAILED(hr))
         return hr;
 
-    const Image* images = &srcImage;
+    Image const* images = &srcImage;
     hr                  = Tile2D(&images, 1, 0, computer.Get(), xbox);
     if (FAILED(hr))
     {
@@ -477,7 +477,7 @@ _Use_decl_annotations_ HRESULT Xbox::Tile(const DirectX::Image& srcImage, XboxIm
 // Tile image (complex)
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT
-Xbox::Tile(const DirectX::Image* srcImages, size_t nimages, const DirectX::TexMetadata& metadata, XboxImage& xbox, XboxTileMode mode)
+Xbox::Tile(DirectX::Image const* srcImages, size_t nimages, DirectX::TexMetadata const& metadata, XboxImage& xbox, XboxTileMode mode)
 {
     if (!srcImages || !nimages || nimages > UINT32_MAX)
         return E_INVALIDARG;
@@ -592,11 +592,11 @@ Xbox::Tile(const DirectX::Image* srcImages, size_t nimages, const DirectX::TexMe
         {
             if (metadata.arraySize > 1)
             {
-                std::vector<const Image*> images;
+                std::vector<Image const*> images;
                 images.reserve(metadata.arraySize);
                 for (size_t item = 0; item < metadata.arraySize; ++item)
                 {
-                    const size_t index = metadata.ComputeIndex(level, item, 0);
+                    size_t const index = metadata.ComputeIndex(level, item, 0);
                     if (index >= nimages)
                     {
                         xbox.Release();
@@ -610,14 +610,14 @@ Xbox::Tile(const DirectX::Image* srcImages, size_t nimages, const DirectX::TexMe
             }
             else
             {
-                const size_t index = metadata.ComputeIndex(level, 0, 0);
+                size_t const index = metadata.ComputeIndex(level, 0, 0);
                 if (index >= nimages)
                 {
                     xbox.Release();
                     return E_FAIL;
                 }
 
-                const Image* images = &srcImages[index];
+                Image const* images = &srcImages[index];
                 hr                  = Tile1D(&images, 1, static_cast<uint32_t>(level), computer.Get(), layout, xbox);
             }
 
@@ -675,11 +675,11 @@ Xbox::Tile(const DirectX::Image* srcImages, size_t nimages, const DirectX::TexMe
         {
             if (metadata.arraySize > 1)
             {
-                std::vector<const Image*> images;
+                std::vector<Image const*> images;
                 images.reserve(metadata.arraySize);
                 for (size_t item = 0; item < metadata.arraySize; ++item)
                 {
-                    const size_t index = metadata.ComputeIndex(level, item, 0);
+                    size_t const index = metadata.ComputeIndex(level, item, 0);
                     if (index >= nimages)
                     {
                         xbox.Release();
@@ -693,14 +693,14 @@ Xbox::Tile(const DirectX::Image* srcImages, size_t nimages, const DirectX::TexMe
             }
             else
             {
-                const size_t index = metadata.ComputeIndex(level, 0, 0);
+                size_t const index = metadata.ComputeIndex(level, 0, 0);
                 if (index >= nimages)
                 {
                     xbox.Release();
                     return E_FAIL;
                 }
 
-                const Image* images = &srcImages[index];
+                Image const* images = &srcImages[index];
                 hr                  = Tile2D(&images, 1, static_cast<uint32_t>(level), computer.Get(), xbox);
             }
 

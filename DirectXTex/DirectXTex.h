@@ -47,7 +47,7 @@ struct IWICImagingFactory;
 struct IWICMetadataQueryReader;
 #endif
 
-#define DIRECTX_TEX_VERSION 211
+#define DIRECTX_TEX_VERSION 212
 
 #if defined(_WIN32) && defined(DIRECTX_TEX_EXPORT)
 #ifdef __GNUC__
@@ -460,8 +460,8 @@ namespace DirectX
 
         ScratchImage& __cdecl operator=(ScratchImage&& moveFrom) noexcept;
 
-        ScratchImage(const ScratchImage&)            = delete;
-        ScratchImage& operator=(const ScratchImage&) = delete;
+        ScratchImage(ScratchImage const&)            = delete;
+        ScratchImage& operator=(ScratchImage const&) = delete;
 
         HRESULT __cdecl Initialize(_In_ const TexMetadata& mdata, _In_ CP_FLAGS flags = CP_FLAGS_NONE) noexcept;
 
@@ -505,10 +505,10 @@ namespace DirectX
 
         bool __cdecl OverrideFormat(_In_ DXGI_FORMAT f) noexcept;
 
-        const TexMetadata& __cdecl GetMetadata() const noexcept { return m_metadata; }
-        const Image* __cdecl       GetImage(_In_ size_t mip, _In_ size_t item, _In_ size_t slice) const noexcept;
+        TexMetadata const& __cdecl GetMetadata() const noexcept { return m_metadata; }
+        Image const* __cdecl       GetImage(_In_ size_t mip, _In_ size_t item, _In_ size_t slice) const noexcept;
 
-        const Image* __cdecl GetImages() const noexcept { return m_image; }
+        Image const* __cdecl GetImages() const noexcept { return m_image; }
         size_t __cdecl       GetImageCount() const noexcept { return m_nimages; }
 
         uint8_t* __cdecl GetPixels() const noexcept { return m_memory; }
@@ -543,8 +543,8 @@ namespace DirectX
 
         Blob& __cdecl operator=(Blob&& moveFrom) noexcept;
 
-        Blob(const Blob&)            = delete;
-        Blob& operator=(const Blob&) = delete;
+        Blob(Blob const&)            = delete;
+        Blob& operator=(Blob const&) = delete;
 
         HRESULT __cdecl Initialize(_In_ size_t size) noexcept;
 
@@ -552,7 +552,7 @@ namespace DirectX
 
         uint8_t* __cdecl GetBufferPointer() const noexcept { return m_buffer; }
 
-        const uint8_t* __cdecl GetConstBufferPointer() const noexcept { return m_buffer; }
+        uint8_t const* __cdecl GetConstBufferPointer() const noexcept { return m_buffer; }
 
         size_t __cdecl GetBufferSize() const noexcept { return m_size; }
 
@@ -781,9 +781,11 @@ namespace DirectX
         TEX_FR_ROTATE270       = 0x3,
         TEX_FR_FLIP_HORIZONTAL = 0x08,
         TEX_FR_FLIP_VERTICAL   = 0x10,
+
+        TEX_FR_FORCE_NON_WIC = 0x1000,
+        // Forces use of the non-WIC path on Windows (it is the only path on other platforms)
     };
 
-#ifdef _WIN32
     DIRECTX_TEX_API HRESULT __cdecl FlipRotate(_In_ const Image& srcImage, _In_ TEX_FR_FLAGS flags, _Out_ ScratchImage& image) noexcept;
     DIRECTX_TEX_API HRESULT __cdecl FlipRotate(_In_reads_(nimages) const Image* srcImages,
         _In_ size_t                                                             nimages,
@@ -791,7 +793,6 @@ namespace DirectX
         _In_ TEX_FR_FLAGS                                                       flags,
         _Out_ ScratchImage&                                                     result) noexcept;
     // Flip and/or rotate image
-#endif
 
     enum TEX_FILTER_FLAGS : uint32_t
     {

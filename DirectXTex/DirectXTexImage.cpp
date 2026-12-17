@@ -30,7 +30,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Determines number of image array entries and pixel size
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::Internal::DetermineImageArray(const TexMetadata& metadata,
+_Use_decl_annotations_ HRESULT DirectX::Internal::DetermineImageArray(TexMetadata const& metadata,
     CP_FLAGS                                                                             cpFlags,
     size_t&                                                                              nImages,
     size_t&                                                                              pixelSize) noexcept
@@ -137,7 +137,7 @@ _Use_decl_annotations_ HRESULT DirectX::Internal::DetermineImageArray(const TexM
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ bool DirectX::Internal::SetupImageArray(uint8_t* pMemory,
     size_t                                                              pixelSize,
-    const TexMetadata&                                                  metadata,
+    TexMetadata const&                                                  metadata,
     CP_FLAGS                                                            cpFlags,
     Image*                                                              images,
     size_t                                                              nImages) noexcept
@@ -151,7 +151,7 @@ _Use_decl_annotations_ bool DirectX::Internal::SetupImageArray(uint8_t* pMemory,
 
     size_t         index    = 0;
     uint8_t*       pixels   = pMemory;
-    const uint8_t* pEndBits = pMemory + pixelSize;
+    uint8_t const* pEndBits = pMemory + pixelSize;
 
     switch (metadata.dimension)
     {
@@ -284,7 +284,7 @@ ScratchImage& ScratchImage::operator=(ScratchImage&& moveFrom) noexcept
 //-------------------------------------------------------------------------------------
 // Methods
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT ScratchImage::Initialize(const TexMetadata& mdata, CP_FLAGS flags) noexcept
+_Use_decl_annotations_ HRESULT ScratchImage::Initialize(TexMetadata const& mdata, CP_FLAGS flags) noexcept
 {
     if (!IsValid(mdata.format))
         return E_INVALIDARG;
@@ -516,7 +516,7 @@ ScratchImage::InitializeCube(DXGI_FORMAT fmt, size_t width, size_t height, size_
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT ScratchImage::InitializeFromImage(const Image& srcImage, bool allow1D, CP_FLAGS flags) noexcept
+_Use_decl_annotations_ HRESULT ScratchImage::InitializeFromImage(Image const& srcImage, bool allow1D, CP_FLAGS flags) noexcept
 {
     HRESULT hr = (srcImage.height > 1 || !allow1D) ? Initialize2D(srcImage.format, srcImage.width, srcImage.height, 1, 1, flags) :
                                                      Initialize1D(srcImage.format, srcImage.width, 1, 1, flags);
@@ -524,11 +524,11 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeFromImage(const Image& sr
     if (FAILED(hr))
         return hr;
 
-    const size_t rowCount = ComputeScanlines(srcImage.format, srcImage.height);
+    size_t const rowCount = ComputeScanlines(srcImage.format, srcImage.height);
     if (!rowCount)
         return E_UNEXPECTED;
 
-    const uint8_t* sptr = srcImage.pixels;
+    uint8_t const* sptr = srcImage.pixels;
     if (!sptr)
         return E_POINTER;
 
@@ -536,10 +536,10 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeFromImage(const Image& sr
     if (!dptr)
         return E_POINTER;
 
-    const size_t spitch = srcImage.rowPitch;
-    const size_t dpitch = m_image[0].rowPitch;
+    size_t const spitch = srcImage.rowPitch;
+    size_t const dpitch = m_image[0].rowPitch;
 
-    const size_t size = std::min<size_t>(dpitch, spitch);
+    size_t const size = std::min<size_t>(dpitch, spitch);
 
     for (size_t y = 0; y < rowCount; ++y)
     {
@@ -551,7 +551,7 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeFromImage(const Image& sr
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT ScratchImage::InitializeArrayFromImages(const Image* images,
+_Use_decl_annotations_ HRESULT ScratchImage::InitializeArrayFromImages(Image const* images,
     size_t                                                                          nImages,
     bool                                                                            allow1D,
     CP_FLAGS                                                                        flags) noexcept
@@ -560,8 +560,8 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeArrayFromImages(const Ima
         return E_INVALIDARG;
 
     const DXGI_FORMAT format = images[0].format;
-    const size_t      width  = images[0].width;
-    const size_t      height = images[0].height;
+    size_t const      width  = images[0].width;
+    size_t const      height = images[0].height;
 
     for (size_t index = 0; index < nImages; ++index)
     {
@@ -581,13 +581,13 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeArrayFromImages(const Ima
     if (FAILED(hr))
         return hr;
 
-    const size_t rowCount = ComputeScanlines(format, height);
+    size_t const rowCount = ComputeScanlines(format, height);
     if (!rowCount)
         return E_UNEXPECTED;
 
     for (size_t index = 0; index < nImages; ++index)
     {
-        const uint8_t* sptr = images[index].pixels;
+        uint8_t const* sptr = images[index].pixels;
         if (!sptr)
             return E_POINTER;
 
@@ -596,10 +596,10 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeArrayFromImages(const Ima
         if (!dptr)
             return E_POINTER;
 
-        const size_t spitch = images[index].rowPitch;
-        const size_t dpitch = m_image[index].rowPitch;
+        size_t const spitch = images[index].rowPitch;
+        size_t const dpitch = m_image[index].rowPitch;
 
-        const size_t size = std::min<size_t>(dpitch, spitch);
+        size_t const size = std::min<size_t>(dpitch, spitch);
 
         for (size_t y = 0; y < rowCount; ++y)
         {
@@ -612,7 +612,7 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeArrayFromImages(const Ima
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT ScratchImage::InitializeCubeFromImages(const Image* images, size_t nImages, CP_FLAGS flags) noexcept
+_Use_decl_annotations_ HRESULT ScratchImage::InitializeCubeFromImages(Image const* images, size_t nImages, CP_FLAGS flags) noexcept
 {
     if (!images || !nImages)
         return E_INVALIDARG;
@@ -630,7 +630,7 @@ _Use_decl_annotations_ HRESULT ScratchImage::InitializeCubeFromImages(const Imag
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT ScratchImage::Initialize3DFromImages(const Image* images, size_t depth, CP_FLAGS flags) noexcept
+_Use_decl_annotations_ HRESULT ScratchImage::Initialize3DFromImages(Image const* images, size_t depth, CP_FLAGS flags) noexcept
 {
     if (!images || !depth)
         return E_INVALIDARG;
@@ -639,8 +639,8 @@ _Use_decl_annotations_ HRESULT ScratchImage::Initialize3DFromImages(const Image*
         return E_INVALIDARG;
 
     const DXGI_FORMAT format = images[0].format;
-    const size_t      width  = images[0].width;
-    const size_t      height = images[0].height;
+    size_t const      width  = images[0].width;
+    size_t const      height = images[0].height;
 
     for (size_t slice = 0; slice < depth; ++slice)
     {
@@ -658,13 +658,13 @@ _Use_decl_annotations_ HRESULT ScratchImage::Initialize3DFromImages(const Image*
     if (FAILED(hr))
         return hr;
 
-    const size_t rowCount = ComputeScanlines(format, height);
+    size_t const rowCount = ComputeScanlines(format, height);
     if (!rowCount)
         return E_UNEXPECTED;
 
     for (size_t slice = 0; slice < depth; ++slice)
     {
-        const uint8_t* sptr = images[slice].pixels;
+        uint8_t const* sptr = images[slice].pixels;
         if (!sptr)
             return E_POINTER;
 
@@ -673,10 +673,10 @@ _Use_decl_annotations_ HRESULT ScratchImage::Initialize3DFromImages(const Image*
         if (!dptr)
             return E_POINTER;
 
-        const size_t spitch = images[slice].rowPitch;
-        const size_t dpitch = m_image[slice].rowPitch;
+        size_t const spitch = images[slice].rowPitch;
+        size_t const dpitch = m_image[slice].rowPitch;
 
-        const size_t size = std::min<size_t>(dpitch, spitch);
+        size_t const size = std::min<size_t>(dpitch, spitch);
 
         for (size_t y = 0; y < rowCount; ++y)
         {
@@ -804,9 +804,9 @@ bool ScratchImage::IsAlphaAllOpaque() const noexcept
         for (size_t index = 0; index < m_nimages; ++index)
         {
 #pragma warning(suppress : 6011)
-            const Image& img = m_image[index];
+            Image const& img = m_image[index];
 
-            const uint8_t* pPixels = img.pixels;
+            uint8_t const* pPixels = img.pixels;
             assert(pPixels);
 
             for (size_t h = 0; h < img.height; ++h)

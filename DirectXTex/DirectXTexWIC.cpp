@@ -245,7 +245,7 @@ namespace
             auto   ptr     = mBlob.GetBufferPointer();
             if (cb > maxRead)
             {
-                const uint64_t pos = uint64_t(m_streamPosition) + uint64_t(maxRead);
+                uint64_t const pos = uint64_t(m_streamPosition) + uint64_t(maxRead);
                 if (pos > UINT32_MAX)
                     return HRESULT_E_ARITHMETIC_OVERFLOW;
 
@@ -261,7 +261,7 @@ namespace
             }
             else
             {
-                const uint64_t pos = uint64_t(m_streamPosition) + uint64_t(cb);
+                uint64_t const pos = uint64_t(m_streamPosition) + uint64_t(cb);
                 if (pos > UINT32_MAX)
                     return HRESULT_E_ARITHMETIC_OVERFLOW;
 
@@ -279,8 +279,8 @@ namespace
 
         HRESULT STDMETHODCALLTYPE Write(void const* pv, ULONG cb, ULONG* pcbWritten) override
         {
-            const size_t blobSize       = mBlob.GetBufferSize();
-            const size_t spaceAvailable = blobSize - m_streamPosition;
+            size_t const blobSize       = mBlob.GetBufferSize();
+            size_t const spaceAvailable = blobSize - m_streamPosition;
             size_t       growAmount     = cb;
 
             if (spaceAvailable > 0)
@@ -298,7 +298,7 @@ namespace
             if (growAmount > 0)
             {
                 uint64_t       newSize    = uint64_t(blobSize);
-                const uint64_t targetSize = uint64_t(blobSize) + growAmount;
+                uint64_t const targetSize = uint64_t(blobSize) + growAmount;
                 HRESULT        hr         = ComputeGrowSize(newSize, targetSize);
                 if (FAILED(hr))
                     return hr;
@@ -308,7 +308,7 @@ namespace
                     return hr;
             }
 
-            const uint64_t pos = uint64_t(m_streamPosition) + uint64_t(cb);
+            uint64_t const pos = uint64_t(m_streamPosition) + uint64_t(cb);
             if (pos > UINT32_MAX)
                 return HRESULT_E_ARITHMETIC_OVERFLOW;
 
@@ -331,7 +331,7 @@ namespace
             if (size.HighPart > 0)
                 return E_OUTOFMEMORY;
 
-            const size_t blobSize = mBlob.GetBufferSize();
+            size_t const blobSize = mBlob.GetBufferSize();
 
             if (blobSize >= size.LowPart)
             {
@@ -346,7 +346,7 @@ namespace
             else
             {
                 uint64_t       newSize    = uint64_t(blobSize);
-                const uint64_t targetSize = uint64_t(size.QuadPart);
+                uint64_t const targetSize = uint64_t(size.QuadPart);
                 HRESULT        hr         = ComputeGrowSize(newSize, targetSize);
                 if (FAILED(hr))
                     return hr;
@@ -462,7 +462,7 @@ namespace
         size_t m_streamEOF;
         ULONG  mRefCount;
 
-        static HRESULT ComputeGrowSize(uint64_t& newSize, const uint64_t targetSize) noexcept
+        static HRESULT ComputeGrowSize(uint64_t& newSize, uint64_t const targetSize) noexcept
         {
             // We grow by doubling until we hit 256MB, then we add 16MB at a time.
             while (newSize < targetSize)
@@ -629,8 +629,8 @@ namespace
     // Decodes a single frame
     //-------------------------------------------------------------------------------------
     HRESULT DecodeSingleFrame(WIC_FLAGS flags,
-        const TexMetadata&              metadata,
-        const WICPixelFormatGUID&       convertGUID,
+        TexMetadata const&              metadata,
+        WICPixelFormatGUID const&       convertGUID,
         _In_ IWICBitmapFrameDecode*     frame,
         _Inout_ ScratchImage&           image)
     {
@@ -641,7 +641,7 @@ namespace
         if (FAILED(hr))
             return hr;
 
-        const Image* img = image.GetImage(0, 0, 0);
+        Image const* img = image.GetImage(0, 0, 0);
         if (!img)
             return E_POINTER;
 
@@ -693,7 +693,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // Decodes an image array, resizing/format converting as needed
     //-------------------------------------------------------------------------------------
-    HRESULT DecodeMultiframe(WIC_FLAGS flags, const TexMetadata& metadata, _In_ IWICBitmapDecoder* decoder, _Inout_ ScratchImage& image)
+    HRESULT DecodeMultiframe(WIC_FLAGS flags, TexMetadata const& metadata, _In_ IWICBitmapDecoder* decoder, _Inout_ ScratchImage& image)
     {
         if (!decoder)
             return E_POINTER;
@@ -713,7 +713,7 @@ namespace
 
         for (size_t index = 0; index < metadata.arraySize; ++index)
         {
-            const Image* img = image.GetImage(0, index, 0);
+            Image const* img = image.GetImage(0, index, 0);
             if (!img)
                 return E_POINTER;
 
@@ -838,7 +838,7 @@ namespace
             PROPVARIANT value;
             PropVariantInit(&value);
 
-            const bool sRGB = ((flags & WIC_FLAGS_FORCE_LINEAR) == 0) && ((flags & WIC_FLAGS_FORCE_SRGB) != 0 || IsSRGB(format));
+            bool const sRGB = ((flags & WIC_FLAGS_FORCE_LINEAR) == 0) && ((flags & WIC_FLAGS_FORCE_SRGB) != 0 || IsSRGB(format));
 
             value.vt     = VT_LPSTR;
             value.pszVal = const_cast<char*>("DirectXTex");
@@ -921,7 +921,7 @@ namespace
     //-------------------------------------------------------------------------------------
     // Encodes a single frame
     //-------------------------------------------------------------------------------------
-    HRESULT EncodeImage(const Image& image,
+    HRESULT EncodeImage(Image const& image,
         WIC_FLAGS                    flags,
         _In_ REFGUID                 containerFormat,
         _In_ IWICBitmapFrameEncode*  frame,
@@ -1026,7 +1026,7 @@ namespace
         return S_OK;
     }
 
-    HRESULT EncodeSingleFrame(const Image& image,
+    HRESULT EncodeSingleFrame(Image const& image,
         WIC_FLAGS                          flags,
         _In_ REFGUID                       containerFormat,
         _Inout_ IStream*                   stream,
@@ -1161,7 +1161,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Obtain metadata from WIC-supported file in memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromWICMemory(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromWICMemory(uint8_t const* pSource,
     size_t                                                                      size,
     WIC_FLAGS                                                                   flags,
     TexMetadata&                                                                metadata,
@@ -1210,7 +1210,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromWICMemory(const uint8_t* 
 //-------------------------------------------------------------------------------------
 // Obtain metadata from WIC-supported file on disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromWICFile(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromWICFile(wchar_t const* szFile,
     WIC_FLAGS                                                                 flags,
     TexMetadata&                                                              metadata,
     std::function<void(IWICMetadataQueryReader*)>                             getMQR)
@@ -1245,7 +1245,7 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromWICFile(const wchar_t* sz
 //-------------------------------------------------------------------------------------
 // Load a WIC-supported file in memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromWICMemory(const uint8_t* pSource,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromWICMemory(uint8_t const* pSource,
     size_t                                                               size,
     WIC_FLAGS                                                            flags,
     TexMetadata*                                                         metadata,
@@ -1317,7 +1317,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromWICMemory(const uint8_t* pSource
 //-------------------------------------------------------------------------------------
 // Load a WIC-supported file from disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::LoadFromWICFile(const wchar_t* szFile,
+_Use_decl_annotations_ HRESULT DirectX::LoadFromWICFile(wchar_t const* szFile,
     WIC_FLAGS                                                          flags,
     TexMetadata*                                                       metadata,
     ScratchImage&                                                      image,
@@ -1375,7 +1375,7 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromWICFile(const wchar_t* szFile,
 //-------------------------------------------------------------------------------------
 // Save a WIC-supported file to memory
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToWICMemory(const Image& image,
+_Use_decl_annotations_ HRESULT DirectX::SaveToWICMemory(Image const& image,
     WIC_FLAGS                                                        flags,
     REFGUID                                                          containerFormat,
     Blob&                                                            blob,
@@ -1416,7 +1416,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToWICMemory(const Image& image,
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::SaveToWICMemory(const Image* images,
+_Use_decl_annotations_ HRESULT DirectX::SaveToWICMemory(Image const* images,
     size_t                                                           nimages,
     WIC_FLAGS                                                        flags,
     REFGUID                                                          containerFormat,
@@ -1465,10 +1465,10 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToWICMemory(const Image* images,
 //-------------------------------------------------------------------------------------
 // Save a WIC-supported file to disk
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ HRESULT DirectX::SaveToWICFile(const Image& image,
+_Use_decl_annotations_ HRESULT DirectX::SaveToWICFile(Image const& image,
     WIC_FLAGS                                                      flags,
     REFGUID                                                        containerFormat,
-    const wchar_t*                                                 szFile,
+    wchar_t const*                                                 szFile,
     const GUID*                                                    targetFormat,
     std::function<void(IPropertyBag2*)>                            setCustomProps)
 {
@@ -1503,11 +1503,11 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToWICFile(const Image& image,
     return S_OK;
 }
 
-_Use_decl_annotations_ HRESULT DirectX::SaveToWICFile(const Image* images,
+_Use_decl_annotations_ HRESULT DirectX::SaveToWICFile(Image const* images,
     size_t                                                         nimages,
     WIC_FLAGS                                                      flags,
     REFGUID                                                        containerFormat,
-    const wchar_t*                                                 szFile,
+    wchar_t const*                                                 szFile,
     const GUID*                                                    targetFormat,
     std::function<void(IPropertyBag2*)>                            setCustomProps)
 {
@@ -1555,7 +1555,7 @@ namespace DirectX
         _Out_ TexMetadata&                                         metadata,
         _In_ std::function<void __cdecl(IWICMetadataQueryReader*)> getMQR)
     {
-        return GetMetadataFromWICFile(reinterpret_cast<const unsigned short*>(szFile), flags, metadata, getMQR);
+        return GetMetadataFromWICFile(reinterpret_cast<unsigned short const*>(szFile), flags, metadata, getMQR);
     }
 
     HRESULT __cdecl LoadFromWICFile(_In_z_ const __wchar_t* szFile,
@@ -1564,7 +1564,7 @@ namespace DirectX
         _Out_ ScratchImage&                                 image,
         _In_ std::function<void __cdecl(IWICMetadataQueryReader*)> getMQR)
     {
-        return LoadFromWICFile(reinterpret_cast<const unsigned short*>(szFile), flags, metadata, image, getMQR);
+        return LoadFromWICFile(reinterpret_cast<unsigned short const*>(szFile), flags, metadata, image, getMQR);
     }
 
     HRESULT __cdecl SaveToWICFile(_In_ const Image& image,
@@ -1577,7 +1577,7 @@ namespace DirectX
         return SaveToWICFile(image,
             flags,
             guidContainerFormat,
-            reinterpret_cast<const unsigned short*>(szFile),
+            reinterpret_cast<unsigned short const*>(szFile),
             targetFormat,
             setCustomProps);
     }
@@ -1594,7 +1594,7 @@ namespace DirectX
             nimages,
             flags,
             guidContainerFormat,
-            reinterpret_cast<const unsigned short*>(szFile),
+            reinterpret_cast<unsigned short const*>(szFile),
             targetFormat,
             setCustomProps);
     }

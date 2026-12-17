@@ -55,7 +55,7 @@ namespace
     constexpr float pD4[]    = { 0.0f / 3.0f, 1.0f / 3.0f, 2.0f / 3.0f, 3.0f / 3.0f };
 
     // Partition, Shape, Pixel (index into 4x4 block)
-    const uint8_t g_aPartitionTable[3][64][16] = {
+    uint8_t const g_aPartitionTable[3][64][16] = {
         // clang-format off
         {   // 1 Region case has no subsets (all 0)
             { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -263,7 +263,7 @@ namespace
     };
 
     // Partition, Shape, Fixup
-    const uint8_t g_aFixUp[3][64][3] = {
+    uint8_t const g_aFixUp[3][64][3] = {
         // clang-format off
         {   // No fix-ups for 1st subset for BC6H or BC7
             { 0, 0, 0 },{ 0, 0, 0 },{ 0, 0, 0 },{ 0, 0, 0 },
@@ -326,9 +326,9 @@ namespace
         // clang-format on
     };
 
-    const int g_aWeights2[] = { 0, 21, 43, 64 };
-    const int g_aWeights3[] = { 0, 9, 18, 27, 37, 46, 55, 64 };
-    const int g_aWeights4[] = { 0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64 };
+    int const g_aWeights2[] = { 0, 21, 43, 64 };
+    int const g_aWeights3[] = { 0, 9, 18, 27, 37, 46, 55, 64 };
+    int const g_aWeights4[] = { 0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64 };
 } // namespace
 
 namespace DirectX
@@ -347,12 +347,12 @@ namespace DirectX
         {}
 
         LDRColorA(LDRColorA const&)            = default;
-        LDRColorA& operator=(const LDRColorA&) = default;
+        LDRColorA& operator=(LDRColorA const&) = default;
 
         LDRColorA(LDRColorA&&)            = default;
         LDRColorA& operator=(LDRColorA&&) = default;
 
-        const uint8_t& operator[](_In_range_(0, 3) size_t uElement) const noexcept
+        uint8_t const& operator[](_In_range_(0, 3) size_t uElement) const noexcept
         {
             switch (uElement)
             {
@@ -394,7 +394,7 @@ namespace DirectX
             _In_ _In_range_(2, 4) size_t wcprec,
             _Out_ LDRColorA&             out) noexcept
         {
-            const int* aWeights = nullptr;
+            int const* aWeights = nullptr;
             switch (wcprec)
             {
             case 2:
@@ -434,7 +434,7 @@ namespace DirectX
             _In_range_(2, 4) _In_ size_t               waprec,
             _Out_ LDRColorA&                           out) noexcept
         {
-            const int* aWeights = nullptr;
+            int const* aWeights = nullptr;
             switch (waprec)
             {
             case 2:
@@ -483,7 +483,7 @@ namespace DirectX
         LDRColorA B;
     };
 
-    inline HDRColorA::HDRColorA(const LDRColorA& c) noexcept
+    inline HDRColorA::HDRColorA(LDRColorA const& c) noexcept
     {
         r = float(c.r) * (1.0f / 255.0f);
         g = float(c.g) * (1.0f / 255.0f);
@@ -491,7 +491,7 @@ namespace DirectX
         a = float(c.a) * (1.0f / 255.0f);
     }
 
-    inline HDRColorA& HDRColorA::operator=(const LDRColorA& c) noexcept
+    inline HDRColorA& HDRColorA::operator=(LDRColorA const& c) noexcept
     {
         r = static_cast<float>(c.r);
         g = static_cast<float>(c.g);
@@ -526,7 +526,7 @@ namespace
         {}
 
         INTColor(INTColor const&)            = default;
-        INTColor& operator=(const INTColor&) = default;
+        INTColor& operator=(INTColor const&) = default;
 
         INTColor(INTColor&&)            = default;
         INTColor& operator=(INTColor&&) = default;
@@ -600,7 +600,7 @@ namespace
     private:
         static int F16ToINT(_In_ const PackedVector::HALF& f, _In_ bool bSigned) noexcept
         {
-            uint16_t input = *reinterpret_cast<const uint16_t*>(&f);
+            uint16_t input = *reinterpret_cast<uint16_t const*>(&f);
             int      out, s;
             if (bSigned)
             {
@@ -663,8 +663,8 @@ namespace
         {
             assert(uStartBit < 128);
             _Analysis_assume_(uStartBit < 128);
-            const size_t uIndex = uStartBit >> 3;
-            const auto   ret    = static_cast<uint8_t>((m_uBits[uIndex] >> (uStartBit - (uIndex << 3))) & 0x01);
+            size_t const uIndex = uStartBit >> 3;
+            auto const   ret    = static_cast<uint8_t>((m_uBits[uIndex] >> (uStartBit - (uIndex << 3))) & 0x01);
             uStartBit++;
             return ret;
         }
@@ -676,12 +676,12 @@ namespace
             assert(uStartBit + uNumBits <= 128 && uNumBits <= 8);
             _Analysis_assume_(uStartBit + uNumBits <= 128 && uNumBits <= 8);
             uint8_t      ret;
-            const size_t uIndex = uStartBit >> 3;
-            const size_t uBase  = uStartBit - (uIndex << 3);
+            size_t const uIndex = uStartBit >> 3;
+            size_t const uBase  = uStartBit - (uIndex << 3);
             if (uBase + uNumBits > 8)
             {
-                const size_t uFirstIndexBits = 8 - uBase;
-                const size_t uNextIndexBits  = uNumBits - uFirstIndexBits;
+                size_t const uFirstIndexBits = 8 - uBase;
+                size_t const uNextIndexBits  = uNumBits - uFirstIndexBits;
                 ret = static_cast<uint8_t>((unsigned(m_uBits[uIndex]) >> uBase)
                                            | ((unsigned(m_uBits[uIndex + 1]) & ((1u << uNextIndexBits) - 1)) << uFirstIndexBits));
             }
@@ -699,7 +699,7 @@ namespace
             assert(uStartBit < 128 && uValue < 2);
             _Analysis_assume_(uStartBit < 128 && uValue < 2);
             size_t       uIndex = uStartBit >> 3;
-            const size_t uBase  = uStartBit - (uIndex << 3);
+            size_t const uBase  = uStartBit - (uIndex << 3);
             m_uBits[uIndex] &= ~(1 << uBase);
             m_uBits[uIndex] |= uValue << uBase;
             uStartBit++;
@@ -713,11 +713,11 @@ namespace
             _Analysis_assume_(uStartBit + uNumBits <= 128 && uNumBits <= 8);
             assert(uValue < (1 << uNumBits));
             size_t       uIndex = uStartBit >> 3;
-            const size_t uBase  = uStartBit - (uIndex << 3);
+            size_t const uBase  = uStartBit - (uIndex << 3);
             if (uBase + uNumBits > 8)
             {
-                const size_t uFirstIndexBits = 8 - uBase;
-                const size_t uNextIndexBits  = uNumBits - uFirstIndexBits;
+                size_t const uFirstIndexBits = 8 - uBase;
+                size_t const uNextIndexBits  = uNumBits - uFirstIndexBits;
                 m_uBits[uIndex] &= ~(((1 << uFirstIndexBits) - 1) << uBase);
                 m_uBits[uIndex] |= uValue << uBase;
                 m_uBits[uIndex + 1] &= ~((1 << uNextIndexBits) - 1);
@@ -785,14 +785,14 @@ namespace
         struct EncodeParams
         {
             float                  fBestErr;
-            const bool             bSigned;
+            bool const             bSigned;
             uint8_t                uMode;
             uint8_t                uShape;
-            const HDRColorA* const aHDRPixels;
+            HDRColorA const* const aHDRPixels;
             INTEndPntPair          aUnqEndPts[BC6H_MAX_SHAPES][BC6H_MAX_REGIONS];
             INTColor               aIPixels[NUM_PIXELS_PER_BLOCK];
 
-            EncodeParams(const HDRColorA* const aOriginal, bool bSignedFormat) noexcept
+            EncodeParams(HDRColorA const* const aOriginal, bool bSignedFormat) noexcept
                 : fBestErr(FLT_MAX),
                   bSigned(bSignedFormat),
                   uMode(0),
@@ -864,9 +864,9 @@ namespace
         static constexpr uint8_t c_NumModes    = 14;
         static constexpr uint8_t c_NumModeInfo = 32;
 
-        static const ModeDescriptor ms_aDesc[c_NumModes][82];
-        static const ModeInfo       ms_aInfo[c_NumModes];
-        static const int            ms_aModeToInfo[c_NumModeInfo];
+        static ModeDescriptor const ms_aDesc[c_NumModes][82];
+        static ModeInfo const       ms_aInfo[c_NumModes];
+        static int const            ms_aModeToInfo[c_NumModeInfo];
     };
 
     // BC67 compression (16b bits per texel)
@@ -897,9 +897,9 @@ namespace
             uint8_t                uMode;
             LDREndPntPair          aEndPts[BC7_MAX_SHAPES][BC7_MAX_REGIONS];
             LDRColorA              aLDRPixels[NUM_PIXELS_PER_BLOCK];
-            const HDRColorA* const aHDRPixels;
+            HDRColorA const* const aHDRPixels;
 
-            EncodeParams(const HDRColorA* const aOriginal) noexcept
+            EncodeParams(HDRColorA const* const aOriginal) noexcept
                 : uMode(0),
                   aEndPts{},
                   aLDRPixels{},
@@ -911,7 +911,7 @@ namespace
         static uint8_t Quantize(_In_ uint8_t comp, _In_ uint8_t uPrec) noexcept
         {
             assert(0 < uPrec && uPrec <= 8);
-            const uint8_t rnd = std::min<uint8_t>(255u, static_cast<uint8_t>(unsigned(comp) + (1u << (7 - uPrec))));
+            uint8_t const rnd = std::min<uint8_t>(255u, static_cast<uint8_t>(unsigned(comp) + (1u << (7 - uPrec))));
             return uint8_t(rnd >> (8u - uPrec));
         }
 
@@ -1008,12 +1008,12 @@ namespace
     private:
         static constexpr uint8_t c_NumModes = 8;
 
-        static const ModeInfo ms_aInfo[c_NumModes];
+        static ModeInfo const ms_aInfo[c_NumModes];
     };
 } // namespace
 
 // BC6H Compression
-const D3DX_BC6H::ModeDescriptor D3DX_BC6H::ms_aDesc[D3DX_BC6H::c_NumModes][82] = {
+D3DX_BC6H::ModeDescriptor const D3DX_BC6H::ms_aDesc[D3DX_BC6H::c_NumModes][82] = {
     // clang-format off
     {   // Mode 1 (0x00) - 10 5 5 5
         { M, 0}, { M, 1}, {GY, 4}, {BY, 4}, {BZ, 4}, {RW, 0}, {RW, 1}, {RW, 2}, {RW, 3}, {RW, 4},
@@ -1186,7 +1186,7 @@ const D3DX_BC6H::ModeDescriptor D3DX_BC6H::ms_aDesc[D3DX_BC6H::c_NumModes][82] =
 };
 
 // Mode, Partitions, Transformed, IndexPrec, RGBAPrec
-const D3DX_BC6H::ModeInfo D3DX_BC6H::ms_aInfo[D3DX_BC6H::c_NumModes] = {
+D3DX_BC6H::ModeInfo const D3DX_BC6H::ms_aInfo[D3DX_BC6H::c_NumModes] = {
     // clang-format off
     {0x00, 1, true,  3, { { LDRColorA(10,10,10,0), LDRColorA(5, 5, 5,0) }, { LDRColorA(5,5,5,0), LDRColorA(5,5,5,0) } } }, // Mode 1
     {0x01, 1, true,  3, { { LDRColorA(7, 7, 7,0), LDRColorA(6, 6, 6,0) }, { LDRColorA(6,6,6,0), LDRColorA(6,6,6,0) } } }, // Mode 2
@@ -1205,7 +1205,7 @@ const D3DX_BC6H::ModeInfo D3DX_BC6H::ms_aInfo[D3DX_BC6H::c_NumModes] = {
                                                                                                           // clang-format on
 };
 
-const int D3DX_BC6H::ms_aModeToInfo[D3DX_BC6H::c_NumModeInfo] = {
+int const D3DX_BC6H::ms_aModeToInfo[D3DX_BC6H::c_NumModeInfo] = {
     0,  // Mode 1   - 0x00
     1,  // Mode 2   - 0x01
     2,  // Mode 3   - 0x02
@@ -1241,7 +1241,7 @@ const int D3DX_BC6H::ms_aModeToInfo[D3DX_BC6H::c_NumModeInfo] = {
 };
 
 // BC7 compression: uPartitions, uPartitionBits, uPBits, uRotationBits, uIndexModeBits, uIndexPrec, uIndexPrec2, RGBAPrec, RGBAPrecWithP
-const D3DX_BC7::ModeInfo D3DX_BC7::ms_aInfo[D3DX_BC7::c_NumModes] = {
+D3DX_BC7::ModeInfo const D3DX_BC7::ms_aInfo[D3DX_BC7::c_NumModes] = {
     // clang-format off
     {2, 4, 6, 0, 0, 3, 0, LDRColorA(4,4,4,0), LDRColorA(5,5,5,0)},
         // Mode 0: Color only, 3 Subsets, RGBP 4441 (unique P-bit), 3-bit indecies, 16 partitions
@@ -1292,7 +1292,7 @@ namespace
     inline void
     TransformInverse(_Inout_updates_all_(BC6H_MAX_REGIONS) INTEndPntPair aEndPts[], _In_ const LDRColorA& Prec, _In_ bool bSigned) noexcept
     {
-        const INTColor WrapMask((1 << Prec.r) - 1, (1 << Prec.g) - 1, (1 << Prec.b) - 1);
+        INTColor const WrapMask((1 << Prec.r) - 1, (1 << Prec.g) - 1, (1 << Prec.b) - 1);
         aEndPts[0].B += aEndPts[0].A;
         aEndPts[0].B &= WrapMask;
         aEndPts[1].A += aEndPts[0].A;
@@ -1309,9 +1309,9 @@ namespace
 
     inline float Norm(_In_ const INTColor& a, _In_ const INTColor& b) noexcept
     {
-        const float dr = float(a.r) - float(b.r);
-        const float dg = float(a.g) - float(b.g);
-        const float db = float(a.b) - float(b.b);
+        float const dr = float(a.r) - float(b.r);
+        float const dg = float(a.g) - float(b.g);
+        float const db = float(a.b) - float(b.b);
         return dr * dr + dg * dg + db * db;
     }
 
@@ -1346,8 +1346,8 @@ namespace
         size_t                                                               cPixels,
         _In_reads_(cPixels) const size_t*                                    pIndex) noexcept
     {
-        const float* pC = (3 == cSteps) ? pC3 : pC4;
-        const float* pD = (3 == cSteps) ? pD3 : pD4;
+        float const* pC = (3 == cSteps) ? pC3 : pC4;
+        float const* pD = (3 == cSteps) ? pD3 : pD4;
 
         // Find Min and Max points, as starting point
         HDRColorA X(FLT_MAX, FLT_MAX, FLT_MAX, 0.0f);
@@ -1375,7 +1375,7 @@ namespace
         AB.g = Y.g - X.g;
         AB.b = Y.b - X.b;
 
-        const float fAB = AB.r * AB.r + AB.g * AB.g + AB.b * AB.b;
+        float const fAB = AB.r * AB.r + AB.g * AB.g + AB.b * AB.b;
 
         // Single color block.. no need to root-find
         if (fAB < FLT_MIN)
@@ -1390,7 +1390,7 @@ namespace
         }
 
         // Try all four axis directions, to determine which diagonal best fits data
-        const float fABInv = 1.0f / fAB;
+        float const fABInv = 1.0f / fAB;
 
         HDRColorA Dir;
         Dir.r = AB.r * fABInv;
@@ -1453,7 +1453,7 @@ namespace
         }
 
         // Use Newton's Method to find local minima of sum-of-squares error.
-        const auto fSteps = static_cast<float>(cSteps - 1);
+        auto const fSteps = static_cast<float>(cSteps - 1);
 
         for (size_t iIteration = 0; iIteration < 8; iIteration++)
         {
@@ -1472,12 +1472,12 @@ namespace
             Dir.g = Y.g - X.g;
             Dir.b = Y.b - X.b;
 
-            const float fLen = (Dir.r * Dir.r + Dir.g * Dir.g + Dir.b * Dir.b);
+            float const fLen = (Dir.r * Dir.r + Dir.g * Dir.g + Dir.b * Dir.b);
 
             if (fLen < (1.0f / 4096.0f))
                 break;
 
-            const float fScale = fSteps / fLen;
+            float const fScale = fSteps / fLen;
 
             Dir.r *= fScale;
             Dir.g *= fScale;
@@ -1489,7 +1489,7 @@ namespace
 
             for (size_t iPoint = 0; iPoint < cPixels; iPoint++)
             {
-                const float fDot = (pPoints[pIndex[iPoint]].r - X.r) * Dir.r + (pPoints[pIndex[iPoint]].g - X.g) * Dir.g
+                float const fDot = (pPoints[pIndex[iPoint]].r - X.r) * Dir.r + (pPoints[pIndex[iPoint]].g - X.g) * Dir.g
                                    + (pPoints[pIndex[iPoint]].b - X.b) * Dir.b;
 
                 uint32_t iStep;
@@ -1505,8 +1505,8 @@ namespace
                 Diff.g = pSteps[iStep].g - pPoints[pIndex[iPoint]].g;
                 Diff.b = pSteps[iStep].b - pPoints[pIndex[iPoint]].b;
 
-                const float fC = pC[iStep] * (1.0f / 8.0f);
-                const float fD = pD[iStep] * (1.0f / 8.0f);
+                float const fC = pC[iStep] * (1.0f / 8.0f);
+                float const fD = pD[iStep] * (1.0f / 8.0f);
 
                 d2X += fC * pC[iStep];
                 dX.r += fC * Diff.r;
@@ -1522,7 +1522,7 @@ namespace
             // Move endpoints
             if (d2X > 0.0f)
             {
-                const float f = -1.0f / d2X;
+                float const f = -1.0f / d2X;
 
                 X.r += dX.r * f;
                 X.g += dX.g * f;
@@ -1531,7 +1531,7 @@ namespace
 
             if (d2Y > 0.0f)
             {
-                const float f = -1.0f / d2Y;
+                float const f = -1.0f / d2Y;
 
                 Y.r += dY.r * f;
                 Y.g += dY.g * f;
@@ -1561,8 +1561,8 @@ namespace
         size_t                                                                cPixels,
         _In_reads_(cPixels) const size_t*                                     pIndex) noexcept
     {
-        const float* pC = (3 == cSteps) ? pC3 : pC4;
-        const float* pD = (3 == cSteps) ? pD3 : pD4;
+        float const* pC = (3 == cSteps) ? pC3 : pC4;
+        float const* pD = (3 == cSteps) ? pD3 : pD4;
 
         // Find Min and Max points, as starting point
         HDRColorA X(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1589,8 +1589,8 @@ namespace
         }
 
         // Diagonal axis
-        const HDRColorA AB  = Y - X;
-        const float     fAB = AB * AB;
+        HDRColorA const AB  = Y - X;
+        float const     fAB = AB * AB;
 
         // Single color block.. no need to root-find
         if (fAB < FLT_MIN)
@@ -1601,9 +1601,9 @@ namespace
         }
 
         // Try all four axis directions, to determine which diagonal best fits data
-        const float     fABInv = 1.0f / fAB;
+        float const     fABInv = 1.0f / fAB;
         HDRColorA       Dir    = AB * fABInv;
-        const HDRColorA Mid    = (X + Y) * 0.5f;
+        HDRColorA const Mid    = (X + Y) * 0.5f;
 
         float fDir[8];
         fDir[0] = fDir[1] = fDir[2] = fDir[3] = fDir[4] = fDir[5] = fDir[6] = fDir[7] = 0.0f;
@@ -1663,7 +1663,7 @@ namespace
         }
 
         // Use Newton's Method to find local minima of sum-of-squares error.
-        const auto fSteps = static_cast<float>(cSteps - 1u);
+        auto const fSteps = static_cast<float>(cSteps - 1u);
 
         for (size_t iIteration = 0; iIteration < 8; iIteration++)
         {
@@ -1682,11 +1682,11 @@ namespace
 
             // Calculate color direction
             Dir              = Y - X;
-            const float fLen = Dir * Dir;
+            float const fLen = Dir * Dir;
             if (fLen < (1.0f / 4096.0f))
                 break;
 
-            const float fScale = fSteps / fLen;
+            float const fScale = fSteps / fLen;
             Dir *= fScale;
 
             // Evaluate function, and derivatives
@@ -1695,7 +1695,7 @@ namespace
 
             for (size_t iPoint = 0; iPoint < cPixels; ++iPoint)
             {
-                const float fDot = (pPoints[pIndex[iPoint]] - X) * Dir;
+                float const fDot = (pPoints[pIndex[iPoint]] - X) * Dir;
 
                 uint32_t iStep;
                 if (fDot <= 0.0f)
@@ -1705,9 +1705,9 @@ namespace
                 else
                     iStep = uint32_t(fDot + 0.5f);
 
-                const HDRColorA Diff = pSteps[iStep] - pPoints[pIndex[iPoint]];
-                const float     fC   = pC[iStep] * (1.0f / 8.0f);
-                const float     fD   = pD[iStep] * (1.0f / 8.0f);
+                HDRColorA const Diff = pSteps[iStep] - pPoints[pIndex[iPoint]];
+                float const     fC   = pC[iStep] * (1.0f / 8.0f);
+                float const     fD   = pD[iStep] * (1.0f / 8.0f);
 
                 d2X += fC * pC[iStep];
                 dX += Diff * fC;
@@ -1719,13 +1719,13 @@ namespace
             // Move endpoints
             if (d2X > 0.0f)
             {
-                const float f = -1.0f / d2X;
+                float const f = -1.0f / d2X;
                 X += dX * f;
             }
 
             if (d2Y > 0.0f)
             {
-                const float f = -1.0f / d2Y;
+                float const f = -1.0f / d2Y;
                 Y += dY * f;
             }
 
@@ -1745,8 +1745,8 @@ namespace
         _Out_opt_ size_t*                           pBestIndex  = nullptr,
         _Out_opt_ size_t*                           pBestIndex2 = nullptr) noexcept
     {
-        const size_t uNumIndices  = size_t(1) << uIndexPrec;
-        const size_t uNumIndices2 = size_t(1) << uIndexPrec2;
+        size_t const uNumIndices  = size_t(1) << uIndexPrec;
+        size_t const uNumIndices2 = size_t(1) << uIndexPrec2;
         float        fTotalErr    = 0;
         float        fBestErr     = FLT_MAX;
 
@@ -1764,7 +1764,7 @@ namespace
                 XMVECTOR tpixel = XMLoadUByte4(reinterpret_cast<const XMUBYTE4*>(&aPalette[i]));
                 // Compute ErrorMetric
                 tpixel           = XMVectorSubtract(vpixel, tpixel);
-                const float fErr = XMVectorGetX(XMVector4Dot(tpixel, tpixel));
+                float const fErr = XMVectorGetX(XMVector4Dot(tpixel, tpixel));
                 if (fErr > fBestErr) // error increased, so we're done searching
                     break;
                 if (fErr < fBestErr)
@@ -1783,7 +1783,7 @@ namespace
                 XMVECTOR tpixel = XMLoadUByte4(reinterpret_cast<const XMUBYTE4*>(&aPalette[i]));
                 // Compute ErrorMetricRGB
                 tpixel           = XMVectorSubtract(vpixel, tpixel);
-                const float fErr = XMVectorGetX(XMVector3Dot(tpixel, tpixel));
+                float const fErr = XMVectorGetX(XMVector3Dot(tpixel, tpixel));
                 if (fErr > fBestErr) // error increased, so we're done searching
                     break;
                 if (fErr < fBestErr)
@@ -1798,8 +1798,8 @@ namespace
             for (size_t i = 0; i < uNumIndices2 && fBestErr > 0; i++)
             {
                 // Compute ErrorMetricAlpha
-                const float ea   = float(pixel.a) - float(aPalette[i].a);
-                const float fErr = ea * ea;
+                float const ea   = float(pixel.a) - float(aPalette[i].a);
+                float const fErr = ea * ea;
                 if (fErr > fBestErr) // error increased, so we're done searching
                     break;
                 if (fErr < fBestErr)
@@ -1851,17 +1851,17 @@ _Use_decl_annotations_ void D3DX_BC6H::Decode(bool bSigned, HDRColorA* pOut) con
     {
         assert(static_cast<unsigned int>(ms_aModeToInfo[uMode]) < c_NumModes);
         _Analysis_assume_(ms_aModeToInfo[uMode] < c_NumModes);
-        const ModeDescriptor* desc = ms_aDesc[ms_aModeToInfo[uMode]];
-        const ModeInfo&       info = ms_aInfo[ms_aModeToInfo[uMode]];
+        ModeDescriptor const* desc = ms_aDesc[ms_aModeToInfo[uMode]];
+        ModeInfo const&       info = ms_aInfo[ms_aModeToInfo[uMode]];
 
         INTEndPntPair aEndPts[BC6H_MAX_REGIONS] = {};
         uint32_t      uShape                    = 0;
 
         // Read header
-        const size_t uHeaderBits = info.uPartitions > 0 ? 82u : 65u;
+        size_t const uHeaderBits = info.uPartitions > 0 ? 82u : 65u;
         while (uStartBit < uHeaderBits)
         {
-            const size_t uCurBit = uStartBit;
+            size_t const uCurBit = uStartBit;
             if (GetBit(uStartBit))
             {
                 switch (desc[uCurBit].m_eField)
@@ -1921,7 +1921,7 @@ _Use_decl_annotations_ void D3DX_BC6H::Decode(bool bSigned, HDRColorA* pOut) con
         // Read indices
         for (size_t i = 0; i < NUM_PIXELS_PER_BLOCK; ++i)
         {
-            const size_t uNumBits = IsFixUpOffset(info.uPartitions, uShape, i) ? info.uIndexPrec - 1u : info.uIndexPrec;
+            size_t const uNumBits = IsFixUpOffset(info.uPartitions, uShape, i) ? info.uIndexPrec - 1u : info.uIndexPrec;
             if (uStartBit + uNumBits > 128)
             {
 #if defined(_WIN32) && defined(_DEBUG)
@@ -1930,7 +1930,7 @@ _Use_decl_annotations_ void D3DX_BC6H::Decode(bool bSigned, HDRColorA* pOut) con
                 FillWithErrorColors(pOut);
                 return;
             }
-            const uint8_t uIndex = GetBits(uStartBit, uNumBits);
+            uint8_t const uIndex = GetBits(uStartBit, uNumBits);
 
             if (uIndex >= ((info.uPartitions > 0) ? 8 : 16))
             {
@@ -1941,18 +1941,18 @@ _Use_decl_annotations_ void D3DX_BC6H::Decode(bool bSigned, HDRColorA* pOut) con
                 return;
             }
 
-            const size_t uRegion = g_aPartitionTable[info.uPartitions][uShape][i];
+            size_t const uRegion = g_aPartitionTable[info.uPartitions][uShape][i];
             assert(uRegion < BC6H_MAX_REGIONS);
             _Analysis_assume_(uRegion < BC6H_MAX_REGIONS);
 
             // Unquantize endpoints and interpolate
-            const int  r1       = Unquantize(aEndPts[uRegion].A.r, info.RGBAPrec[0][0].r, bSigned);
-            const int  g1       = Unquantize(aEndPts[uRegion].A.g, info.RGBAPrec[0][0].g, bSigned);
-            const int  b1       = Unquantize(aEndPts[uRegion].A.b, info.RGBAPrec[0][0].b, bSigned);
-            const int  r2       = Unquantize(aEndPts[uRegion].B.r, info.RGBAPrec[0][0].r, bSigned);
-            const int  g2       = Unquantize(aEndPts[uRegion].B.g, info.RGBAPrec[0][0].g, bSigned);
-            const int  b2       = Unquantize(aEndPts[uRegion].B.b, info.RGBAPrec[0][0].b, bSigned);
-            const int* aWeights = info.uPartitions > 0 ? g_aWeights3 : g_aWeights4;
+            int const  r1       = Unquantize(aEndPts[uRegion].A.r, info.RGBAPrec[0][0].r, bSigned);
+            int const  g1       = Unquantize(aEndPts[uRegion].A.g, info.RGBAPrec[0][0].g, bSigned);
+            int const  b1       = Unquantize(aEndPts[uRegion].A.b, info.RGBAPrec[0][0].b, bSigned);
+            int const  r2       = Unquantize(aEndPts[uRegion].B.r, info.RGBAPrec[0][0].r, bSigned);
+            int const  g2       = Unquantize(aEndPts[uRegion].B.g, info.RGBAPrec[0][0].g, bSigned);
+            int const  b2       = Unquantize(aEndPts[uRegion].B.b, info.RGBAPrec[0][0].b, bSigned);
+            int const* aWeights = info.uPartitions > 0 ? g_aWeights3 : g_aWeights4;
             INTColor   fc;
             fc.r = FinishUnquantize((r1 * (BC67_WEIGHT_MAX - aWeights[uIndex]) + r2 * aWeights[uIndex] + BC67_WEIGHT_ROUND)
                                         >> BC67_WEIGHT_SHIFT,
@@ -1976,7 +1976,7 @@ _Use_decl_annotations_ void D3DX_BC6H::Decode(bool bSigned, HDRColorA* pOut) con
     else
     {
 #if defined(_WIN32) && defined(_DEBUG)
-        const char* warnstr = "BC6H: Invalid mode encountered during decoding\n";
+        char const* warnstr = "BC6H: Invalid mode encountered during decoding\n";
         switch (uMode)
         {
         case 0x13: warnstr = "BC6H: Reserved mode 10011 encountered during decoding\n"; break;
@@ -1995,7 +1995,7 @@ _Use_decl_annotations_ void D3DX_BC6H::Decode(bool bSigned, HDRColorA* pOut) con
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC6H::Encode(bool bSigned, const HDRColorA* const pIn) noexcept
+_Use_decl_annotations_ void D3DX_BC6H::Encode(bool bSigned, HDRColorA const* const pIn) noexcept
 {
     assert(pIn);
 
@@ -2003,10 +2003,10 @@ _Use_decl_annotations_ void D3DX_BC6H::Encode(bool bSigned, const HDRColorA* con
 
     for (EP.uMode = 0; EP.uMode < c_NumModes && EP.fBestErr > 0; ++EP.uMode)
     {
-        const uint8_t uShapes = ms_aInfo[EP.uMode].uPartitions ? 32u : 1u;
+        uint8_t const uShapes = ms_aInfo[EP.uMode].uPartitions ? 32u : 1u;
         // Number of rough cases to look at. reasonable values of this are 1, uShapes/4, and uShapes
         // uShapes/4 gets nearly all the cases; you can increase that a bit (say by 3 or 4) if you really want to squeeze the last bit out
-        const size_t uItems = std::max<size_t>(1u, size_t(uShapes >> 2));
+        size_t const uItems = std::max<size_t>(1u, size_t(uShapes >> 2));
         float        afRoughMSE[BC6H_MAX_SHAPES];
         uint8_t      auShape[BC6H_MAX_SHAPES];
 
@@ -2123,18 +2123,18 @@ _Use_decl_annotations_ int D3DX_BC6H::FinishUnquantize(int comp, bool bSigned) n
 }
 
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ bool D3DX_BC6H::EndPointsFit(const EncodeParams* pEP, const INTEndPntPair aEndPts[]) noexcept
+_Use_decl_annotations_ bool D3DX_BC6H::EndPointsFit(EncodeParams const* pEP, INTEndPntPair const aEndPts[]) noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const bool       bTransformed = ms_aInfo[pEP->uMode].bTransformed;
-    const bool       bIsSigned    = pEP->bSigned;
-    const LDRColorA& Prec0        = ms_aInfo[pEP->uMode].RGBAPrec[0][0];
-    const LDRColorA& Prec1        = ms_aInfo[pEP->uMode].RGBAPrec[0][1];
-    const LDRColorA& Prec2        = ms_aInfo[pEP->uMode].RGBAPrec[1][0];
-    const LDRColorA& Prec3        = ms_aInfo[pEP->uMode].RGBAPrec[1][1];
+    bool const       bTransformed = ms_aInfo[pEP->uMode].bTransformed;
+    bool const       bIsSigned    = pEP->bSigned;
+    LDRColorA const& Prec0        = ms_aInfo[pEP->uMode].RGBAPrec[0][0];
+    LDRColorA const& Prec1        = ms_aInfo[pEP->uMode].RGBAPrec[0][1];
+    LDRColorA const& Prec2        = ms_aInfo[pEP->uMode].RGBAPrec[1][0];
+    LDRColorA const& Prec3        = ms_aInfo[pEP->uMode].RGBAPrec[1][1];
 
     INTColor aBits[4];
     aBits[0].r = NBits(aEndPts[0].A.r, bIsSigned);
@@ -2165,17 +2165,17 @@ _Use_decl_annotations_ bool D3DX_BC6H::EndPointsFit(const EncodeParams* pEP, con
 }
 
 _Use_decl_annotations_ void
-D3DX_BC6H::GeneratePaletteQuantized(const EncodeParams* pEP, const INTEndPntPair& endPts, INTColor aPalette[]) const noexcept
+D3DX_BC6H::GeneratePaletteQuantized(EncodeParams const* pEP, INTEndPntPair const& endPts, INTColor aPalette[]) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const size_t uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
-    const size_t uNumIndices = size_t(1) << uIndexPrec;
+    size_t const uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
+    size_t const uNumIndices = size_t(1) << uIndexPrec;
     assert(uNumIndices > 0);
     _Analysis_assume_(uNumIndices > 0);
-    const LDRColorA& Prec = ms_aInfo[pEP->uMode].RGBAPrec[0][0];
+    LDRColorA const& Prec = ms_aInfo[pEP->uMode].RGBAPrec[0][0];
 
     // scale endpoints
     INTEndPntPair unqEndPts;
@@ -2187,7 +2187,7 @@ D3DX_BC6H::GeneratePaletteQuantized(const EncodeParams* pEP, const INTEndPntPair
     unqEndPts.B.b = Unquantize(endPts.B.b, Prec.b, pEP->bSigned);
 
     // interpolate
-    const int* aWeights = nullptr;
+    int const* aWeights = nullptr;
     switch (uIndexPrec)
     {
     case 3:
@@ -2226,14 +2226,14 @@ D3DX_BC6H::GeneratePaletteQuantized(const EncodeParams* pEP, const INTEndPntPair
 
 // given a collection of colors and quantized endpoints, generate a palette, choose best entries, and return a single toterr
 _Use_decl_annotations_ float
-D3DX_BC6H::MapColorsQuantized(const EncodeParams* pEP, const INTColor aColors[], size_t np, const INTEndPntPair& endPts) const noexcept
+D3DX_BC6H::MapColorsQuantized(EncodeParams const* pEP, INTColor const aColors[], size_t np, INTEndPntPair const& endPts) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
-    const auto    uNumIndices = static_cast<const uint8_t>(1u << uIndexPrec);
+    uint8_t const uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
+    auto const    uNumIndices = static_cast<uint8_t const>(1u << uIndexPrec);
     INTColor      aPalette[BC6H_MAX_INDICES];
     GeneratePaletteQuantized(pEP, endPts, aPalette);
 
@@ -2252,7 +2252,7 @@ D3DX_BC6H::MapColorsQuantized(const EncodeParams* pEP, const INTColor aColors[],
             // Compute ErrorMetricRGB
             tpal             = XMLoadSInt4(reinterpret_cast<const XMINT4*>(&aPalette[j]));
             tpal             = XMVectorSubtract(vcolors, tpal);
-            const float fErr = XMVectorGetX(XMVector3Dot(tpal, tpal));
+            float const fErr = XMVectorGetX(XMVector3Dot(tpal, tpal));
             if (fErr > fBestErr)
                 break; // error increased, so we're done searching
             if (fErr < fBestErr)
@@ -2263,11 +2263,11 @@ D3DX_BC6H::MapColorsQuantized(const EncodeParams* pEP, const INTColor aColors[],
     return fTotErr;
 }
 
-_Use_decl_annotations_ float D3DX_BC6H::PerturbOne(const EncodeParams* pEP,
-    const INTColor                                                     aColors[],
+_Use_decl_annotations_ float D3DX_BC6H::PerturbOne(EncodeParams const* pEP,
+    INTColor const                                                     aColors[],
     size_t                                                             np,
     uint8_t                                                            ch,
-    const INTEndPntPair&                                               oldEndPts,
+    INTEndPntPair const&                                               oldEndPts,
     INTEndPntPair&                                                     newEndPts,
     float                                                              fOldErr,
     int                                                                do_b) const noexcept
@@ -2313,7 +2313,7 @@ _Use_decl_annotations_ float D3DX_BC6H::PerturbOne(const EncodeParams* pEP,
                     continue;
             }
 
-            const float fErr = MapColorsQuantized(pEP, aColors, np, tmpEndPts);
+            float const fErr = MapColorsQuantized(pEP, aColors, np, tmpEndPts);
 
             if (fErr < fMinErr)
             {
@@ -2334,11 +2334,11 @@ _Use_decl_annotations_ float D3DX_BC6H::PerturbOne(const EncodeParams* pEP,
     return fMinErr;
 }
 
-_Use_decl_annotations_ void D3DX_BC6H::OptimizeOne(const EncodeParams* pEP,
-    const INTColor                                                     aColors[],
+_Use_decl_annotations_ void D3DX_BC6H::OptimizeOne(EncodeParams const* pEP,
+    INTColor const                                                     aColors[],
     size_t                                                             np,
     float                                                              aOrgErr,
-    const INTEndPntPair&                                               aOrgEndPts,
+    INTEndPntPair const&                                               aOrgEndPts,
     INTEndPntPair&                                                     aOptEndPts) const noexcept
 {
     assert(pEP);
@@ -2355,8 +2355,8 @@ _Use_decl_annotations_ void D3DX_BC6H::OptimizeOne(const EncodeParams* pEP,
     {
         // figure out which endpoint when perturbed gives the most improvement and start there
         // if we just alternate, we can easily end up in a local minima
-        const float fErr0 = PerturbOne(pEP, aColors, np, ch, aOptEndPts, new_a, aOptErr, 0); // perturb endpt A
-        const float fErr1 = PerturbOne(pEP, aColors, np, ch, aOptEndPts, new_b, aOptErr, 1); // perturb endpt B
+        float const fErr0 = PerturbOne(pEP, aColors, np, ch, aOptEndPts, new_a, aOptErr, 0); // perturb endpt A
+        float const fErr1 = PerturbOne(pEP, aColors, np, ch, aOptEndPts, new_b, aOptErr, 1); // perturb endpt B
 
         if (fErr0 < fErr1)
         {
@@ -2378,7 +2378,7 @@ _Use_decl_annotations_ void D3DX_BC6H::OptimizeOne(const EncodeParams* pEP,
         // now alternate endpoints and keep trying until there is no improvement
         for (;;)
         {
-            const float fErr = PerturbOne(pEP, aColors, np, ch, aOptEndPts, newEndPts, aOptErr, do_b);
+            float const fErr = PerturbOne(pEP, aColors, np, ch, aOptEndPts, newEndPts, aOptErr, do_b);
             if (fErr >= aOptErr)
                 break;
             if (do_b == 0)
@@ -2391,16 +2391,16 @@ _Use_decl_annotations_ void D3DX_BC6H::OptimizeOne(const EncodeParams* pEP,
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC6H::OptimizeEndPoints(const EncodeParams* pEP,
-    const float                                                              aOrgErr[],
-    const INTEndPntPair                                                      aOrgEndPts[],
+_Use_decl_annotations_ void D3DX_BC6H::OptimizeEndPoints(EncodeParams const* pEP,
+    float const                                                              aOrgErr[],
+    INTEndPntPair const                                                      aOrgEndPts[],
     INTEndPntPair                                                            aOptEndPts[]) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC6H_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC6H_MAX_REGIONS);
     INTColor aPixels[NUM_PIXELS_PER_BLOCK];
@@ -2422,22 +2422,22 @@ _Use_decl_annotations_ void D3DX_BC6H::OptimizeEndPoints(const EncodeParams* pEP
 }
 
 // Swap endpoints as needed to ensure that the indices at fix up have a 0 high-order bit
-_Use_decl_annotations_ void D3DX_BC6H::SwapIndices(const EncodeParams* pEP, INTEndPntPair aEndPts[], size_t aIndices[]) noexcept
+_Use_decl_annotations_ void D3DX_BC6H::SwapIndices(EncodeParams const* pEP, INTEndPntPair aEndPts[], size_t aIndices[]) noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const size_t uPartitions   = ms_aInfo[pEP->uMode].uPartitions;
-    const size_t uNumIndices   = size_t(1) << ms_aInfo[pEP->uMode].uIndexPrec;
-    const size_t uHighIndexBit = uNumIndices >> 1;
+    size_t const uPartitions   = ms_aInfo[pEP->uMode].uPartitions;
+    size_t const uNumIndices   = size_t(1) << ms_aInfo[pEP->uMode].uIndexPrec;
+    size_t const uHighIndexBit = uNumIndices >> 1;
 
     assert(uPartitions < BC6H_MAX_REGIONS && pEP->uShape < BC6H_MAX_SHAPES);
     _Analysis_assume_(uPartitions < BC6H_MAX_REGIONS && pEP->uShape < BC6H_MAX_SHAPES);
 
     for (size_t p = 0; p <= uPartitions; ++p)
     {
-        const size_t i = g_aFixUp[uPartitions][pEP->uShape][p];
+        size_t const i = g_aFixUp[uPartitions][pEP->uShape][p];
         assert(g_aPartitionTable[uPartitions][pEP->uShape][i] == p);
         if (aIndices[i] & uHighIndexBit)
         {
@@ -2453,14 +2453,14 @@ _Use_decl_annotations_ void D3DX_BC6H::SwapIndices(const EncodeParams* pEP, INTE
 
 // assign indices given a tile, shape, and quantized endpoints, return toterr for each region
 _Use_decl_annotations_ void
-D3DX_BC6H::AssignIndices(const EncodeParams* pEP, const INTEndPntPair aEndPts[], size_t aIndices[], float aTotErr[]) const noexcept
+D3DX_BC6H::AssignIndices(EncodeParams const* pEP, INTEndPntPair const aEndPts[], size_t aIndices[], float aTotErr[]) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
-    const auto    uNumIndices = static_cast<const uint8_t>(1u << ms_aInfo[pEP->uMode].uIndexPrec);
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    auto const    uNumIndices = static_cast<uint8_t const>(1u << ms_aInfo[pEP->uMode].uIndexPrec);
 
     assert(uPartitions < BC6H_MAX_REGIONS && pEP->uShape < BC6H_MAX_SHAPES);
     _Analysis_assume_(uPartitions < BC6H_MAX_REGIONS && pEP->uShape < BC6H_MAX_SHAPES);
@@ -2476,7 +2476,7 @@ D3DX_BC6H::AssignIndices(const EncodeParams* pEP, const INTEndPntPair aEndPts[],
 
     for (size_t i = 0; i < NUM_PIXELS_PER_BLOCK; ++i)
     {
-        const uint8_t uRegion = g_aPartitionTable[uPartitions][pEP->uShape][i];
+        uint8_t const uRegion = g_aPartitionTable[uPartitions][pEP->uShape][i];
         assert(uRegion < BC6H_MAX_REGIONS);
         _Analysis_assume_(uRegion < BC6H_MAX_REGIONS);
         float fBestErr = Norm(pEP->aIPixels[i], aPalette[uRegion][0]);
@@ -2484,7 +2484,7 @@ D3DX_BC6H::AssignIndices(const EncodeParams* pEP, const INTEndPntPair aEndPts[],
 
         for (uint8_t j = 1; j < uNumIndices && fBestErr > 0; ++j)
         {
-            const float fErr = Norm(pEP->aIPixels[i], aPalette[uRegion][j]);
+            float const fErr = Norm(pEP->aIPixels[i], aPalette[uRegion][j]);
             if (fErr > fBestErr)
                 break; // error increased, so we're done searching
             if (fErr < fBestErr)
@@ -2497,15 +2497,15 @@ D3DX_BC6H::AssignIndices(const EncodeParams* pEP, const INTEndPntPair aEndPts[],
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC6H::QuantizeEndPts(const EncodeParams* pEP, INTEndPntPair* aQntEndPts) const noexcept
+_Use_decl_annotations_ void D3DX_BC6H::QuantizeEndPts(EncodeParams const* pEP, INTEndPntPair* aQntEndPts) const noexcept
 {
     assert(pEP && aQntEndPts);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const INTEndPntPair* aUnqEndPts  = pEP->aUnqEndPts[pEP->uShape];
-    const LDRColorA&     Prec        = ms_aInfo[pEP->uMode].RGBAPrec[0][0];
-    const uint8_t        uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    INTEndPntPair const* aUnqEndPts  = pEP->aUnqEndPts[pEP->uShape];
+    LDRColorA const&     Prec        = ms_aInfo[pEP->uMode].RGBAPrec[0][0];
+    uint8_t const        uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC6H_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC6H_MAX_REGIONS);
 
@@ -2520,17 +2520,17 @@ _Use_decl_annotations_ void D3DX_BC6H::QuantizeEndPts(const EncodeParams* pEP, I
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC6H::EmitBlock(const EncodeParams* pEP, const INTEndPntPair aEndPts[], const size_t aIndices[]) noexcept
+_Use_decl_annotations_ void D3DX_BC6H::EmitBlock(EncodeParams const* pEP, INTEndPntPair const aEndPts[], size_t const aIndices[]) noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t         uRealMode   = ms_aInfo[pEP->uMode].uMode;
-    const uint8_t         uPartitions = ms_aInfo[pEP->uMode].uPartitions;
-    const uint8_t         uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
-    const size_t          uHeaderBits = uPartitions > 0 ? 82u : 65u;
-    const ModeDescriptor* desc        = ms_aDesc[pEP->uMode];
+    uint8_t const         uRealMode   = ms_aInfo[pEP->uMode].uMode;
+    uint8_t const         uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const         uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
+    size_t const          uHeaderBits = uPartitions > 0 ? 82u : 65u;
+    ModeDescriptor const* desc        = ms_aDesc[pEP->uMode];
     size_t                uStartBit   = 0;
 
     while (uStartBit < uHeaderBits)
@@ -2571,11 +2571,11 @@ _Use_decl_annotations_ void D3DX_BC6H::Refine(EncodeParams* pEP) noexcept
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC6H_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC6H_MAX_REGIONS);
 
-    const bool    bTransformed = ms_aInfo[pEP->uMode].bTransformed;
+    bool const    bTransformed = ms_aInfo[pEP->uMode].bTransformed;
     float         aOrgErr[BC6H_MAX_REGIONS], aOptErr[BC6H_MAX_REGIONS];
     INTEndPntPair aOrgEndPts[BC6H_MAX_REGIONS], aOptEndPts[BC6H_MAX_REGIONS];
     size_t        aOrgIdx[NUM_PIXELS_PER_BLOCK], aOptIdx[NUM_PIXELS_PER_BLOCK];
@@ -2620,7 +2620,7 @@ _Use_decl_annotations_ void D3DX_BC6H::Refine(EncodeParams* pEP) noexcept
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC6H::GeneratePaletteUnquantized(const EncodeParams* pEP, size_t uRegion, INTColor aPalette[]) noexcept
+_Use_decl_annotations_ void D3DX_BC6H::GeneratePaletteUnquantized(EncodeParams const* pEP, size_t uRegion, INTColor aPalette[]) noexcept
 {
     assert(pEP);
     assert(uRegion < BC6H_MAX_REGIONS && pEP->uShape < BC6H_MAX_SHAPES);
@@ -2628,13 +2628,13 @@ _Use_decl_annotations_ void D3DX_BC6H::GeneratePaletteUnquantized(const EncodePa
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const INTEndPntPair& endPts      = pEP->aUnqEndPts[pEP->uShape][uRegion];
-    const uint8_t        uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
-    const auto           uNumIndices = static_cast<const uint8_t>(1u << uIndexPrec);
+    INTEndPntPair const& endPts      = pEP->aUnqEndPts[pEP->uShape][uRegion];
+    uint8_t const        uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
+    auto const           uNumIndices = static_cast<uint8_t const>(1u << uIndexPrec);
     assert(uNumIndices > 0);
     _Analysis_assume_(uNumIndices > 0);
 
-    const int* aWeights = nullptr;
+    int const* aWeights = nullptr;
     switch (uIndexPrec)
     {
     case 3:
@@ -2665,14 +2665,14 @@ _Use_decl_annotations_ void D3DX_BC6H::GeneratePaletteUnquantized(const EncodePa
     }
 }
 
-_Use_decl_annotations_ float D3DX_BC6H::MapColors(const EncodeParams* pEP, size_t uRegion, size_t np, const size_t* auIndex) const noexcept
+_Use_decl_annotations_ float D3DX_BC6H::MapColors(EncodeParams const* pEP, size_t uRegion, size_t np, size_t const* auIndex) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
-    const auto    uNumIndices = static_cast<const uint8_t>(1u << uIndexPrec);
+    uint8_t const uIndexPrec  = ms_aInfo[pEP->uMode].uIndexPrec;
+    auto const    uNumIndices = static_cast<uint8_t const>(1u << uIndexPrec);
     INTColor      aPalette[BC6H_MAX_INDICES];
     GeneratePaletteUnquantized(pEP, uRegion, aPalette);
 
@@ -2682,7 +2682,7 @@ _Use_decl_annotations_ float D3DX_BC6H::MapColors(const EncodeParams* pEP, size_
         float fBestErr = Norm(pEP->aIPixels[auIndex[i]], aPalette[0]);
         for (uint8_t j = 1; j < uNumIndices && fBestErr > 0.0f; ++j)
         {
-            const float fErr = Norm(pEP->aIPixels[auIndex[i]], aPalette[j]);
+            float const fErr = Norm(pEP->aIPixels[auIndex[i]], aPalette[j]);
             if (fErr > fBestErr)
                 break; // error increased, so we're done searching
             if (fErr < fBestErr)
@@ -2704,7 +2704,7 @@ _Use_decl_annotations_ float D3DX_BC6H::RoughMSE(EncodeParams* pEP) const noexce
 
     INTEndPntPair* aEndPts = pEP->aUnqEndPts[pEP->uShape];
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC6H_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC6H_MAX_REGIONS);
 
@@ -2768,33 +2768,33 @@ _Use_decl_annotations_ void D3DX_BC7::Decode(HDRColorA* pOut) const noexcept
     size_t uFirst = 0;
     while (uFirst < 128 && !GetBit(uFirst))
     {}
-    const uint8_t uMode = uint8_t(uFirst - 1);
+    uint8_t const uMode = uint8_t(uFirst - 1);
 
     if (uMode < 8)
     {
-        const uint8_t uPartitions = ms_aInfo[uMode].uPartitions;
+        uint8_t const uPartitions = ms_aInfo[uMode].uPartitions;
         assert(uPartitions < BC7_MAX_REGIONS);
         _Analysis_assume_(uPartitions < BC7_MAX_REGIONS);
 
-        const auto    uNumEndPts  = static_cast<const uint8_t>((unsigned(uPartitions) + 1u) << 1);
-        const uint8_t uIndexPrec  = ms_aInfo[uMode].uIndexPrec;
-        const uint8_t uIndexPrec2 = ms_aInfo[uMode].uIndexPrec2;
+        auto const    uNumEndPts  = static_cast<uint8_t const>((unsigned(uPartitions) + 1u) << 1);
+        uint8_t const uIndexPrec  = ms_aInfo[uMode].uIndexPrec;
+        uint8_t const uIndexPrec2 = ms_aInfo[uMode].uIndexPrec2;
         size_t        i;
         size_t        uStartBit = size_t(uMode) + 1;
         uint8_t       P[6];
-        const uint8_t uShape = GetBits(uStartBit, ms_aInfo[uMode].uPartitionBits);
+        uint8_t const uShape = GetBits(uStartBit, ms_aInfo[uMode].uPartitionBits);
         assert(uShape < BC7_MAX_SHAPES);
         _Analysis_assume_(uShape < BC7_MAX_SHAPES);
 
-        const uint8_t uRotation = GetBits(uStartBit, ms_aInfo[uMode].uRotationBits);
+        uint8_t const uRotation = GetBits(uStartBit, ms_aInfo[uMode].uRotationBits);
         assert(uRotation < 4);
 
-        const uint8_t uIndexMode = GetBits(uStartBit, ms_aInfo[uMode].uIndexModeBits);
+        uint8_t const uIndexMode = GetBits(uStartBit, ms_aInfo[uMode].uIndexModeBits);
         assert(uIndexMode < 2);
 
         LDRColorA       c[BC7_MAX_REGIONS << 1];
-        const LDRColorA RGBAPrec      = ms_aInfo[uMode].RGBAPrec;
-        const LDRColorA RGBAPrecWithP = ms_aInfo[uMode].RGBAPrecWithP;
+        LDRColorA const RGBAPrec      = ms_aInfo[uMode].RGBAPrec;
+        LDRColorA const RGBAPrecWithP = ms_aInfo[uMode].RGBAPrecWithP;
 
         assert(uNumEndPts <= (BC7_MAX_REGIONS << 1));
 
@@ -2907,7 +2907,7 @@ _Use_decl_annotations_ void D3DX_BC7::Decode(HDRColorA* pOut) const noexcept
         // read color indices
         for (i = 0; i < NUM_PIXELS_PER_BLOCK; i++)
         {
-            const size_t uNumBits = IsFixUpOffset(ms_aInfo[uMode].uPartitions, uShape, i) ? uIndexPrec - 1u : uIndexPrec;
+            size_t const uNumBits = IsFixUpOffset(ms_aInfo[uMode].uPartitions, uShape, i) ? uIndexPrec - 1u : uIndexPrec;
             if (uStartBit + uNumBits > 128)
             {
 #if defined(_WIN32) && defined(_DEBUG)
@@ -2924,7 +2924,7 @@ _Use_decl_annotations_ void D3DX_BC7::Decode(HDRColorA* pOut) const noexcept
         {
             for (i = 0; i < NUM_PIXELS_PER_BLOCK; i++)
             {
-                const size_t uNumBits = i ? uIndexPrec2 : uIndexPrec2 - 1u;
+                size_t const uNumBits = i ? uIndexPrec2 : uIndexPrec2 - 1u;
                 if (uStartBit + uNumBits > 128)
                 {
 #if defined(_WIN32) && defined(_DEBUG)
@@ -2939,7 +2939,7 @@ _Use_decl_annotations_ void D3DX_BC7::Decode(HDRColorA* pOut) const noexcept
 
         for (i = 0; i < NUM_PIXELS_PER_BLOCK; ++i)
         {
-            const uint8_t uRegion = g_aPartitionTable[uPartitions][uShape][i];
+            uint8_t const uRegion = g_aPartitionTable[uPartitions][uShape][i];
             LDRColorA     outPixel;
             if (uIndexPrec2 == 0)
             {
@@ -2978,7 +2978,7 @@ _Use_decl_annotations_ void D3DX_BC7::Decode(HDRColorA* pOut) const noexcept
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC7::Encode(uint32_t flags, const HDRColorA* const pIn) noexcept
+_Use_decl_annotations_ void D3DX_BC7::Encode(uint32_t flags, HDRColorA const* const pIn) noexcept
 {
     assert(pIn);
 
@@ -2996,7 +2996,7 @@ _Use_decl_annotations_ void D3DX_BC7::Encode(uint32_t flags, const HDRColorA* co
         alphaMask &= EP.aLDRPixels[i].a;
     }
 
-    const bool bHasAlpha = (alphaMask != 0xFF);
+    bool const bHasAlpha = (alphaMask != 0xFF);
 
     for (EP.uMode = 0; EP.uMode < 8 && fMSEBest > 0; ++EP.uMode)
     {
@@ -3019,15 +3019,15 @@ _Use_decl_annotations_ void D3DX_BC7::Encode(uint32_t flags, const HDRColorA* co
             continue;
         }
 
-        const size_t uShapes = size_t(1) << ms_aInfo[EP.uMode].uPartitionBits;
+        size_t const uShapes = size_t(1) << ms_aInfo[EP.uMode].uPartitionBits;
         assert(uShapes <= BC7_MAX_SHAPES);
         _Analysis_assume_(uShapes <= BC7_MAX_SHAPES);
 
-        const size_t uNumRots    = size_t(1) << ms_aInfo[EP.uMode].uRotationBits;
-        const size_t uNumIdxMode = size_t(1) << ms_aInfo[EP.uMode].uIndexModeBits;
+        size_t const uNumRots    = size_t(1) << ms_aInfo[EP.uMode].uRotationBits;
+        size_t const uNumIdxMode = size_t(1) << ms_aInfo[EP.uMode].uIndexModeBits;
         // Number of rough cases to look at. reasonable values of this are 1, uShapes/4, and uShapes
         // uShapes/4 gets nearly all the cases; you can increase that a bit (say by 3 or 4) if you really want to squeeze the last bit out
-        const size_t uItems = std::max<size_t>(1, uShapes >> 2);
+        size_t const uItems = std::max<size_t>(1, uShapes >> 2);
         float        afRoughMSE[BC7_MAX_SHAPES];
         size_t       auShape[BC7_MAX_SHAPES];
 
@@ -3074,7 +3074,7 @@ _Use_decl_annotations_ void D3DX_BC7::Encode(uint32_t flags, const HDRColorA* co
 
                 for (size_t i = 0; i < uItems && fMSEBest > 0; i++)
                 {
-                    const float fMSE = Refine(&EP, auShape[i], r, im);
+                    float const fMSE = Refine(&EP, auShape[i], r, im);
                     if (fMSE < fMSEBest)
                     {
                         final    = *this;
@@ -3106,26 +3106,26 @@ _Use_decl_annotations_ void D3DX_BC7::Encode(uint32_t flags, const HDRColorA* co
 }
 
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void D3DX_BC7::GeneratePaletteQuantized(const EncodeParams* pEP,
+_Use_decl_annotations_ void D3DX_BC7::GeneratePaletteQuantized(EncodeParams const* pEP,
     size_t                                                                         uIndexMode,
-    const LDREndPntPair&                                                           endPts,
+    LDREndPntPair const&                                                           endPts,
     LDRColorA                                                                      aPalette[]) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const size_t uIndexPrec   = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
-    const size_t uIndexPrec2  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
-    const size_t uNumIndices  = size_t(1) << uIndexPrec;
-    const size_t uNumIndices2 = size_t(1) << uIndexPrec2;
+    size_t const uIndexPrec   = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
+    size_t const uIndexPrec2  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
+    size_t const uNumIndices  = size_t(1) << uIndexPrec;
+    size_t const uNumIndices2 = size_t(1) << uIndexPrec2;
     assert(uNumIndices > 0 && uNumIndices2 > 0);
     _Analysis_assume_(uNumIndices > 0 && uNumIndices2 > 0);
     assert((uNumIndices <= BC7_MAX_INDICES) && (uNumIndices2 <= BC7_MAX_INDICES));
     _Analysis_assume_((uNumIndices <= BC7_MAX_INDICES) && (uNumIndices2 <= BC7_MAX_INDICES));
 
-    const LDRColorA a = Unquantize(endPts.A, ms_aInfo[pEP->uMode].RGBAPrecWithP);
-    const LDRColorA b = Unquantize(endPts.B, ms_aInfo[pEP->uMode].RGBAPrecWithP);
+    LDRColorA const a = Unquantize(endPts.A, ms_aInfo[pEP->uMode].RGBAPrecWithP);
+    LDRColorA const b = Unquantize(endPts.B, ms_aInfo[pEP->uMode].RGBAPrecWithP);
     if (uIndexPrec2 == 0)
     {
         for (size_t i = 0; i < uNumIndices; i++)
@@ -3140,12 +3140,12 @@ _Use_decl_annotations_ void D3DX_BC7::GeneratePaletteQuantized(const EncodeParam
     }
 }
 
-_Use_decl_annotations_ float D3DX_BC7::PerturbOne(const EncodeParams* pEP,
-    const LDRColorA                                                   aColors[],
+_Use_decl_annotations_ float D3DX_BC7::PerturbOne(EncodeParams const* pEP,
+    LDRColorA const                                                   aColors[],
     size_t                                                            np,
     size_t                                                            uIndexMode,
     size_t                                                            ch,
-    const LDREndPntPair&                                              oldEndPts,
+    LDREndPntPair const&                                              oldEndPts,
     LDREndPntPair&                                                    newEndPts,
     float                                                             fOldErr,
     uint8_t                                                           do_b) const noexcept
@@ -3154,7 +3154,7 @@ _Use_decl_annotations_ float D3DX_BC7::PerturbOne(const EncodeParams* pEP,
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const int     prec       = ms_aInfo[pEP->uMode].RGBAPrecWithP[ch];
+    int const     prec       = ms_aInfo[pEP->uMode].RGBAPrecWithP[ch];
     LDREndPntPair tmp_endPts = newEndPts = oldEndPts;
     float         fMinErr                = fOldErr;
     uint8_t*      pnew_c                 = (do_b ? &newEndPts.B[ch] : &newEndPts.A[ch]);
@@ -3173,7 +3173,7 @@ _Use_decl_annotations_ float D3DX_BC7::PerturbOne(const EncodeParams* pEP,
             else
                 *ptmp_c = static_cast<uint8_t>(tmp);
 
-            const float fTotalErr = MapColors(pEP, aColors, np, uIndexMode, tmp_endPts, fMinErr);
+            float const fTotalErr = MapColors(pEP, aColors, np, uIndexMode, tmp_endPts, fMinErr);
             if (fTotalErr < fMinErr)
             {
                 bImproved = true;
@@ -3191,8 +3191,8 @@ _Use_decl_annotations_ float D3DX_BC7::PerturbOne(const EncodeParams* pEP,
 
 // perturb the endpoints at least -3 to 3.
 // always ensure endpoint ordering is preserved (no need to overlap the scan)
-_Use_decl_annotations_ void D3DX_BC7::Exhaustive(const EncodeParams* pEP,
-    const LDRColorA                                                  aColors[],
+_Use_decl_annotations_ void D3DX_BC7::Exhaustive(EncodeParams const* pEP,
+    LDRColorA const                                                  aColors[],
     size_t                                                           np,
     size_t                                                           uIndexMode,
     size_t                                                           ch,
@@ -3203,7 +3203,7 @@ _Use_decl_annotations_ void D3DX_BC7::Exhaustive(const EncodeParams* pEP,
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPrec = ms_aInfo[pEP->uMode].RGBAPrecWithP[ch];
+    uint8_t const uPrec = ms_aInfo[pEP->uMode].RGBAPrecWithP[ch];
     LDREndPntPair tmpEndPt;
     if (fOrgErr == 0)
         return;
@@ -3212,10 +3212,10 @@ _Use_decl_annotations_ void D3DX_BC7::Exhaustive(const EncodeParams* pEP,
 
     // ok figure out the range of A and B
     tmpEndPt        = optEndPt;
-    const int alow  = std::max<int>(0, int(optEndPt.A[ch]) - delta);
-    const int ahigh = std::min<int>((1 << uPrec) - 1, int(optEndPt.A[ch]) + delta);
-    const int blow  = std::max<int>(0, int(optEndPt.B[ch]) - delta);
-    const int bhigh = std::min<int>((1 << uPrec) - 1, int(optEndPt.B[ch]) + delta);
+    int const alow  = std::max<int>(0, int(optEndPt.A[ch]) - delta);
+    int const ahigh = std::min<int>((1 << uPrec) - 1, int(optEndPt.A[ch]) + delta);
+    int const blow  = std::max<int>(0, int(optEndPt.B[ch]) - delta);
+    int const bhigh = std::min<int>((1 << uPrec) - 1, int(optEndPt.B[ch]) + delta);
     int       amin  = 0;
     int       bmin  = 0;
 
@@ -3230,7 +3230,7 @@ _Use_decl_annotations_ void D3DX_BC7::Exhaustive(const EncodeParams* pEP,
                 tmpEndPt.A[ch] = static_cast<uint8_t>(a);
                 tmpEndPt.B[ch] = static_cast<uint8_t>(b);
 
-                const float fErr = MapColors(pEP, aColors, np, uIndexMode, tmpEndPt, fBestErr);
+                float const fErr = MapColors(pEP, aColors, np, uIndexMode, tmpEndPt, fBestErr);
                 if (fErr < fBestErr)
                 {
                     amin     = a;
@@ -3250,7 +3250,7 @@ _Use_decl_annotations_ void D3DX_BC7::Exhaustive(const EncodeParams* pEP,
                 tmpEndPt.A[ch] = static_cast<uint8_t>(a);
                 tmpEndPt.B[ch] = static_cast<uint8_t>(b);
 
-                const float fErr = MapColors(pEP, aColors, np, uIndexMode, tmpEndPt, fBestErr);
+                float const fErr = MapColors(pEP, aColors, np, uIndexMode, tmpEndPt, fBestErr);
                 if (fErr < fBestErr)
                 {
                     amin     = a;
@@ -3269,12 +3269,12 @@ _Use_decl_annotations_ void D3DX_BC7::Exhaustive(const EncodeParams* pEP,
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC7::OptimizeOne(const EncodeParams* pEP,
-    const LDRColorA                                                   aColors[],
+_Use_decl_annotations_ void D3DX_BC7::OptimizeOne(EncodeParams const* pEP,
+    LDRColorA const                                                   aColors[],
     size_t                                                            np,
     size_t                                                            uIndexMode,
     float                                                             fOrgErr,
-    const LDREndPntPair&                                              org,
+    LDREndPntPair const&                                              org,
     LDREndPntPair&                                                    opt) const noexcept
 {
     assert(pEP);
@@ -3296,8 +3296,8 @@ _Use_decl_annotations_ void D3DX_BC7::OptimizeOne(const EncodeParams* pEP,
 
         // figure out which endpoint when perturbed gives the most improvement and start there
         // if we just alternate, we can easily end up in a local minima
-        const float fErr0 = PerturbOne(pEP, aColors, np, uIndexMode, ch, opt, new_a, fOptErr, 0); // perturb endpt A
-        const float fErr1 = PerturbOne(pEP, aColors, np, uIndexMode, ch, opt, new_b, fOptErr, 1); // perturb endpt B
+        float const fErr0 = PerturbOne(pEP, aColors, np, uIndexMode, ch, opt, new_a, fOptErr, 0); // perturb endpt A
+        float const fErr1 = PerturbOne(pEP, aColors, np, uIndexMode, ch, opt, new_b, fOptErr, 1); // perturb endpt B
 
         uint8_t& copt_a = opt.A[ch];
         uint8_t& copt_b = opt.B[ch];
@@ -3324,7 +3324,7 @@ _Use_decl_annotations_ void D3DX_BC7::OptimizeOne(const EncodeParams* pEP,
         // now alternate endpoints and keep trying until there is no improvement
         for (;;)
         {
-            const float fErr = PerturbOne(pEP, aColors, np, uIndexMode, ch, opt, newEndPts, fOptErr, do_b);
+            float const fErr = PerturbOne(pEP, aColors, np, uIndexMode, ch, opt, newEndPts, fOptErr, do_b);
             if (fErr >= fOptErr)
                 break;
             if (do_b == 0)
@@ -3341,18 +3341,18 @@ _Use_decl_annotations_ void D3DX_BC7::OptimizeOne(const EncodeParams* pEP,
         Exhaustive(pEP, aColors, np, uIndexMode, ch, fOptErr, opt);
 }
 
-_Use_decl_annotations_ void D3DX_BC7::OptimizeEndPoints(const EncodeParams* pEP,
+_Use_decl_annotations_ void D3DX_BC7::OptimizeEndPoints(EncodeParams const* pEP,
     size_t                                                                  uShape,
     size_t                                                                  uIndexMode,
-    const float                                                             afOrgErr[],
-    const LDREndPntPair                                                     aOrgEndPts[],
+    float const                                                             afOrgErr[],
+    LDREndPntPair const                                                     aOrgEndPts[],
     LDREndPntPair                                                           aOptEndPts[]) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC7_MAX_REGIONS && uShape < BC7_MAX_SHAPES);
     _Analysis_assume_(uPartitions < BC7_MAX_REGIONS && uShape < BC7_MAX_SHAPES);
 
@@ -3370,7 +3370,7 @@ _Use_decl_annotations_ void D3DX_BC7::OptimizeEndPoints(const EncodeParams* pEP,
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC7::AssignIndices(const EncodeParams* pEP,
+_Use_decl_annotations_ void D3DX_BC7::AssignIndices(EncodeParams const* pEP,
     size_t                                                              uShape,
     size_t                                                              uIndexMode,
     LDREndPntPair                                                       endPts[],
@@ -3384,20 +3384,20 @@ _Use_decl_annotations_ void D3DX_BC7::AssignIndices(const EncodeParams* pEP,
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC7_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC7_MAX_REGIONS);
 
-    const uint8_t uIndexPrec   = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
-    const uint8_t uIndexPrec2  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
-    const auto    uNumIndices  = static_cast<const uint8_t>(1u << uIndexPrec);
-    const auto    uNumIndices2 = static_cast<const uint8_t>(1u << uIndexPrec2);
+    uint8_t const uIndexPrec   = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
+    uint8_t const uIndexPrec2  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
+    auto const    uNumIndices  = static_cast<uint8_t const>(1u << uIndexPrec);
+    auto const    uNumIndices2 = static_cast<uint8_t const>(1u << uIndexPrec2);
 
     assert((uNumIndices <= BC7_MAX_INDICES) && (uNumIndices2 <= BC7_MAX_INDICES));
     _Analysis_assume_((uNumIndices <= BC7_MAX_INDICES) && (uNumIndices2 <= BC7_MAX_INDICES));
 
-    const uint8_t uHighestIndexBit  = uint8_t(uNumIndices >> 1);
-    const uint8_t uHighestIndexBit2 = uint8_t(uNumIndices2 >> 1);
+    uint8_t const uHighestIndexBit  = uint8_t(uNumIndices >> 1);
+    uint8_t const uHighestIndexBit2 = uint8_t(uNumIndices2 >> 1);
     LDRColorA     aPalette[BC7_MAX_REGIONS][BC7_MAX_INDICES];
 
     // build list of possibles
@@ -3456,27 +3456,27 @@ _Use_decl_annotations_ void D3DX_BC7::AssignIndices(const EncodeParams* pEP,
     }
 }
 
-_Use_decl_annotations_ void D3DX_BC7::EmitBlock(const EncodeParams* pEP,
+_Use_decl_annotations_ void D3DX_BC7::EmitBlock(EncodeParams const* pEP,
     size_t                                                          uShape,
     size_t                                                          uRotation,
     size_t                                                          uIndexMode,
-    const LDREndPntPair                                             aEndPts[],
-    const size_t                                                    aIndex[],
-    const size_t                                                    aIndex2[]) noexcept
+    LDREndPntPair const                                             aEndPts[],
+    size_t const                                                    aIndex[],
+    size_t const                                                    aIndex2[]) noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC7_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC7_MAX_REGIONS);
 
-    const size_t    uPBits        = ms_aInfo[pEP->uMode].uPBits;
-    const size_t    uIndexPrec    = ms_aInfo[pEP->uMode].uIndexPrec;
-    const size_t    uIndexPrec2   = ms_aInfo[pEP->uMode].uIndexPrec2;
-    const LDRColorA RGBAPrec      = ms_aInfo[pEP->uMode].RGBAPrec;
-    const LDRColorA RGBAPrecWithP = ms_aInfo[pEP->uMode].RGBAPrecWithP;
+    size_t const    uPBits        = ms_aInfo[pEP->uMode].uPBits;
+    size_t const    uIndexPrec    = ms_aInfo[pEP->uMode].uIndexPrec;
+    size_t const    uIndexPrec2   = ms_aInfo[pEP->uMode].uIndexPrec2;
+    LDRColorA const RGBAPrec      = ms_aInfo[pEP->uMode].RGBAPrec;
+    LDRColorA const RGBAPrecWithP = ms_aInfo[pEP->uMode].RGBAPrecWithP;
     size_t          i;
     size_t          uStartBit = 0;
     SetBits(uStartBit, pEP->uMode, 0);
@@ -3487,7 +3487,7 @@ _Use_decl_annotations_ void D3DX_BC7::EmitBlock(const EncodeParams* pEP,
 
     if (uPBits)
     {
-        const size_t uNumEP                       = (size_t(uPartitions) + 1) << 1;
+        size_t const uNumEP                       = (size_t(uPartitions) + 1) << 1;
         uint8_t      aPVote[BC7_MAX_REGIONS << 1] = { 0, 0, 0, 0, 0, 0 };
         uint8_t      aCount[BC7_MAX_REGIONS << 1] = { 0, 0, 0, 0, 0, 0 };
         for (uint8_t ch = 0; ch < BC7_NUM_CHANNELS; ch++)
@@ -3535,8 +3535,8 @@ _Use_decl_annotations_ void D3DX_BC7::EmitBlock(const EncodeParams* pEP,
         }
     }
 
-    const size_t* aI1 = uIndexMode ? aIndex2 : aIndex;
-    const size_t* aI2 = uIndexMode ? aIndex : aIndex2;
+    size_t const* aI1 = uIndexMode ? aIndex2 : aIndex;
+    size_t const* aI2 = uIndexMode ? aIndex : aIndex2;
     for (i = 0; i < NUM_PIXELS_PER_BLOCK; i++)
     {
         if (IsFixUpOffset(ms_aInfo[pEP->uMode].uPartitions, uShape, i))
@@ -3552,13 +3552,13 @@ _Use_decl_annotations_ void D3DX_BC7::EmitBlock(const EncodeParams* pEP,
 }
 
 _Use_decl_annotations_ void
-D3DX_BC7::FixEndpointPBits(const EncodeParams* pEP, const LDREndPntPair* pOrigEndpoints, LDREndPntPair* pFixedEndpoints) noexcept
+D3DX_BC7::FixEndpointPBits(EncodeParams const* pEP, LDREndPntPair const* pOrigEndpoints, LDREndPntPair* pFixedEndpoints) noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const size_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    size_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC7_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC7_MAX_REGIONS);
 
@@ -3566,16 +3566,16 @@ D3DX_BC7::FixEndpointPBits(const EncodeParams* pEP, const LDREndPntPair* pOrigEn
     pFixedEndpoints[1] = pOrigEndpoints[1];
     pFixedEndpoints[2] = pOrigEndpoints[2];
 
-    const size_t uPBits = ms_aInfo[pEP->uMode].uPBits;
+    size_t const uPBits = ms_aInfo[pEP->uMode].uPBits;
 
     if (uPBits)
     {
-        const size_t uNumEP                       = size_t(1 + uPartitions) << 1;
+        size_t const uNumEP                       = size_t(1 + uPartitions) << 1;
         uint8_t      aPVote[BC7_MAX_REGIONS << 1] = { 0, 0, 0, 0, 0, 0 };
         uint8_t      aCount[BC7_MAX_REGIONS << 1] = { 0, 0, 0, 0, 0, 0 };
 
-        const LDRColorA RGBAPrec      = ms_aInfo[pEP->uMode].RGBAPrec;
-        const LDRColorA RGBAPrecWithP = ms_aInfo[pEP->uMode].RGBAPrecWithP;
+        LDRColorA const RGBAPrec      = ms_aInfo[pEP->uMode].RGBAPrec;
+        LDRColorA const RGBAPrecWithP = ms_aInfo[pEP->uMode].RGBAPrecWithP;
 
         for (uint8_t ch = 0; ch < BC7_NUM_CHANNELS; ch++)
         {
@@ -3639,7 +3639,7 @@ D3DX_BC7::FixEndpointPBits(const EncodeParams* pEP, const LDREndPntPair* pOrigEn
     }
 }
 
-_Use_decl_annotations_ float D3DX_BC7::Refine(const EncodeParams* pEP, size_t uShape, size_t uRotation, size_t uIndexMode) noexcept
+_Use_decl_annotations_ float D3DX_BC7::Refine(EncodeParams const* pEP, size_t uShape, size_t uRotation, size_t uIndexMode) noexcept
 {
     assert(pEP);
     assert(uShape < BC7_MAX_SHAPES);
@@ -3647,7 +3647,7 @@ _Use_decl_annotations_ float D3DX_BC7::Refine(const EncodeParams* pEP, size_t uS
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const size_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    size_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC7_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC7_MAX_REGIONS);
 
@@ -3660,7 +3660,7 @@ _Use_decl_annotations_ float D3DX_BC7::Refine(const EncodeParams* pEP, size_t uS
     float         aOrgErr[BC7_MAX_REGIONS];
     float         aOptErr[BC7_MAX_REGIONS];
 
-    const LDREndPntPair* aEndPts = &pEP->aEndPts[uShape][0];
+    LDREndPntPair const* aEndPts = &pEP->aEndPts[uShape][0];
 
     for (size_t p = 0; p <= uPartitions; p++)
     {
@@ -3705,19 +3705,19 @@ _Use_decl_annotations_ float D3DX_BC7::Refine(const EncodeParams* pEP, size_t uS
     }
 }
 
-_Use_decl_annotations_ float D3DX_BC7::MapColors(const EncodeParams* pEP,
-    const LDRColorA                                                  aColors[],
+_Use_decl_annotations_ float D3DX_BC7::MapColors(EncodeParams const* pEP,
+    LDRColorA const                                                  aColors[],
     size_t                                                           np,
     size_t                                                           uIndexMode,
-    const LDREndPntPair&                                             endPts,
+    LDREndPntPair const&                                             endPts,
     float                                                            fMinErr) const noexcept
 {
     assert(pEP);
     assert(pEP->uMode < c_NumModes);
     _Analysis_assume_(pEP->uMode < c_NumModes);
 
-    const uint8_t uIndexPrec  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
-    const uint8_t uIndexPrec2 = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
+    uint8_t const uIndexPrec  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
+    uint8_t const uIndexPrec2 = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
     LDRColorA     aPalette[BC7_MAX_INDICES];
     float         fTotalErr = 0;
 
@@ -3745,14 +3745,14 @@ _Use_decl_annotations_ float D3DX_BC7::RoughMSE(EncodeParams* pEP, size_t uShape
 
     LDREndPntPair* aEndPts = pEP->aEndPts[uShape];
 
-    const uint8_t uPartitions = ms_aInfo[pEP->uMode].uPartitions;
+    uint8_t const uPartitions = ms_aInfo[pEP->uMode].uPartitions;
     assert(uPartitions < BC7_MAX_REGIONS);
     _Analysis_assume_(uPartitions < BC7_MAX_REGIONS);
 
-    const uint8_t uIndexPrec   = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
-    const uint8_t uIndexPrec2  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
-    const auto    uNumIndices  = static_cast<const uint8_t>(1u << uIndexPrec);
-    const auto    uNumIndices2 = static_cast<const uint8_t>(1u << uIndexPrec2);
+    uint8_t const uIndexPrec   = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec2 : ms_aInfo[pEP->uMode].uIndexPrec;
+    uint8_t const uIndexPrec2  = uIndexMode ? ms_aInfo[pEP->uMode].uIndexPrec : ms_aInfo[pEP->uMode].uIndexPrec2;
+    auto const    uNumIndices  = static_cast<uint8_t const>(1u << uIndexPrec);
+    auto const    uNumIndices2 = static_cast<uint8_t const>(1u << uIndexPrec2);
     size_t        auPixIdx[NUM_PIXELS_PER_BLOCK];
     LDRColorA     aPalette[BC7_MAX_REGIONS][BC7_MAX_INDICES];
 
@@ -3835,7 +3835,7 @@ _Use_decl_annotations_ float D3DX_BC7::RoughMSE(EncodeParams* pEP, size_t uShape
     float fTotalErr = 0;
     for (size_t i = 0; i < NUM_PIXELS_PER_BLOCK; i++)
     {
-        const uint8_t uRegion = g_aPartitionTable[uPartitions][uShape][i];
+        uint8_t const uRegion = g_aPartitionTable[uPartitions][uShape][i];
         fTotalErr += ComputeError(pEP->aLDRPixels[i], aPalette[uRegion], uIndexPrec, uIndexPrec2);
     }
 
@@ -3849,14 +3849,14 @@ _Use_decl_annotations_ float D3DX_BC7::RoughMSE(EncodeParams* pEP, size_t uShape
 //-------------------------------------------------------------------------------------
 // BC6H Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC6HU(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC6HU(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(D3DX_BC6H) == 16, "D3DX_BC6H should be 16 bytes");
     reinterpret_cast<const D3DX_BC6H*>(pBC)->Decode(false, reinterpret_cast<HDRColorA*>(pColor));
 }
 
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC6HS(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC6HS(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(D3DX_BC6H) == 16, "D3DX_BC6H should be 16 bytes");
@@ -3868,7 +3868,7 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC6HU(uint8_t* pBC, const XMVECTO
     UNREFERENCED_PARAMETER(flags);
     assert(pBC && pColor);
     static_assert(sizeof(D3DX_BC6H) == 16, "D3DX_BC6H should be 16 bytes");
-    reinterpret_cast<D3DX_BC6H*>(pBC)->Encode(false, reinterpret_cast<const HDRColorA*>(pColor));
+    reinterpret_cast<D3DX_BC6H*>(pBC)->Encode(false, reinterpret_cast<HDRColorA const*>(pColor));
 }
 
 _Use_decl_annotations_ void DirectX::D3DXEncodeBC6HS(uint8_t* pBC, const XMVECTOR* pColor, uint32_t flags) noexcept
@@ -3876,13 +3876,13 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC6HS(uint8_t* pBC, const XMVECTO
     UNREFERENCED_PARAMETER(flags);
     assert(pBC && pColor);
     static_assert(sizeof(D3DX_BC6H) == 16, "D3DX_BC6H should be 16 bytes");
-    reinterpret_cast<D3DX_BC6H*>(pBC)->Encode(true, reinterpret_cast<const HDRColorA*>(pColor));
+    reinterpret_cast<D3DX_BC6H*>(pBC)->Encode(true, reinterpret_cast<HDRColorA const*>(pColor));
 }
 
 //-------------------------------------------------------------------------------------
 // BC7 Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC7(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC7(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(D3DX_BC7) == 16, "D3DX_BC7 should be 16 bytes");
@@ -3893,5 +3893,5 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC7(uint8_t* pBC, const XMVECTOR*
 {
     assert(pBC && pColor);
     static_assert(sizeof(D3DX_BC7) == 16, "D3DX_BC7 should be 16 bytes");
-    reinterpret_cast<D3DX_BC7*>(pBC)->Encode(flags, reinterpret_cast<const HDRColorA*>(pColor));
+    reinterpret_cast<D3DX_BC7*>(pBC)->Encode(flags, reinterpret_cast<HDRColorA const*>(pColor));
 }

@@ -7,7 +7,7 @@ if(POLICY CMP0162)
    cmake_policy(SET CMP0162 NEW)
 endif()
 
-set(DIRECTXTEX_VERSION 2.1.1)
+set(DIRECTXTEX_VERSION 2.1.2)
 
 if(XBOX_CONSOLE_TARGET STREQUAL "durango")
   set(CMAKE_TRY_COMPILE_TARGET_TYPE "STATIC_LIBRARY")
@@ -111,6 +111,7 @@ set(LIBRARY_SOURCES
     DirectXTex/DirectXTexCompress.cpp
     DirectXTex/DirectXTexConvert.cpp
     DirectXTex/DirectXTexDDS.cpp
+    DirectXTex/DirectXTexFlipRotate.cpp
     DirectXTex/DirectXTexHDR.cpp
     DirectXTex/DirectXTexImage.cpp
     DirectXTex/DirectXTexMipmaps.cpp
@@ -123,7 +124,6 @@ set(LIBRARY_SOURCES
 
 if(WIN32)
    list(APPEND LIBRARY_SOURCES
-       DirectXTex/DirectXTexFlipRotate.cpp
        DirectXTex/DirectXTexWIC.cpp)
 endif()
 

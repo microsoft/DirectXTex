@@ -65,18 +65,18 @@ namespace DirectX
             assert(dest > 0);
             assert(lf != nullptr);
 
-            const float scale = float(source) / float(dest);
+            float const scale = float(source) / float(dest);
 
             // Mirror is the same case as clamp for linear
 
             for (size_t u = 0; u < dest; ++u)
             {
-                const float srcB = (float(u) + 0.5f) * scale + 0.5f;
+                float const srcB = (float(u) + 0.5f) * scale + 0.5f;
 
                 ptrdiff_t isrcB = ptrdiff_t(srcB);
                 ptrdiff_t isrcA = isrcB - 1;
 
-                const float weight = 1.0f + float(isrcB) - srcB;
+                float const weight = 1.0f + float(isrcB) - srcB;
 
                 if (isrcA < 0)
                 {
@@ -173,16 +173,16 @@ namespace DirectX
             assert(dest > 0);
             assert(cf != nullptr);
 
-            const float scale = float(source) / float(dest);
+            float const scale = float(source) / float(dest);
 
             for (size_t u = 0; u < dest; ++u)
             {
-                const float srcB = (float(u) + 0.5f) * scale - 0.5f;
+                float const srcB = (float(u) + 0.5f) * scale - 0.5f;
 
-                const ptrdiff_t isrcB = bounduvw(ptrdiff_t(srcB), ptrdiff_t(source) - 1, wrap, mirror);
-                const ptrdiff_t isrcA = bounduvw(isrcB - 1, ptrdiff_t(source) - 1, wrap, mirror);
-                const ptrdiff_t isrcC = bounduvw(isrcB + 1, ptrdiff_t(source) - 1, wrap, mirror);
-                const ptrdiff_t isrcD = bounduvw(isrcB + 2, ptrdiff_t(source) - 1, wrap, mirror);
+                ptrdiff_t const isrcB = bounduvw(ptrdiff_t(srcB), ptrdiff_t(source) - 1, wrap, mirror);
+                ptrdiff_t const isrcA = bounduvw(isrcB - 1, ptrdiff_t(source) - 1, wrap, mirror);
+                ptrdiff_t const isrcC = bounduvw(isrcB + 1, ptrdiff_t(source) - 1, wrap, mirror);
+                ptrdiff_t const isrcD = bounduvw(isrcB + 2, ptrdiff_t(source) - 1, wrap, mirror);
 
                 auto& entry = cf[u];
                 entry.u0    = size_t(isrcA);
@@ -190,7 +190,7 @@ namespace DirectX
                 entry.u2    = size_t(isrcC);
                 entry.u3    = size_t(isrcD);
 
-                const float x = srcB - float(isrcB);
+                float const x = srcB - float(isrcB);
                 entry.x       = x;
             }
         }
@@ -261,19 +261,19 @@ namespace DirectX
             assert(source > 0);
             assert(dest > 0);
 
-            const float scale    = float(dest) / float(source);
-            const float scaleInv = 0.5f / scale;
+            float const scale    = float(dest) / float(source);
+            float const scaleInv = 0.5f / scale;
 
             // Determine storage required for filter and allocate memory if needed
             size_t      totalSize = TF_FILTER_SIZE + TF_FROM_SIZE + TF_TO_SIZE;
-            const float repeat    = (wrap) ? 1.f : 0.f;
+            float const repeat    = (wrap) ? 1.f : 0.f;
 
             for (size_t u = 0; u < source; ++u)
             {
-                const float src     = float(u) - 0.5f;
-                const float destMin = src * scale;
-                const float destMax = destMin + scale;
-                const float t       = destMax - destMin + repeat + 1.f;
+                float const src     = float(u) - 0.5f;
+                float const destMin = src * scale;
+                float const destMax = destMin + scale;
+                float const t       = destMax - destMin + repeat + 1.f;
                 totalSize += TF_FROM_SIZE + TF_TO_SIZE + size_t(t) * TF_TO_SIZE * 2;
             }
 
@@ -315,7 +315,7 @@ namespace DirectX
             for (size_t u = 0; u < source; ++u)
             {
                 // Setup from entry
-                const size_t sizeFrom = sizeInBytes;
+                size_t const sizeFrom = sizeInBytes;
                 auto         pFrom    = reinterpret_cast<FilterFrom*>(pFilter + sizeInBytes);
                 sizeInBytes += TF_FROM_SIZE;
 
@@ -327,7 +327,7 @@ namespace DirectX
                 // Perform two passes to capture the influences from both sides
                 for (size_t j = 0; j < 2; ++j)
                 {
-                    const float src = float(u + j) - 0.5f;
+                    float const src = float(u + j) - 0.5f;
 
                     float destMin = src * scale;
                     float destMax = destMin + scale;

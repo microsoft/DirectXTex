@@ -36,34 +36,34 @@ using ScopedFILE = std::unique_ptr<FILE, int (*)(FILE*)>;
 namespace
 {
 #ifdef _WIN32
-    ScopedFILE OpenFILE(const path& p) noexcept(false)
+    ScopedFILE OpenFILE(path const& p) noexcept(false)
     {
-        const std::wstring fpath = p.generic_wstring();
+        std::wstring const fpath = p.generic_wstring();
         FILE*              fp    = nullptr;
         if (auto ec = _wfopen_s(&fp, fpath.c_str(), L"rb"); ec)
             throw std::system_error{ static_cast<int>(_doserrno), std::system_category(), "_wfopen_s" };
         return { fp, &fclose };
     }
-    ScopedFILE CreateFILE(const path& p) noexcept(false)
+    ScopedFILE CreateFILE(path const& p) noexcept(false)
     {
-        const std::wstring fpath = p.generic_wstring();
+        std::wstring const fpath = p.generic_wstring();
         FILE*              fp    = nullptr;
         if (auto ec = _wfopen_s(&fp, fpath.c_str(), L"w+b"); ec)
             throw std::system_error{ static_cast<int>(_doserrno), std::system_category(), "_wfopen_s" };
         return { fp, &fclose };
     }
 #else
-    ScopedFILE OpenFILE(const path& p) noexcept(false)
+    ScopedFILE OpenFILE(path const& p) noexcept(false)
     {
-        const std::string fpath = p.generic_string();
+        std::string const fpath = p.generic_string();
         FILE*             fp    = fopen(fpath.c_str(), "rb");
         if (!fp)
             throw std::system_error{ errno, std::system_category(), "fopen" };
         return { fp, &fclose };
     }
-    ScopedFILE CreateFILE(const path& p) noexcept(false)
+    ScopedFILE CreateFILE(path const& p) noexcept(false)
     {
-        const std::string fpath = p.generic_string();
+        std::string const fpath = p.generic_string();
         FILE*             fp    = fopen(fpath.c_str(), "w+b");
         if (!fp)
             throw std::system_error{ errno, std::system_category(), "fopen" };
@@ -254,7 +254,7 @@ namespace
             if (auto hr = image.Initialize2D(metadata.format, metadata.width, metadata.height, 1, 1); FAILED(hr))
                 return hr;
 
-            const auto img = *image.GetImage(0, 0, 0);
+            auto const img = *image.GetImage(0, 0, 0);
             if (!img.pixels)
                 return E_POINTER;
 
@@ -303,7 +303,7 @@ namespace
 
         void UseOutput(FILE* fout) noexcept { png_init_io(st, fout); }
 
-        HRESULT WriteImage(PNG_FLAGS flags, const Image& image) noexcept(false)
+        HRESULT WriteImage(PNG_FLAGS flags, Image const& image) noexcept(false)
         {
             int  color_type  = PNG_COLOR_TYPE_RGB;
             bool using_bgr   = false;
@@ -386,7 +386,7 @@ namespace
     };
 } // namespace
 
-_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromPNGFile(const wchar_t* file, PNG_FLAGS flags, TexMetadata& metadata)
+_Use_decl_annotations_ HRESULT DirectX::GetMetadataFromPNGFile(wchar_t const* file, PNG_FLAGS flags, TexMetadata& metadata)
 {
     if (!file)
         return E_INVALIDARG;
@@ -400,11 +400,11 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromPNGFile(const wchar_t* fi
         decoder.GetHeader(flags, metadata);
         return S_OK;
     }
-    catch (const std::bad_alloc&)
+    catch (std::bad_alloc const&)
     {
         return E_OUTOFMEMORY;
     }
-    catch (const std::system_error& ec)
+    catch (std::system_error const& ec)
     {
 #ifdef _WIN32
         return HRESULT_FROM_WIN32(static_cast<unsigned long>(ec.code().value()));
@@ -412,17 +412,17 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromPNGFile(const wchar_t* fi
         return (ec.code().value() == ENOENT) ? HRESULT_ERROR_FILE_NOT_FOUND : E_FAIL;
 #endif
     }
-    catch (const std::invalid_argument&)
+    catch (std::invalid_argument const&)
     {
         return HRESULT_E_NOT_SUPPORTED;
     }
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         return E_FAIL;
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::LoadFromPNGFile(const wchar_t* file, PNG_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
+_Use_decl_annotations_ HRESULT DirectX::LoadFromPNGFile(wchar_t const* file, PNG_FLAGS flags, TexMetadata* metadata, ScratchImage& image)
 {
     if (!file)
         return E_INVALIDARG;
@@ -439,12 +439,12 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromPNGFile(const wchar_t* file, PNG
             return decoder.GetImage(flags, image);
         return decoder.GetImage(flags, *metadata, image);
     }
-    catch (const std::bad_alloc&)
+    catch (std::bad_alloc const&)
     {
         image.Release();
         return E_OUTOFMEMORY;
     }
-    catch (const std::system_error& ec)
+    catch (std::system_error const& ec)
     {
         image.Release();
 #ifdef _WIN32
@@ -453,18 +453,18 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromPNGFile(const wchar_t* file, PNG
         return (ec.code().value() == ENOENT) ? HRESULT_ERROR_FILE_NOT_FOUND : E_FAIL;
 #endif
     }
-    catch (const std::invalid_argument&)
+    catch (std::invalid_argument const&)
     {
         return HRESULT_E_NOT_SUPPORTED;
     }
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         image.Release();
         return E_FAIL;
     }
 }
 
-_Use_decl_annotations_ HRESULT DirectX::SaveToPNGFile(const Image& image, PNG_FLAGS flags, const wchar_t* file)
+_Use_decl_annotations_ HRESULT DirectX::SaveToPNGFile(Image const& image, PNG_FLAGS flags, wchar_t const* file)
 {
     if (!file)
         return E_INVALIDARG;
@@ -476,11 +476,11 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToPNGFile(const Image& image, PNG_FL
         encoder.UseOutput(fout.get());
         return encoder.WriteImage(flags, image);
     }
-    catch (const std::bad_alloc&)
+    catch (std::bad_alloc const&)
     {
         return E_OUTOFMEMORY;
     }
-    catch (const std::system_error& ec)
+    catch (std::system_error const& ec)
     {
 #ifdef _WIN32
         return HRESULT_FROM_WIN32(static_cast<unsigned long>(ec.code().value()));
@@ -488,7 +488,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToPNGFile(const Image& image, PNG_FL
         return (ec.code().value() == ENOENT) ? HRESULT_ERROR_FILE_NOT_FOUND : E_FAIL;
 #endif
     }
-    catch (const std::exception&)
+    catch (std::exception const&)
     {
         return E_FAIL;
     }

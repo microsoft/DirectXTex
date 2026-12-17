@@ -77,7 +77,7 @@ namespace
             else
             {
                 // Plane 1
-                res.pData      = const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(res.pData) + res.RowPitch * PT(height));
+                res.pData      = const_cast<uint8_t*>(reinterpret_cast<uint8_t const*>(res.pData) + res.RowPitch * PT(height));
                 res.SlicePitch = res.RowPitch * static_cast<PT>((height + 1) >> 1);
             }
             break;
@@ -91,7 +91,7 @@ namespace
             else
             {
                 // Plane 1
-                res.pData      = const_cast<uint8_t*>(reinterpret_cast<const uint8_t*>(res.pData) + res.RowPitch * PT(height));
+                res.pData      = const_cast<uint8_t*>(reinterpret_cast<uint8_t const*>(res.pData) + res.RowPitch * PT(height));
                 res.RowPitch   = (res.RowPitch >> 1);
                 res.SlicePitch = res.RowPitch * static_cast<PT>(height);
             }
@@ -160,7 +160,7 @@ namespace
         if (numberOfResources > D3D12_REQ_SUBRESOURCES)
             return E_UNEXPECTED;
 
-        const size_t memAlloc = (sizeof(D3D12_PLACED_SUBRESOURCE_FOOTPRINT) + sizeof(UINT) + sizeof(UINT64)) * numberOfResources;
+        size_t const memAlloc = (sizeof(D3D12_PLACED_SUBRESOURCE_FOOTPRINT) + sizeof(UINT) + sizeof(UINT64)) * numberOfResources;
         if (memAlloc > SIZE_MAX)
             return E_UNEXPECTED;
 
@@ -341,7 +341,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // Determine if given texture metadata is supported on the given device
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, const TexMetadata& metadata) noexcept
+_Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, TexMetadata const& metadata) noexcept
 {
     if (!pDevice)
         return false;
@@ -352,8 +352,8 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, c
     if (!IsValid(fmt))
         return false;
 
-    const size_t iWidth  = metadata.width;
-    const size_t iHeight = metadata.height;
+    size_t const iWidth  = metadata.width;
+    size_t const iHeight = metadata.height;
 
     switch (static_cast<int>(fmt))
     {
@@ -406,8 +406,8 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, c
         return false;
 
     // Validate array size, dimension, and width/height
-    const size_t arraySize = metadata.arraySize;
-    const size_t iDepth    = metadata.depth;
+    size_t const arraySize = metadata.arraySize;
+    size_t const iDepth    = metadata.depth;
 
     // Most cases are known apriori based on feature level, but we use this for robustness to handle the few optional cases
     D3D12_FEATURE_DATA_FORMAT_SUPPORT formatSupport = { fmt, D3D12_FORMAT_SUPPORT1_NONE, D3D12_FORMAT_SUPPORT2_NONE };
@@ -432,7 +432,7 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, c
             return false;
 
         {
-            const uint64_t numberOfResources = uint64_t(arraySize) * uint64_t(metadata.mipLevels);
+            uint64_t const numberOfResources = uint64_t(arraySize) * uint64_t(metadata.mipLevels);
             if (numberOfResources > D3D12_REQ_SUBRESOURCES)
                 return false;
         }
@@ -459,7 +459,7 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, c
         }
 
         {
-            const uint64_t numberOfResources = uint64_t(arraySize) * uint64_t(metadata.mipLevels);
+            uint64_t const numberOfResources = uint64_t(arraySize) * uint64_t(metadata.mipLevels);
             if (numberOfResources > D3D12_REQ_SUBRESOURCES)
                 return false;
         }
@@ -491,14 +491,14 @@ _Use_decl_annotations_ bool DirectX::IsSupportedTexture(ID3D12Device* pDevice, c
 // Create a texture resource
 //-------------------------------------------------------------------------------------
 _Use_decl_annotations_ HRESULT DirectX::CreateTexture(ID3D12Device* pDevice,
-    const TexMetadata&                                              metadata,
+    TexMetadata const&                                              metadata,
     ID3D12Resource**                                                ppResource) noexcept
 {
     return CreateTextureEx(pDevice, metadata, D3D12_RESOURCE_FLAG_NONE, CREATETEX_DEFAULT, ppResource);
 }
 
 _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D12Device* pDevice,
-    const TexMetadata&                                                metadata,
+    TexMetadata const&                                                metadata,
     D3D12_RESOURCE_FLAGS                                              resFlags,
     CREATETEX_FLAGS                                                   flags,
     ID3D12Resource**                                                  ppResource) noexcept
@@ -557,9 +557,9 @@ _Use_decl_annotations_ HRESULT DirectX::CreateTextureEx(ID3D12Device* pDevice,
 //-------------------------------------------------------------------------------------
 
 _Use_decl_annotations_ HRESULT DirectX::PrepareUpload(ID3D12Device* pDevice,
-    const Image*                                                    srcImages,
+    Image const*                                                    srcImages,
     size_t                                                          nimages,
-    const TexMetadata&                                              metadata,
+    TexMetadata const&                                              metadata,
     std::vector<D3D12_SUBRESOURCE_DATA>&                            subresources)
 {
     if (!pDevice || !srcImages || !nimages || !metadata.mipLevels || !metadata.arraySize)
@@ -605,11 +605,11 @@ _Use_decl_annotations_ HRESULT DirectX::PrepareUpload(ID3D12Device* pDevice,
 
             for (size_t level = 0; level < metadata.mipLevels; ++level)
             {
-                const size_t index = metadata.ComputeIndex(level, 0, 0);
+                size_t const index = metadata.ComputeIndex(level, 0, 0);
                 if (index >= nimages)
                     return E_FAIL;
 
-                const Image& img = srcImages[index];
+                Image const& img = srcImages[index];
 
                 if (img.format != metadata.format)
                     return E_FAIL;
@@ -620,14 +620,14 @@ _Use_decl_annotations_ HRESULT DirectX::PrepareUpload(ID3D12Device* pDevice,
                 // Verify pixels in image 1 .. (depth-1) are exactly image->slicePitch apart
                 // For 3D textures, this relies on all slices of the same miplevel being continous in memory
                 // (this is how ScratchImage lays them out), which is why we just give the 0th slice to Direct3D 11
-                const uint8_t* pSlice = img.pixels + img.slicePitch;
+                uint8_t const* pSlice = img.pixels + img.slicePitch;
                 for (size_t slice = 1; slice < depth; ++slice)
                 {
-                    const size_t tindex = metadata.ComputeIndex(level, 0, slice);
+                    size_t const tindex = metadata.ComputeIndex(level, 0, slice);
                     if (tindex >= nimages)
                         return E_FAIL;
 
-                    const Image& timg = srcImages[tindex];
+                    Image const& timg = srcImages[tindex];
 
                     if (!timg.pixels)
                         return E_POINTER;
@@ -659,11 +659,11 @@ _Use_decl_annotations_ HRESULT DirectX::PrepareUpload(ID3D12Device* pDevice,
             {
                 for (size_t level = 0; level < metadata.mipLevels; ++level)
                 {
-                    const size_t index = metadata.ComputeIndex(level, item, 0);
+                    size_t const index = metadata.ComputeIndex(level, item, 0);
                     if (index >= nimages)
                         return E_FAIL;
 
-                    const Image& img = srcImages[index];
+                    Image const& img = srcImages[index];
 
                     if (img.format != metadata.format)
                         return E_FAIL;
@@ -701,10 +701,10 @@ _Use_decl_annotations_ HRESULT DirectX::CaptureTexture(ID3D12CommandQueue* pComm
     pCommandQueue->GetDevice(IID_GRAPHICS_PPV_ARGS(device.GetAddressOf()));
 
 #if defined(_MSC_VER) || !defined(_WIN32)
-    const auto desc = pSource->GetDesc();
+    auto const desc = pSource->GetDesc();
 #else
     D3D12_RESOURCE_DESC tmpDesc;
-    const auto&         desc = *pSource->GetDesc(&tmpDesc);
+    auto const&         desc = *pSource->GetDesc(&tmpDesc);
 #endif
 
     ComPtr<ID3D12Resource>     pStaging;
@@ -807,7 +807,7 @@ _Use_decl_annotations_ HRESULT DirectX::CaptureTexture(ID3D12CommandQueue* pComm
                 const UINT dindex = D3D12CalcSubresource(level, item, plane, desc.MipLevels, arraySize);
                 assert(dindex < numberOfResources);
 
-                const Image* img = result.GetImage(level, item, 0);
+                Image const* img = result.GetImage(level, item, 0);
                 if (!img)
                 {
                     pStaging->Unmap(0, nullptr);

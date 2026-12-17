@@ -27,8 +27,8 @@ namespace
     //-------------------------------------------------------------------------------------
 
     // Perceptual weightings for the importance of each channel.
-    const HDRColorA g_Luminance(0.2125f / 0.7154f, 1.0f, 0.0721f / 0.7154f, 1.0f);
-    const HDRColorA g_LuminanceInv(0.7154f / 0.2125f, 1.0f, 0.7154f / 0.0721f, 1.0f);
+    HDRColorA const g_Luminance(0.2125f / 0.7154f, 1.0f, 0.0721f / 0.7154f, 1.0f);
+    HDRColorA const g_LuminanceInv(0.7154f / 0.2125f, 1.0f, 0.7154f / 0.0721f, 1.0f);
 
     //-------------------------------------------------------------------------------------
     // Decode/Encode RGB 5/6/5 colors
@@ -66,13 +66,13 @@ namespace
         uint32_t                                          flags) noexcept
     {
         constexpr float    fEpsilon = (0.25f / 64.0f) * (0.25f / 64.0f);
-        static const float pC3[]    = { 2.0f / 2.0f, 1.0f / 2.0f, 0.0f / 2.0f };
-        static const float pD3[]    = { 0.0f / 2.0f, 1.0f / 2.0f, 2.0f / 2.0f };
-        static const float pC4[]    = { 3.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 0.0f / 3.0f };
-        static const float pD4[]    = { 0.0f / 3.0f, 1.0f / 3.0f, 2.0f / 3.0f, 3.0f / 3.0f };
+        static float const pC3[]    = { 2.0f / 2.0f, 1.0f / 2.0f, 0.0f / 2.0f };
+        static float const pD3[]    = { 0.0f / 2.0f, 1.0f / 2.0f, 2.0f / 2.0f };
+        static float const pC4[]    = { 3.0f / 3.0f, 2.0f / 3.0f, 1.0f / 3.0f, 0.0f / 3.0f };
+        static float const pD4[]    = { 0.0f / 3.0f, 1.0f / 3.0f, 2.0f / 3.0f, 3.0f / 3.0f };
 
-        const float* pC = (3 == cSteps) ? pC3 : pC4;
-        const float* pD = (3 == cSteps) ? pD3 : pD4;
+        float const* pC = (3 == cSteps) ? pC3 : pC4;
+        float const* pD = (3 == cSteps) ? pD3 : pD4;
 
         // Find Min and Max points, as starting point
         HDRColorA X = (flags & BC_FLAGS_UNIFORM) ? HDRColorA(1.f, 1.f, 1.f, 1.f) : g_Luminance;
@@ -105,9 +105,9 @@ namespace
         }
 
         // Diagonal axis
-        const HDRColorA AB(Y.r - X.r, Y.g - X.g, Y.b - X.b, 0.0f);
+        HDRColorA const AB(Y.r - X.r, Y.g - X.g, Y.b - X.b, 0.0f);
 
-        const float fAB = AB.r * AB.r + AB.g * AB.g + AB.b * AB.b;
+        float const fAB = AB.r * AB.r + AB.g * AB.g + AB.b * AB.b;
 
         // Single color block.. no need to root-find
         if (fAB < FLT_MIN)
@@ -124,11 +124,11 @@ namespace
         }
 
         // Try all four axis directions, to determine which diagonal best fits data
-        const float fABInv = 1.0f / fAB;
+        float const fABInv = 1.0f / fAB;
 
         HDRColorA Dir(AB.r * fABInv, AB.g * fABInv, AB.b * fABInv, 0.0f);
 
-        const HDRColorA Mid((X.r + Y.r) * 0.5f, (X.g + Y.g) * 0.5f, (X.b + Y.b) * 0.5f, 0.0f);
+        HDRColorA const Mid((X.r + Y.r) * 0.5f, (X.g + Y.g) * 0.5f, (X.b + Y.b) * 0.5f, 0.0f);
 
         float fDir[4] = {};
 
@@ -183,14 +183,14 @@ namespace
 
         if (iDirMax & 2)
         {
-            const float f = X.g;
+            float const f = X.g;
             X.g           = Y.g;
             Y.g           = f;
         }
 
         if (iDirMax & 1)
         {
-            const float f = X.b;
+            float const f = X.b;
             X.b           = Y.b;
             Y.b           = f;
         }
@@ -210,7 +210,7 @@ namespace
         }
 
         // Use Newton's Method to find local minima of sum-of-squares error.
-        const auto fSteps = static_cast<float>(cSteps - 1);
+        auto const fSteps = static_cast<float>(cSteps - 1);
 
         for (size_t iIteration = 0; iIteration < 8; iIteration++)
         {
@@ -230,12 +230,12 @@ namespace
             Dir.g = Y.g - X.g;
             Dir.b = Y.b - X.b;
 
-            const float fLen = (Dir.r * Dir.r + Dir.g * Dir.g + Dir.b * Dir.b);
+            float const fLen = (Dir.r * Dir.r + Dir.g * Dir.g + Dir.b * Dir.b);
 
             if (fLen < (1.0f / 4096.0f))
                 break;
 
-            const float fScale = fSteps / fLen;
+            float const fScale = fSteps / fLen;
 
             Dir.r *= fScale;
             Dir.g *= fScale;
@@ -249,7 +249,7 @@ namespace
 
             for (size_t iPoint = 0; iPoint < NUM_PIXELS_PER_BLOCK; iPoint++)
             {
-                const float fDot
+                float const fDot
                     = (pPoints[iPoint].r - X.r) * Dir.r + (pPoints[iPoint].g - X.g) * Dir.g + (pPoints[iPoint].b - X.b) * Dir.b;
 
                 uint32_t iStep;
@@ -267,11 +267,11 @@ namespace
                 Diff.a = 0.0f;
 
 #ifdef COLOR_WEIGHTS
-                const float fC = pC[iStep] * pPoints[iPoint].a * (1.0f / 8.0f);
-                const float fD = pD[iStep] * pPoints[iPoint].a * (1.0f / 8.0f);
+                float const fC = pC[iStep] * pPoints[iPoint].a * (1.0f / 8.0f);
+                float const fD = pD[iStep] * pPoints[iPoint].a * (1.0f / 8.0f);
 #else
-                const float fC = pC[iStep] * (1.0f / 8.0f);
-                const float fD = pD[iStep] * (1.0f / 8.0f);
+                float const fC = pC[iStep] * (1.0f / 8.0f);
+                float const fD = pD[iStep] * (1.0f / 8.0f);
 #endif // COLOR_WEIGHTS
 
                 d2X += fC * pC[iStep];
@@ -288,7 +288,7 @@ namespace
             // Move endpoints
             if (d2X > 0.0f)
             {
-                const float f = -1.0f / d2X;
+                float const f = -1.0f / d2X;
 
                 X.r += dX.r * f;
                 X.g += dX.g * f;
@@ -297,7 +297,7 @@ namespace
 
             if (d2Y > 0.0f)
             {
-                const float f = -1.0f / d2Y;
+                float const f = -1.0f / d2Y;
 
                 Y.r += dY.r * f;
                 Y.g += dY.g * f;
@@ -515,8 +515,8 @@ namespace
             ColorD.a = ColorB.a;
         }
 
-        const uint16_t wColorA = Encode565(&ColorC);
-        const uint16_t wColorB = Encode565(&ColorD);
+        uint16_t const wColorA = Encode565(&ColorC);
+        uint16_t const wColorB = Encode565(&ColorD);
 
         if ((uSteps == 4) && (wColorA == wColorB))
         {
@@ -565,9 +565,9 @@ namespace
             Step[1] = ColorA;
         }
 
-        static const size_t pSteps3[] = { 0, 2, 1 };
-        static const size_t pSteps4[] = { 0, 2, 3, 1 };
-        const size_t*       pSteps;
+        static size_t const pSteps3[] = { 0, 2, 1 };
+        static size_t const pSteps4[] = { 0, 2, 3, 1 };
+        size_t const*       pSteps;
 
         if (3 == uSteps)
         {
@@ -590,8 +590,8 @@ namespace
         Dir.b = Step[1].b - Step[0].b;
         Dir.a = 0.0f;
 
-        const auto  fSteps = static_cast<float>(uSteps - 1);
-        const float fScale = (wColorA != wColorB) ? (fSteps / (Dir.r * Dir.r + Dir.g * Dir.g + Dir.b * Dir.b)) : 0.0f;
+        auto const  fSteps = static_cast<float>(uSteps - 1);
+        float const fScale = (wColorA != wColorB) ? (fSteps / (Dir.r * Dir.r + Dir.g * Dir.g + Dir.b * Dir.b)) : 0.0f;
 
         Dir.r *= fScale;
         Dir.g *= fScale;
@@ -632,7 +632,7 @@ namespace
                     Clr.b += Error[i].b;
                 }
 
-                const float fDot = (Clr.r - Step[0].r) * Dir.r + (Clr.g - Step[0].g) * Dir.g + (Clr.b - Step[0].b) * Dir.b;
+                float const fDot = (Clr.r - Step[0].r) * Dir.r + (Clr.g - Step[0].g) * Dir.g + (Clr.b - Step[0].b) * Dir.b;
 
                 uint32_t iStep;
                 if (fDot <= 0.0f)
@@ -708,9 +708,9 @@ namespace
         Color.g *= 1.0f / 16.0f;
         Color.b *= 1.0f / 16.0f;
 
-        const uint16_t wColor = Encode565(&Color);
+        uint16_t const wColor = Encode565(&Color);
 #else
-        const uint16_t wColor = 0x0000;
+        uint16_t const wColor = 0x0000;
 #endif // COLOR_AVG_0WEIGHTS
 
         // Encode solid block
@@ -728,7 +728,7 @@ namespace
 //-------------------------------------------------------------------------------------
 // BC1 Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC1(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC1(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     auto pBC1 = reinterpret_cast<const D3DX_BC1*>(pBC);
     DecodeBC1(pColor, pBC1, true);
@@ -749,14 +749,14 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC1(uint8_t* pBC, const XMVECTOR*
             HDRColorA clr;
             XMStoreFloat4(reinterpret_cast<XMFLOAT4*>(&clr), pColor[i]);
 
-            const float fAlph = clr.a + fError[i];
+            float const fAlph = clr.a + fError[i];
 
             Color[i].r = clr.r;
             Color[i].g = clr.g;
             Color[i].b = clr.b;
             Color[i].a = static_cast<float>(static_cast<int32_t>(clr.a + fError[i] + 0.5f));
 
-            const float fDiff = fAlph - Color[i].a;
+            float const fDiff = fAlph - Color[i].a;
 
             if (3 != (i & 3))
             {
@@ -796,7 +796,7 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC1(uint8_t* pBC, const XMVECTOR*
 //-------------------------------------------------------------------------------------
 // BC2 Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC2(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC2(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(D3DX_BC2) == 16, "D3DX_BC2 should be 16 bytes");
@@ -845,14 +845,14 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC2(uint8_t* pBC, const XMVECTOR*
         if (flags & BC_FLAGS_DITHER_A)
             fAlph += fError[i];
 
-        const auto u = static_cast<uint32_t>(fAlph * 15.0f + 0.5f);
+        auto const u = static_cast<uint32_t>(fAlph * 15.0f + 0.5f);
 
         pBC2->bitmap[i >> 3] >>= 4;
         pBC2->bitmap[i >> 3] |= (u << 28);
 
         if (flags & BC_FLAGS_DITHER_A)
         {
-            const float fDiff = fAlph - float(u) * (1.0f / 15.0f);
+            float const fDiff = fAlph - float(u) * (1.0f / 15.0f);
 
             if (3 != (i & 3))
             {
@@ -893,7 +893,7 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC2(uint8_t* pBC, const XMVECTOR*
 //-------------------------------------------------------------------------------------
 // BC3 Compression
 //-------------------------------------------------------------------------------------
-_Use_decl_annotations_ void DirectX::D3DXDecodeBC3(XMVECTOR* pColor, const uint8_t* pBC) noexcept
+_Use_decl_annotations_ void DirectX::D3DXDecodeBC3(XMVECTOR* pColor, uint8_t const* pBC) noexcept
 {
     assert(pColor && pBC);
     static_assert(sizeof(D3DX_BC3) == 16, "D3DX_BC3 should be 16 bytes");
@@ -971,7 +971,7 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC3(uint8_t* pBC, const XMVECTOR*
 
         if (flags & BC_FLAGS_DITHER_A)
         {
-            const float fDiff = fAlph - fAlpha[i];
+            float const fDiff = fAlph - fAlpha[i];
 
             if (3 != (i & 3))
             {
@@ -1020,13 +1020,13 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC3(uint8_t* pBC, const XMVECTOR*
     }
 
     // Optimize and Quantize Min and Max values
-    const uint32_t uSteps = ((0.0f == fMinAlpha) || (1.0f == fMaxAlpha)) ? 6u : 8u;
+    uint32_t const uSteps = ((0.0f == fMinAlpha) || (1.0f == fMaxAlpha)) ? 6u : 8u;
 
     float fAlphaA, fAlphaB;
     OptimizeAlpha<false>(&fAlphaA, &fAlphaB, fAlpha, uSteps);
 
-    const auto bAlphaA = static_cast<uint8_t>(static_cast<int32_t>(fAlphaA * 255.0f + 0.5f));
-    const auto bAlphaB = static_cast<uint8_t>(static_cast<int32_t>(fAlphaB * 255.0f + 0.5f));
+    auto const bAlphaA = static_cast<uint8_t>(static_cast<int32_t>(fAlphaA * 255.0f + 0.5f));
+    auto const bAlphaB = static_cast<uint8_t>(static_cast<int32_t>(fAlphaB * 255.0f + 0.5f));
 
     fAlphaA = static_cast<float>(bAlphaA) * (1.0f / 255.0f);
     fAlphaB = static_cast<float>(bAlphaB) * (1.0f / 255.0f);
@@ -1040,10 +1040,10 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC3(uint8_t* pBC, const XMVECTOR*
         return;
     }
 
-    static const size_t pSteps6[] = { 0, 2, 3, 4, 5, 1 };
-    static const size_t pSteps8[] = { 0, 2, 3, 4, 5, 6, 7, 1 };
+    static size_t const pSteps6[] = { 0, 2, 3, 4, 5, 1 };
+    static size_t const pSteps8[] = { 0, 2, 3, 4, 5, 6, 7, 1 };
 
-    const size_t* pSteps;
+    size_t const* pSteps;
     float         fStep[8] = {};
 
     if (6 == uSteps)
@@ -1077,8 +1077,8 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC3(uint8_t* pBC, const XMVECTOR*
     }
 
     // Encode alpha bitmap
-    const auto  fSteps = static_cast<float>(uSteps - 1);
-    const float fScale = (fStep[0] != fStep[1]) ? (fSteps / (fStep[1] - fStep[0])) : 0.0f;
+    auto const  fSteps = static_cast<float>(uSteps - 1);
+    float const fScale = (fStep[0] != fStep[1]) ? (fSteps / (fStep[1] - fStep[0])) : 0.0f;
 
     if (flags & BC_FLAGS_DITHER_A)
         memset(fError, 0x00, NUM_PIXELS_PER_BLOCK * sizeof(float));
@@ -1087,15 +1087,15 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC3(uint8_t* pBC, const XMVECTOR*
     {
         uint32_t dw = 0;
 
-        const size_t iMin = iSet * 8;
-        const size_t iLim = iMin + 8;
+        size_t const iMin = iSet * 8;
+        size_t const iLim = iMin + 8;
 
         for (size_t i = iMin; i < iLim; ++i)
         {
             float fAlph = Color[i].a;
             if (flags & BC_FLAGS_DITHER_A)
                 fAlph += fError[i];
-            const float fDot = (fAlph - fStep[0]) * fScale;
+            float const fDot = (fAlph - fStep[0]) * fScale;
 
             uint32_t iStep;
             if (fDot <= 0.0f)
@@ -1109,7 +1109,7 @@ _Use_decl_annotations_ void DirectX::D3DXEncodeBC3(uint8_t* pBC, const XMVECTOR*
 
             if (flags & BC_FLAGS_DITHER_A)
             {
-                const float fDiff = (fAlph - fStep[iStep]);
+                float const fDiff = (fAlph - fStep[iStep]);
 
                 if (3 != (i & 3))
                     fError[i + 1] += fDiff * (7.0f / 16.0f);
