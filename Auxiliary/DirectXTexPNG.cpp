@@ -165,6 +165,12 @@ namespace
                         png_set_gamma(st, screen_gamma, gamma);
                 }
             }
+            else if (png_get_valid(st, info, PNG_INFO_sRGB))
+            {
+                // libpng 1.6.47 and later do not report the gamma of an sRGB chunk above, but still convert RGB with it.
+                // Handle it like a gAMA chunk of 1/2.2, as older versions reported it.
+                png_set_gamma(st, 2.2, 0.45455);
+            }
 
             // make 4 component
             // using `png_set_add_alpha` here may confuse `TEX_ALPHA_MODE_OPAQUE` estimation
