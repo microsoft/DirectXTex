@@ -1419,7 +1419,8 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAMemory(uint8_t const* 
 
         if (memcmp(footer->Signature, g_Signature, sizeof(g_Signature)) == 0)
         {
-            if (footer->dwExtensionOffset != 0 && (size >= sizeof(TGA_EXTENSION)) && (footer->dwExtensionOffset <= (size - sizeof(TGA_EXTENSION))))
+            if (footer->dwExtensionOffset != 0 && (size >= sizeof(TGA_EXTENSION))
+                && (footer->dwExtensionOffset <= (size - sizeof(TGA_EXTENSION))))
             {
                 ext = reinterpret_cast<const TGA_EXTENSION*>(static_cast<uint8_t const*>(pSource) + footer->dwExtensionOffset);
                 metadata.SetAlphaMode(GetAlphaModeFromExtension(ext));
@@ -1541,7 +1542,8 @@ _Use_decl_annotations_ HRESULT DirectX::GetMetadataFromTGAFile(wchar_t const* sz
 
         if (memcmp(footer.Signature, g_Signature, sizeof(g_Signature)) == 0)
         {
-            if (footer.dwExtensionOffset != 0 && (len >= sizeof(TGA_EXTENSION)) && (footer.dwExtensionOffset <= (len - sizeof(TGA_EXTENSION))))
+            if (footer.dwExtensionOffset != 0 && (len >= sizeof(TGA_EXTENSION))
+                && (footer.dwExtensionOffset <= (len - sizeof(TGA_EXTENSION))))
             {
 #ifdef _WIN32
                 const LARGE_INTEGER filePos = { { static_cast<DWORD>(footer.dwExtensionOffset), 0 } };
@@ -1647,7 +1649,8 @@ DirectX::LoadFromTGAMemory(uint8_t const* pSource, size_t size, TGA_FLAGS flags,
 
         if (memcmp(footer->Signature, g_Signature, sizeof(g_Signature)) == 0)
         {
-            if (footer->dwExtensionOffset != 0 && (size >= sizeof(TGA_EXTENSION)) && (footer->dwExtensionOffset <= (size - sizeof(TGA_EXTENSION))))
+            if (footer->dwExtensionOffset != 0 && (size >= sizeof(TGA_EXTENSION))
+                && (footer->dwExtensionOffset <= (size - sizeof(TGA_EXTENSION))))
             {
                 ext = reinterpret_cast<const TGA_EXTENSION*>(static_cast<uint8_t const*>(pSource) + footer->dwExtensionOffset);
             }
@@ -2116,7 +2119,8 @@ _Use_decl_annotations_ HRESULT DirectX::LoadFromTGAFile(wchar_t const* szFile,
 
         if (memcmp(footer.Signature, g_Signature, sizeof(g_Signature)) == 0)
         {
-            if (footer.dwExtensionOffset != 0 && (len >= sizeof(TGA_EXTENSION)) && (footer.dwExtensionOffset <= (len - sizeof(TGA_EXTENSION))))
+            if (footer.dwExtensionOffset != 0 && (len >= sizeof(TGA_EXTENSION))
+                && (footer.dwExtensionOffset <= (len - sizeof(TGA_EXTENSION))))
             {
 #ifdef _WIN32
                 const LARGE_INTEGER filePos = { { static_cast<DWORD>(footer.dwExtensionOffset), 0 } };
