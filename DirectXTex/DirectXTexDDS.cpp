@@ -490,23 +490,15 @@ namespace
 
             switch (static_cast<int>(metadata.format))
             {
-            case DXGI_FORMAT_B5G6R5_UNORM:
-                convFlags |= CONV_FLAGS_565;
-                break;
+            case DXGI_FORMAT_B5G6R5_UNORM:         convFlags |= CONV_FLAGS_565; break;
 
-            case DXGI_FORMAT_B5G5R5A1_UNORM:
-                convFlags |= CONV_FLAGS_5551;
-                break;
+            case DXGI_FORMAT_B5G5R5A1_UNORM:       convFlags |= CONV_FLAGS_5551; break;
 
-            case DXGI_FORMAT_B4G4R4A4_UNORM:
-                convFlags |= CONV_FLAGS_4444;
-                break;
+            case DXGI_FORMAT_B4G4R4A4_UNORM:       convFlags |= CONV_FLAGS_4444; break;
 
-            case WIN11_DXGI_FORMAT_A4B4G4R4_UNORM:
-                convFlags |= CONV_FLAGS_4444 | CONF_FLAGS_11ON12;
-                break;
+            case WIN11_DXGI_FORMAT_A4B4G4R4_UNORM: convFlags |= CONV_FLAGS_4444 | CONF_FLAGS_11ON12; break;
 
-            default: break;
+            default:                               break;
             }
         }
         else
