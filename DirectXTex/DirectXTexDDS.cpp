@@ -610,19 +610,23 @@ namespace
             switch (static_cast<int>(metadata.format))
             {
             case DXGI_FORMAT_B5G6R5_UNORM:
-            case DXGI_FORMAT_B5G5R5A1_UNORM:
-            case DXGI_FORMAT_B4G4R4A4_UNORM:
-            case WIN11_DXGI_FORMAT_A4B4G4R4_UNORM:
-                if (metadata.format == DXGI_FORMAT_B5G6R5_UNORM)
-                {
-                    convFlags |= CONV_FLAGS_NOALPHA;
-                }
-                if (metadata.format == WIN11_DXGI_FORMAT_A4B4G4R4_UNORM)
-                {
-                    convFlags |= CONV_FLAGS_4444 | CONF_FLAGS_11ON12;
-                }
+                convFlags |= CONV_FLAGS_565 | CONV_FLAGS_NOALPHA | CONV_FLAGS_EXPAND;
                 metadata.format = DXGI_FORMAT_R8G8B8A8_UNORM;
-                convFlags |= CONV_FLAGS_EXPAND;
+                break;
+
+            case DXGI_FORMAT_B5G5R5A1_UNORM:
+                convFlags |= CONV_FLAGS_5551 | CONV_FLAGS_EXPAND;
+                metadata.format = DXGI_FORMAT_R8G8B8A8_UNORM;
+                break;
+
+            case DXGI_FORMAT_B4G4R4A4_UNORM:
+                convFlags |= CONV_FLAGS_4444 | CONV_FLAGS_EXPAND;
+                metadata.format = DXGI_FORMAT_R8G8B8A8_UNORM;
+                break;
+
+            case WIN11_DXGI_FORMAT_A4B4G4R4_UNORM:
+                convFlags |= CONV_FLAGS_4444 | CONF_FLAGS_11ON12 | CONV_FLAGS_EXPAND;
+                metadata.format = DXGI_FORMAT_R8G8B8A8_UNORM;
                 break;
 
             default: break;
