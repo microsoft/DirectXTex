@@ -487,6 +487,19 @@ namespace
             static_assert(static_cast<int>(TEX_ALPHA_MODE_CUSTOM) == static_cast<int>(DDS_ALPHA_MODE_CUSTOM), "DDS header mismatch");
 
             metadata.miscFlags2 = d3d10ext->miscFlags2;
+
+            switch (static_cast<int>(metadata.format))
+            {
+            case DXGI_FORMAT_B5G6R5_UNORM:         convFlags |= CONV_FLAGS_565; break;
+
+            case DXGI_FORMAT_B5G5R5A1_UNORM:       convFlags |= CONV_FLAGS_5551; break;
+
+            case DXGI_FORMAT_B4G4R4A4_UNORM:       convFlags |= CONV_FLAGS_4444; break;
+
+            case WIN11_DXGI_FORMAT_A4B4G4R4_UNORM: convFlags |= CONV_FLAGS_4444 | CONF_FLAGS_11ON12; break;
+
+            default:                               break;
+            }
         }
         else
         {
@@ -616,10 +629,6 @@ namespace
                 if (metadata.format == DXGI_FORMAT_B5G6R5_UNORM)
                 {
                     convFlags |= CONV_FLAGS_NOALPHA;
-                }
-                if (metadata.format == WIN11_DXGI_FORMAT_A4B4G4R4_UNORM)
-                {
-                    convFlags |= CONV_FLAGS_4444 | CONF_FLAGS_11ON12;
                 }
                 metadata.format = DXGI_FORMAT_R8G8B8A8_UNORM;
                 convFlags |= CONV_FLAGS_EXPAND;
