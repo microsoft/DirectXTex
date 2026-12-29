@@ -639,12 +639,12 @@ namespace
 
         TriangleRow* rowFree = nullptr;
 
-        std::unique_ptr<Filter> tfX;
-        HRESULT                 hr = CreateTriangleFilter(srcImage.width, destImage.width, (filter & TEX_FILTER_WRAP_U) != 0, tfX);
+        FilterPtr tfX;
+        HRESULT   hr = CreateTriangleFilter(srcImage.width, destImage.width, (filter & TEX_FILTER_WRAP_U) != 0, tfX);
         if (FAILED(hr))
             return hr;
 
-        std::unique_ptr<Filter> tfY;
+        FilterPtr tfY;
         hr = CreateTriangleFilter(srcImage.height, destImage.height, (filter & TEX_FILTER_WRAP_V) != 0, tfY);
         if (FAILED(hr))
             return hr;

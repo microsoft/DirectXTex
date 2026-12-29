@@ -237,6 +237,15 @@ namespace DirectX
             FilterFrom from[1]; // variable-sized array
         };
 
+        // The filter is a variable-sized block allocated as a uint8_t array (see CreateTriangleFilter),
+        // so it has to be released the same way.
+        struct FilterDeleter
+        {
+            void operator()(Filter* p) const noexcept { delete[] reinterpret_cast<uint8_t*>(p); }
+        };
+
+        using FilterPtr = std::unique_ptr<Filter, FilterDeleter>;
+
         struct TriangleRow
         {
             size_t                     remaining;
@@ -255,8 +264,7 @@ namespace DirectX
 
         constexpr float TF_EPSILON = 0.00001f;
 
-        inline HRESULT
-        CreateTriangleFilter(_In_ size_t source, _In_ size_t dest, _In_ bool wrap, _Inout_ std::unique_ptr<Filter>& tf) noexcept
+        inline HRESULT CreateTriangleFilter(_In_ size_t source, _In_ size_t dest, _In_ bool wrap, _Inout_ FilterPtr& tf) noexcept
         {
             assert(source > 0);
             assert(dest > 0);

@@ -1381,7 +1381,7 @@ namespace
 
         TriangleRow* rowFree = nullptr;
 
-        std::unique_ptr<Filter> tfX, tfY;
+        FilterPtr tfX, tfY;
 
         XMVECTOR* row = scanline.get();
 
@@ -2657,7 +2657,7 @@ namespace
 
         TriangleRow* sliceFree = nullptr;
 
-        std::unique_ptr<Filter> tfX, tfY, tfZ;
+        FilterPtr tfX, tfY, tfZ;
 
         XMVECTOR* row = scanline.get();
 
