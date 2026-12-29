@@ -136,6 +136,14 @@ namespace
             if (color_type == PNG_COLOR_TYPE_GRAY || color_type == PNG_COLOR_TYPE_PALETTE)
             {
                 png_set_expand(st);
+
+                // A tRNS chunk on a grayscale image expands to gray + alpha (2 channels), so it
+                // needs the same handling as PNG_COLOR_TYPE_GRAY_ALPHA to end up as 4 channels.
+                if (color_type == PNG_COLOR_TYPE_GRAY && png_get_valid(st, info, PNG_INFO_tRNS))
+                {
+                    flags |= PNG_FLAGS_IGNORE_SRGB;
+                    png_set_gray_to_rgb(st);
+                }
             }
             else if (color_type == PNG_COLOR_TYPE_GRAY_ALPHA)
             {
@@ -149,8 +157,9 @@ namespace
                 png_set_swap(st);
             }
 
-            // Request libpng the alpha change, but keep RGB untouched.
-            png_set_alpha_mode(st, PNG_ALPHA_STANDARD, PNG_GAMMA_LINEAR);
+            // PNG stores straight (non-premultiplied) alpha, so keep RGB untouched.
+            // PNG_ALPHA_STANDARD would compose on black, which premultiplies the color channels.
+            png_set_alpha_mode(st, PNG_ALPHA_PNG, PNG_GAMMA_LINEAR);
 
             // Deal with custom color profiles
             if (png_get_valid(st, info, PNG_INFO_gAMA))
