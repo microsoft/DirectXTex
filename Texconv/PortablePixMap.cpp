@@ -412,7 +412,7 @@ HRESULT __cdecl SaveToPortablePixMap(_In_ const Image& image, _In_z_ const wchar
     auto        dptr = data.GetPixels();
     for (size_t y = 0; y < image.height; ++y)
     {
-        auto sptr = img->pixels + y * image.rowPitch;
+        auto sptr = img->pixels + y * img->rowPitch;
 
         for (size_t x = 0; x < image.width; ++x)
         {
