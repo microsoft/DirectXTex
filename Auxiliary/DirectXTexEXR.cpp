@@ -597,7 +597,7 @@ _Use_decl_annotations_ HRESULT DirectX::SaveToEXRFile(Image const& image, wchar_
                 return /* HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW) */ static_cast<HRESULT>(0x80070216L);
             }
 
-            std::unique_ptr<XMHALF4> temp(new (std::nothrow) XMHALF4[static_cast<size_t>(bytes)]);
+            std::unique_ptr<XMHALF4[]> temp(new (std::nothrow) XMHALF4[static_cast<size_t>(bytes)]);
             if (!temp)
                 return E_OUTOFMEMORY;
 
