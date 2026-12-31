@@ -497,9 +497,11 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
 
     // Ignore any comment lines (some tools add them)
     size_t len = 0;
+    char   dataStr[256] = {};
+    char   junkStr[256] = {};
     while (pfmSize > 0)
     {
-        len = FindEOL(pData, std::min<size_t>(256, pfmSize));
+        len = FindEOL(pData, std::min<size_t>(sizeof(dataStr) - 1, pfmSize));
         if (!len)
             return E_FAIL;
 
@@ -516,9 +518,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
             return E_FAIL;
     }
 
-    char dataStr[256] = {};
-    char junkStr[256] = {};
-    strncpy_s(dataStr, pData, len + 1);
+    strncpy_s(dataStr, pData, len);
 
     size_t width = 0, height = 0;
     if (sscanf_s(dataStr, "%zu %zu%s", &width, &height, junkStr, 256) != 2)
@@ -548,7 +548,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
     len = 0;
     while (pfmSize > 0)
     {
-        len = FindEOL(pData, std::min<size_t>(256, pfmSize));
+        len = FindEOL(pData, std::min<size_t>(sizeof(dataStr) - 1, pfmSize));
         if (!len)
             return E_FAIL;
 
@@ -565,7 +565,7 @@ HRESULT __cdecl LoadFromPortablePixMapHDR(_In_z_ const wchar_t* szFile, _Out_opt
             return E_FAIL;
     }
 
-    strncpy_s(dataStr, pData, len + 1);
+    strncpy_s(dataStr, pData, len);
 
     float aspectRatio = 0.f;
     if (sscanf_s(dataStr, "%f%s", &aspectRatio, junkStr, 256) != 1)
